@@ -32,6 +32,10 @@ var health := 100
 var seconds_left := 0
 var help_progress := 0
 var can_search := false
+var job := ""  ## The job spot next to the player, if there is something to do
+var warmth := 100
+var match_state: Dictionary = {"running": false, "over": false}
+var phase_left := 0.0
 var hits := 0
 var notice := ""
 var corrections := 0
@@ -53,6 +57,7 @@ var _item_paths: Array[MotionPath] = []
 var _item_holders: Array[int] = []
 var _notice_ticks := 0
 var _search_reach := 0.0
+var _daylight: Daylight
 var _offset := Vector3.ZERO  # Hides corrections by fading them out
 var _eye_before := Vector3.ZERO
 var _eye_now := Vector3.ZERO
@@ -88,8 +93,11 @@ func _physics_process(delta: float) -> void:
 		_send_commands()
 	look_target = body.find_target()
 	_find_helpable()
+	var at := level.find_job(body.global_position) if look_target == null and body.mode == Player.Mode.UP else ""
+	job = at if not at.is_empty() and Jobs.is_open(at, match_state) else ""
+	phase_left = maxf(phase_left - delta, 0.0)
 	can_search = (
-		look_target == null and body.mode == Player.Mode.UP and not body.is_carrying
+		match_state["running"] and job.is_empty() and look_target == null and body.mode == Player.Mode.UP and not body.is_carrying
 		and level.find_search(body.global_position, _search_reach) >= 0
 	)
 	_offset *= exp(-12.0 * delta)
@@ -115,6 +123,8 @@ func _process(delta: float) -> void:
 			attackers.erase(id)
 		else:
 			attackers[id].show_at(view_tick, delta)
+	if match_state["running"]:
+		_daylight.show_time(match_state["phase"], 1.0 - phase_left / float(match_state["length"]), match_state["power"], delta)
 	_weapon.visible = body.mode == Player.Mode.UP and not body.is_carrying
 	_weapon.pose(body.strike, body.strike_progress() + fraction / 45.0)
 	for i in level.items.size():
@@ -257,6 +267,10 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 			var id := buffer.get_u16()
 			if id < level.searches.size():
 				level.searches[id].searched = true
+		Wire.SUPPLIES:
+			_read_supplies(buffer)
+		Wire.MATCH:
+			_read_match(buffer)
 		Wire.INVENTORY:
 			_read_inventory(buffer)
 		Wire.NOTICE:
@@ -276,17 +290,12 @@ func _read_welcome(buffer: StreamPeerBuffer) -> void:
 	slot = new_slot
 	level = Level.new(map)
 	_search_reach = MatchRules.load_data("loot")["search_reach"]
-	var kinds: Array = MatchRules.load_data("items").keys()
-	var supplies := PackedStringArray()
-	for i in buffer.get_u16():
-		supplies.append(kinds[mini(buffer.get_u8(), kinds.size() - 1)])
-	add_child(level.root)
-	level.add_supplies(supplies, false)
 	for item in level.items:
 		item.simulated = false
-		_item_ticks.append(0)
-		_item_paths.append(MotionPath.new())
-		_item_holders.append(Wire.NOBODY)
+	add_child(level.root)
+	_track_new_items()
+	_daylight = Daylight.new(level.root)
+	add_child(_daylight)
 	body = (load("res://world/player/player.tscn") as PackedScene).instantiate()
 	body.position = level.spawns[slot % level.spawns.size()]
 	add_child(body)
@@ -301,6 +310,29 @@ func _read_welcome(buffer: StreamPeerBuffer) -> void:
 	_eye_now = body.eye_position()
 	_eye_before = _eye_now
 	joined.emit()
+
+
+func _track_new_items() -> void:
+	while _item_ticks.size() < level.items.size():
+		_item_ticks.append(0)
+		_item_paths.append(MotionPath.new())
+		_item_holders.append(Wire.NOBODY)
+
+
+func _read_supplies(buffer: StreamPeerBuffer) -> void:
+	var kinds: Array = MatchRules.load_data("items").keys()
+	var supplies := PackedStringArray()
+	for i in buffer.get_u16():
+		supplies.append(kinds[mini(buffer.get_u8(), kinds.size() - 1)])
+	level.add_supplies(supplies, false)
+	_track_new_items()
+
+
+func _read_match(buffer: StreamPeerBuffer) -> void:
+	var state: Variant = JSON.parse_string(buffer.get_utf8_string())
+	if state is Dictionary and state.has("phase"):
+		match_state = state
+		phase_left = state["left"]
 
 
 func _read_item(buffer: StreamPeerBuffer) -> void:
@@ -344,7 +376,8 @@ func _read_snapshot(buffer: StreamPeerBuffer) -> void:
 	_truth_seq = buffer.get_u32()
 	_truth = PlayerState.read(buffer)
 	health = buffer.get_u8()
-	seconds_left = buffer.get_u8()
+	warmth = buffer.get_u8()
+	seconds_left = buffer.get_u16()
 	help_progress = buffer.get_u8()
 	hits = buffer.get_u8()
 	for i in buffer.get_u8():

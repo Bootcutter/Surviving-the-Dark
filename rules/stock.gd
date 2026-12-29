@@ -37,6 +37,12 @@ func has_all(needs: Dictionary) -> bool:
 	return needs.keys().all(func(kind: String) -> bool: return amount(kind) >= int(needs[kind]))
 
 
+## What really lies in the stockroom, when that is counted in the world.
+func set_amounts(amounts: Dictionary) -> void:
+	for kind in KINDS:
+		_amounts[kind] = int(amounts.get(kind, 0))
+
+
 ## Returns how much each kind changed since the last count.
 func count() -> Dictionary[String, int]:
 	var change: Dictionary[String, int] = {}

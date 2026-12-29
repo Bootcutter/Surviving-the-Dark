@@ -19,6 +19,7 @@ static var _rules: Dictionary = {}
 var net_id := 0
 var planks := 0  ## What clients are told; the exact health stays with the host
 var health := 0.0
+var paid := 0.0  ## Health that spare parts already paid for
 var full_health: float:
 	get:
 		return float(_rules["planks"]) * float(_rules["plank_health"])
@@ -58,12 +59,17 @@ func hurt(damage: float) -> void:
 	_set_health(health - damage)
 
 
+## How much health one spare part is good for.
+func health_per_part() -> float:
+	return full_health * float(_rules["mended_per_part"])
+
+
 ## Only the host calls this, each tick that someone works on it. Returns false
 ## if someone stands in the opening, so nobody gets nailed into the wall.
-func mend(delta: float) -> bool:
+func mend(delta: float, most := INF) -> bool:
 	if is_broken and _is_occupied():
 		return false
-	_set_health(health + full_health / float(_rules["mend_seconds"]) * delta)
+	_set_health(health + minf(full_health / float(_rules["mend_seconds"]) * delta, most))
 	return true
 
 

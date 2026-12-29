@@ -34,11 +34,14 @@ class Member:
 	var helping: Member = null
 	var used_at := -100
 	var hits := 0
-	var search := -1  # The spot being searched
-	var searched := 0.0  # Progress of the search, 0 to 1
+	var task := ""  # The job or search spot being worked at
+	var done := 0.0  # Progress of that, 0 to 1
+	var warmth := 100.0
+	var has_roof := true
 
 
 var map := "res://maps/test_room.tscn"
+var game := MatchHost.new(self)
 var tick := 0
 var level: Level
 var members: Dictionary[int, Member] = {}  # By peer
@@ -46,20 +49,17 @@ var members: Dictionary[int, Member] = {}  # By peer
 var attackers: Array[Attacker] = []
 var attackers_wanted := 0  ## Test rooms keep this many alive
 var attacker_return_seconds := 8.0
-## Until night waves exist: how often idle attackers are sent to the base. 0 is never.
-var raid_seconds := 0.0
 var supply_seed := 0  ## 0 places supplies differently each time
 
 var _transport: Transport
 var _next_attacker := 1
 var _attacker_wait := 0.0
-var _raid_wait := 0.0
-var _next_raider := 0
 var _waiting: Dictionary[int, int] = {}  # Peer to the tick it connected
 var _item_places: Array[Transform3D] = []
 var _item_moved: Array[int] = []
 var _blockers: Array[Node] = []
 var _supplies := PackedStringArray()
+var _stock_slot := 0
 var _finds: Array = []  # Secret: the items at each search spot
 var _loot: Dictionary = {}
 var _unseen: Dictionary[int, bool] = {}  # Supplies that only their finder knows about
@@ -77,7 +77,7 @@ func _ready() -> void:
 	level = Level.new(map)
 	add_child(level.root)
 	_build_navigation()
-	_place_supplies()
+	_loot = MatchRules.load_data("loot")
 	for item in level.items:
 		_item_places.append(item.global_transform)
 		_item_moved.append(0)
@@ -103,7 +103,8 @@ func _physics_process(delta: float) -> void:
 	for member: Member in members.values():
 		_update_vitals(member, delta)
 		_mend_boards(member, delta)
-		_search(member, delta)
+		_work(member, delta)
+	game.tick(delta)
 	_run_attackers(delta)
 	_track_items()
 	if tick % Wire.SNAPSHOT_EVERY == 0:
@@ -148,6 +149,9 @@ func _update_vitals(member: Member, delta: float) -> void:
 		return
 	member.left -= delta
 	if body.mode == Player.Mode.DEAD:
+		if game.rules != null:
+			member.left = game.seconds_to_dawn() if game.is_running else 0.0
+			return
 		if member.left <= 0.0:
 			_return_player(member)
 		return
@@ -168,6 +172,7 @@ func _update_vitals(member: Member, delta: float) -> void:
 		body.mode = Player.Mode.DEAD
 		body.drop_everything()
 		member.left = rules["return_seconds"]
+		game.someone_died()
 
 
 func _find_helped(member: Member) -> Member:
@@ -183,58 +188,124 @@ func _find_helped(member: Member) -> Member:
 ## Holding the use key while looking at an opening boards it up.
 func _mend_boards(member: Member, delta: float) -> void:
 	var body := member.body
-	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or body.is_carrying:
+	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP:
 		return
 	var boards := body.find_target() as Boards
-	if boards != null and not boards.mend(delta) and tick % 30 == 0:
+	if boards == null or boards.health >= boards.full_health:
+		return
+	if game.is_running and boards.paid <= 0.0:
+		var part := body.find_supply(["parts"])
+		if part == null:
+			if tick % 30 == 0:
+				_send_notice("You need spare parts to board this up", member)
+			return
+		boards.paid += part.amount * boards.health_per_part()
+		body.use_up(part)
+	var before := boards.health
+	if not boards.mend(delta, boards.paid if game.is_running else INF) and tick % 30 == 0:
 		_send_notice("Something is in the way", member)
+	boards.paid = maxf(boards.paid - (boards.health - before), 0.0) if boards.paid - (boards.health - before) > 0.01 else 0.0
 
 
-## Hides supplies at the search spots. Until a match has a clear start (WP-09),
-## there is as much as 4 players need.
-func _place_supplies() -> void:
-	_loot = MatchRules.load_data("loot")
+## Rings in the match for everyone who is here now.
+func start_match() -> void:
+	if game.rules == null and not level.jobs.is_empty() and not members.is_empty():
+		game.start(supply_seed if supply_seed != 0 else randi())
+
+
+## Hides supplies at the search spots, and puts the first ones in the stockroom.
+func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
+	var specs := MatchRules.load_data("items")
 	var spots := {}
 	for spot in level.searches:
 		spots[spot.place] = spots.get(spot.place, 0) + 1
-	var seed_now := supply_seed if supply_seed != 0 else randi()
-	var piles := Loot.deal(_loot, MatchRules.load_data("items"), spots, Scaling.new(MatchRules.load_data("match"), 4), seed_now)
+	var piles := Loot.deal(_loot, specs, spots, scaling, supply_seed if supply_seed != 0 else randi())
 	var all: Array = []  # [kind, spot], shuffled so that the order gives nothing away
+	_finds.clear()
 	for i in level.searches.size():
 		_finds.append([])
 		for kind: String in piles[level.searches[i].place].pop_front():
 			all.append([kind, i])
+	for kind: String in stock:
+		var small: String = specs.keys().filter(func(id: String) -> bool: return specs[id]["gives"] == kind and int(specs[id]["amount"]) == 1)[0]
+		for i: int in stock[kind]:
+			all.append([small, -1])
 	all.shuffle()
+	var first := level.items.size()
 	for entry: Array in all:
-		var id := level.items.size() + _supplies.size()
-		_finds[entry[1]].append(id)
-		_unseen[id] = true
 		_supplies.append(entry[0])
 	level.add_supplies(_supplies, true)
+	_send_to_all(_supplies_message())
+	for i in all.size():
+		var item := level.items[first + i]
+		_item_places.append(item.global_transform)
+		_item_moved.append(0)
+		if all[i][1] >= 0:
+			_finds[all[i][1]].append(item.net_id)
+			_unseen[item.net_id] = true
+		else:
+			item.put_down(Transform3D(Basis.IDENTITY, _stockroom_place(item)))
+			_on_item_changed(item)
 
 
-## Holding the use key at a search spot. Letting go or walking off starts over.
-func _search(member: Member, delta: float) -> void:
-	var body := member.body
-	var spot := -1
-	if tick - member.used_at <= USE_GRACE and body.mode == Player.Mode.UP and not body.is_carrying and member.helping == null:
-		spot = level.find_search(body.global_position, _loot["search_reach"])
-	if spot >= 0 and body.find_target() != null:
-		spot = -1
-	if spot != member.search:
-		member.search = spot
-		member.searched = 0.0
-	if spot < 0:
+## The next free place on the stockroom floor, in rows.
+func _stockroom_place(item: Item) -> Vector3:
+	var room := level.stockroom.grow(-0.6)
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.36, 0.3, 0.36)
+	query.shape = shape
+	query.collision_mask = Player.LAYER_WORLD | Player.LAYER_BODY
+	var space := level.root.get_world_3d().direct_space_state
+	while _stock_slot < 1000:
+		var across := int(room.size.x / 0.45)
+		var place := Vector3(room.position.x + _stock_slot % across * 0.45, 0.2, room.position.y + _stock_slot / across * 0.7)
+		_stock_slot += 1
+		query.transform = Transform3D(Basis.IDENTITY, place)
+		if room.has_point(Vector2(place.x, place.z)) and space.intersect_shape(query, 1).is_empty():
+			return Vector3(place.x, item.size.y / 2.0 + 0.05, place.z)
+	return level.jobs.get("JobCrate", Vector3.ZERO)
+
+
+## Holding the use key at a search or job spot. Letting go or walking off starts over.
+func _work(member: Member, delta: float) -> void:
+	var task := _find_task(member)
+	if task != member.task:
+		member.task = task
+		member.done = 0.0
+	if task.is_empty():
 		return
-	member.searched += delta / float(_loot["search_seconds"])
-	if member.searched >= 1.0:
-		_find_supplies(member, spot)
+	var is_job := level.jobs.has(task)
+	member.done += delta / float(Jobs.spec(task)["seconds"] if is_job else _loot["search_seconds"])
+	if member.done < 1.0:
+		return
+	member.task = ""
+	member.done = 0.0
+	if is_job:
+		var told := game.finish_job(task, member)
+		if not told.is_empty():
+			_send_notice(told, member)
+	else:
+		_find_supplies(member, int(task))
+
+
+## A job, the number of a search spot, or "".
+func _find_task(member: Member) -> String:
+	var body := member.body
+	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or member.helping != null or body.find_target() != null:
+		return ""
+	var job := level.find_job(body.global_position)
+	if not job.is_empty() and Jobs.is_open(job, game.state):
+		var needs := Jobs.needs(job, game.state) if game.is_running else []
+		return job if needs.is_empty() or body.find_supply(needs) != null else ""
+	if not game.is_running or body.is_carrying:
+		return ""
+	var spot := level.find_search(body.global_position, _loot["search_reach"])
+	return str(spot) if spot >= 0 else ""
 
 
 ## Small finds go straight into the pockets, so nobody else knows what they were.
 func _find_supplies(member: Member, spot: int) -> void:
-	member.search = -1
-	member.searched = 0.0
 	level.searches[spot].searched = true
 	_send_to_all(_searched_message(spot))
 	var names: Array[String] = []
@@ -267,7 +338,15 @@ func _free_place(item: Item, around: Vector3) -> Vector3:
 	return around + up
 
 
-## Until there is a day cycle, the dead come back after a short wait.
+## During a match, the dead come back at dawn as someone new.
+func return_the_dead() -> void:
+	for member: Member in members.values():
+		if member.body.mode == Player.Mode.DEAD:
+			member.warmth = 100.0
+			_return_player(member)
+
+
+## Without a match, the dead come back after a short wait.
 func _return_player(member: Member) -> void:
 	member.body.mode = Player.Mode.UP
 	member.body.health = member.body.combat["player"]["health"]
@@ -288,16 +367,6 @@ func _run_attackers(delta: float) -> void:
 		if attackers[i].is_gone():
 			attackers[i].queue_free()
 			attackers.remove_at(i)
-	if raid_seconds > 0.0 and not level.raid_goals.is_empty():
-		_raid_wait -= delta
-		if _raid_wait <= 0.0:
-			# One at a time, because planning a way across town takes a moment.
-			_raid_wait = raid_seconds / maxi(attackers.size(), 1)
-			_next_raider += 1
-			if not attackers.is_empty():
-				var attacker := attackers[_next_raider % attackers.size()]
-				if attacker.is_idle():
-					attacker.raid(level.raid_goals[_next_raider % level.raid_goals.size()])
 	if living >= attackers_wanted or level.attacker_spawns.is_empty():
 		return
 	_attacker_wait -= delta
@@ -314,6 +383,11 @@ func add_attacker(place: Vector3) -> Attacker:
 	attackers.append(attacker)
 	add_child(attacker)
 	return attacker
+
+
+func remove_attacker(attacker: Attacker) -> void:
+	attackers.erase(attacker)
+	attacker.queue_free()
 
 
 ## Works out where attackers can walk, from the solid parts of the map. Inner
@@ -477,11 +551,10 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 	welcome.put_u8(slot)
 	welcome.put_u32(tick)
 	welcome.put_utf8_string(map)
-	var kinds: Array = MatchRules.load_data("items").keys()
-	welcome.put_u16(_supplies.size())
-	for kind in _supplies:
-		welcome.put_u8(kinds.find(kind))
 	_transport.send(peer, welcome.data_array, true)
+	if game.rules != null:
+		_transport.send(peer, _supplies_message(), true)
+		_transport.send(peer, _match_message(), true)
 	for other: Member in members.values():
 		_transport.send(peer, _joined_message(other), true)
 	members[peer] = member
@@ -548,6 +621,31 @@ func _boards_message(boards: Boards) -> PackedByteArray:
 	return buffer.data_array
 
 
+## The kinds of supply in this match, in the order of their numbers.
+func _supplies_message() -> PackedByteArray:
+	var kinds: Array = MatchRules.load_data("items").keys()
+	var buffer := Wire.start(Wire.SUPPLIES)
+	buffer.put_u16(_supplies.size())
+	for kind in _supplies:
+		buffer.put_u8(kinds.find(kind))
+	return buffer.data_array
+
+
+func _match_message() -> PackedByteArray:
+	var buffer := Wire.start(Wire.MATCH)
+	buffer.put_utf8_string(JSON.stringify(game.state))
+	return buffer.data_array
+
+
+func send_match_state() -> void:
+	_send_to_all(_match_message())
+
+
+func tell_everyone(text: String) -> void:
+	for member: Member in members.values():
+		_send_notice(text, member)
+
+
 func _searched_message(spot: int) -> PackedByteArray:
 	var buffer := Wire.start(Wire.SEARCHED)
 	buffer.put_u16(spot)
@@ -599,7 +697,9 @@ func _send_snapshots() -> void:
 		if item.place == Item.Place.WORLD and tick - _item_moved[item.net_id] < ITEM_REPORT_TICKS:
 			moving.append(item)
 	if moving.size() > ITEMS_PER_SNAPSHOT:
-		moving.sort_custom(func(a: Item, b: Item) -> bool: return _item_moved[a.net_id] > _item_moved[b.net_id])
+		# Take turns, so that none is left out when many come to rest at once.
+		var turn := tick / Wire.SNAPSHOT_EVERY * ITEMS_PER_SNAPSHOT % moving.size()
+		moving = moving.slice(turn) + moving.slice(0, turn)
 		moving.resize(ITEMS_PER_SNAPSHOT)
 	for member: Member in members.values():
 		var buffer := Wire.start(Wire.SNAPSHOT)
@@ -629,8 +729,9 @@ func _send_snapshots() -> void:
 ## Health and timers, which only their owner is told exactly.
 func _write_vitals(member: Member, buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(ceili(member.body.health))
-	buffer.put_u8(clampi(ceili(member.left), 0, 255))
-	var progress := member.helping.helped if member.helping != null else maxf(member.helped, member.searched)
+	buffer.put_u8(ceili(member.warmth))
+	buffer.put_u16(clampi(ceili(member.left), 0, 65535))
+	var progress := member.helping.helped if member.helping != null else maxf(member.helped, member.done)
 	buffer.put_u8(clampi(roundi(progress * 100.0), 0, 100))
 	buffer.put_u8(member.hits % 256)
 

@@ -18,6 +18,7 @@ var health := 0.0
 var yaw := 0.0
 var hurt_count := 0  ## Lets clients flash each hit
 var spec: Dictionary = {}
+var is_raider := false  ## Came for the base tonight; the others wait in the town
 var boards: Array[Boards] = []  ## Everything in the map it may have to break
 
 var _target: Player = null

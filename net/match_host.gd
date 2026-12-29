@@ -1,0 +1,281 @@
+class_name MatchHost
+extends RefCounted
+## Runs the rules of a match in the host's world: starts it, tells the rules
+## what happens, and carries out what they decide. Works for GameServer.
+
+var server: GameServer
+var rules: MatchRules = null
+var speed := 1.0  ## For trying out a match quickly
+var is_running: bool:
+	get:
+		return rules != null and not rules.is_over
+var state: Dictionary = {"running": false, "over": false}  ## What everyone may know
+
+var _night: Dictionary = MatchRules.load_data("night")
+var _warmth: Dictionary = MatchRules.load_data("warmth")
+var _effects: Dictionary = MatchRules.load_data("effects")
+var _incoming: Array[int] = []  # The opening each attacker on its way heads for
+var _waves: Array = []  # [seconds from now, openings]
+var _spawn_wait := 0.0
+var _next_raider := 0
+var _crated := 0
+var _random := RandomNumberGenerator.new()
+
+
+func _init(owner: GameServer) -> void:
+	server = owner
+
+
+func start(random_seed: int) -> void:
+	_random.seed = random_seed
+	var goals := MatchRules.load_data("group_goals")
+	var ready: Array = goals.keys().filter(func(id: String) -> bool: return goals[id].get("ready", true))
+	rules = MatchRules.new(server.members.size(), ready[_random.randi_range(0, ready.size() - 1)], random_seed)
+	server.place_supplies(rules.scaling, rules.start_stock())
+	rules.phase_started.connect(_on_phase_started)
+	rules.crisis_resolved.connect(_on_crisis_resolved)
+	rules.morale_changed.connect(func(_value: int, _cause: String) -> void: tell_all())
+	rules.ended.connect(func(_won: bool, _reason: String) -> void: tell_all())
+	rules.stock.set_amounts(server.level.supplies_in_stockroom())
+	for member: GameServer.Member in server.members.values():
+		member.warmth = _warmth["full"]
+		member.body.health = member.body.combat["player"]["health"]
+	rules.start()
+	tell_all()
+
+
+func tick(delta: float) -> void:
+	if not is_running:
+		return
+	delta *= speed
+	rules.stock.set_amounts(server.level.supplies_in_stockroom())
+	rules.mouths = server.members.size() + rules.strangers_alive
+	rules.set_players(server.members.size())
+	rules.advance(delta)
+	if not is_running:
+		return
+	for member: GameServer.Member in server.members.values():
+		_update_warmth(member, delta)
+	if not server.members.is_empty() and server.members.values().all(
+		func(member: GameServer.Member) -> bool: return member.body.mode == Player.Mode.DEAD
+	):
+		rules.wipe_out()
+		return
+	_send_attackers(delta)
+	if server.tick % 300 == 0:
+		tell_all()
+
+
+func seconds_to_dawn() -> float:
+	return rules.seconds_to_dawn() / speed
+
+
+func someone_died() -> void:
+	if is_running:
+		rules.change_morale("death")
+
+
+## Someone finished a job. Returns what to tell them.
+func finish_job(job: String, member: GameServer.Member) -> String:
+	var body := member.body
+	if job == "JobBell":
+		server.start_match()
+		return ""
+	if job == "JobTreat":
+		return _treat(body)
+	var item := body.find_supply(Jobs.needs(job, state))
+	if item == null:
+		return ""
+	var told := ""
+	match job:
+		"JobCook":
+			var meals := 0
+			while item != null:
+				meals += item.amount
+				body.use_up(item)
+				item = body.find_supply(["food"])
+			rules.serve(meals)
+			told = "Cooked %d meals" % meals
+		"JobRefuel":
+			rules.refuel(item.amount)
+			body.use_up(item)
+			told = "The generator has fuel for %d days" % rules.power_days
+		"JobCrate":
+			for i in item.amount:
+				rules.put_in_crate(item.gives)
+			_crated += item.amount
+			body.use_up(item)
+		"JobRadio":
+			for i in item.amount:
+				rules.deliver(item.gives)
+			body.use_up(item)
+	tell_all()
+	return told
+
+
+## Everything that everyone may know. Never put the true stock in here, or what
+## is in the crate: only how much.
+func tell_all() -> void:
+	if rules == null:
+		return
+	state = {
+		"running": is_running, "over": rules.is_over, "won": rules.is_won, "reason": rules.end_reason,
+		"day": rules.day, "days": rules.days(), "phase": MatchRules.PHASE_NAMES[rules.phase],
+		"left": rules.phase_left / speed, "length": rules.phase_length() / speed,
+		"morale": rules.morale, "power": rules.is_powered(), "power_days": rules.power_days, "heat": rules.is_heated(),
+		"meals": rules.meals, "mouths": rules.mouths, "counted": rules.stock.counted,
+		"goal": rules.goal["title"], "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
+		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated,
+	}
+	if rules.is_over:
+		state["causes"] = rules.main_causes()
+	server.send_match_state()
+
+
+func _on_phase_started(phase: MatchRules.Phase, _day: int) -> void:
+	match phase:
+		MatchRules.Phase.DAWN:
+			_crated = 0
+			_incoming.clear()
+			_waves.clear()
+			server.return_the_dead()
+			_fill_town()
+		MatchRules.Phase.NIGHT:
+			_apply_effects()
+			_plan_night()
+	# The crisis of the day is announced just after dawn begins.
+	tell_all.call_deferred()
+
+
+func _on_crisis_resolved(_id: String, solved: bool, bad_items: int) -> void:
+	var text := "The crisis is solved" if solved else "The crisis was not solved"
+	if bad_items > 0:
+		text += ". Something harmful was in the crate"
+	server.tell_everyone(text)
+
+
+func _apply_effects() -> void:
+	for effect in rules.effects:
+		var loss := float(_effects[effect].get("health", 0.0))
+		for member: GameServer.Member in server.members.values():
+			if member.body.mode == Player.Mode.UP:
+				member.body.health = maxf(member.body.health - loss, 1.0)
+
+
+# Attackers
+
+## Attackers who wait in the town. Nobody sees them appear.
+func _fill_town() -> void:
+	for place in server.level.lurk_spots:
+		var is_near := func(other: Node3D) -> bool: return other.global_position.distance_to(place) < 25.0
+		var bodies := server.members.values().map(func(member: GameServer.Member) -> Node3D: return member.body)
+		if not bodies.any(is_near) and not server.attackers.any(func(other: Attacker) -> bool: return other.global_position.distance_to(place) < 6.0):
+			server.add_attacker(place)
+
+
+func _plan_night() -> void:
+	var total := rules.attackers_tonight()
+	for effect in rules.effects:
+		total = ceili(total * float(_effects[effect].get("attackers", 1.0)))
+	var openings := range(server.level.boards.size())
+	for i in range(openings.size() - 1, 0, -1):
+		var other := _random.randi_range(0, i)
+		var kept: int = openings[i]
+		openings[i] = openings[other]
+		openings[other] = kept
+	openings = openings.slice(0, rules.scaling.openings_attacked())
+	if openings.is_empty():
+		return
+	var count := int(_night["waves"])
+	for wave in count:
+		var heads: Array[int] = []
+		for i in range(total * wave / count, total * (wave + 1) / count):
+			heads.append(openings[i % openings.size()])
+		_waves.append([wave * float(_night["seconds_between_waves"]), heads])
+
+
+func _send_attackers(delta: float) -> void:
+	var is_night := rules.phase == MatchRules.Phase.NIGHT
+	for wave: Array in _waves:
+		wave[0] -= delta
+	while not _waves.is_empty() and _waves[0][0] <= 0.0:
+		_incoming.append_array(_waves.pop_front()[1])
+	_spawn_wait -= delta
+	var living := server.attackers.filter(func(attacker: Attacker) -> bool: return not attacker.is_dead()).size()
+	if not _incoming.is_empty() and _spawn_wait <= 0.0 and living < rules.most_attackers():
+		_spawn_wait = _night["seconds_between_attackers"]
+		var opening: int = _incoming.pop_front()
+		var attacker := server.add_attacker(_arrival(opening))
+		attacker.is_raider = true
+		attacker.raid(server.level.raid_goals[opening])
+	# One at a time, because planning a way takes a moment.
+	if server.tick % 10 != 0 or server.attackers.is_empty():
+		return
+	_next_raider += 1
+	var next := server.attackers[_next_raider % server.attackers.size()]
+	if not next.is_raider or next.is_dead():
+		return
+	if is_night:
+		if next.is_idle():
+			# Inside, or stuck: look for people around the base.
+			var spots: Array = server.level.jobs.values()
+			next.raid(spots[_random.randi_range(0, spots.size() - 1)])
+	elif _is_unseen(next):
+		server.remove_attacker(next)
+	elif next.is_idle():
+		next.raid(server.level.attacker_spawns[_next_raider % server.level.attacker_spawns.size()])
+
+
+## Somewhere out in the dark, straight ahead of the opening.
+func _arrival(opening: int) -> Vector3:
+	var boards := server.level.boards[opening]
+	var out := boards.global_position - server.level.raid_goals[opening]
+	out = Vector3(out.x, 0.0, out.z).normalized().rotated(Vector3.UP, _random.randf_range(-0.5, 0.5))
+	var wanted := boards.global_position + out * float(_night["arrive_from_metres"])
+	var map := server.level.root.get_world_3d().navigation_map
+	return NavigationServer3D.map_get_closest_point(map, wanted) * Vector3(1, 0, 1) + Vector3.UP * 0.05
+
+
+func _is_unseen(attacker: Attacker) -> bool:
+	return server.members.values().all(func(member: GameServer.Member) -> bool:
+		return member.body.global_position.distance_to(attacker.global_position) > float(_night["vanish_beyond_metres"]))
+
+
+# People
+
+func _update_warmth(member: GameServer.Member, delta: float) -> void:
+	var body := member.body
+	if body.mode == Player.Mode.DEAD:
+		return
+	var spot := Vector2(body.global_position.x, body.global_position.z)
+	if server.level.base_area.has_point(spot) and rules.is_heated():
+		member.warmth = minf(member.warmth + float(_warmth["heated_base_per_second"]) * delta, _warmth["full"])
+		return
+	var loss := float(_warmth["outdoors_per_second"][MatchRules.PHASE_NAMES[rules.phase]])
+	if (server.tick + member.slot) % 20 == 0:
+		var up := body.global_position + Vector3.UP * 1.9
+		member.has_roof = not Combat.is_clear(body.get_world_3d(), up, up + Vector3.UP * 9.0)
+	if member.has_roof:
+		loss *= float(_warmth["under_a_roof_factor"])
+	member.warmth = maxf(member.warmth - loss * delta, 0.0)
+	if member.warmth <= 0.0 and body.mode == Player.Mode.UP:
+		body.hurt(float(_warmth["freezing_damage_per_second"]) * delta, Vector3.ZERO, 0.0, null)
+
+
+## Heals whoever is hurt most beside the sick bay's spot.
+func _treat(by: Player) -> String:
+	var worst: Player = null
+	for member: GameServer.Member in server.members.values():
+		var body := member.body
+		var is_close := body.global_position.distance_to(by.global_position) < float(Jobs.data()["treat_reach"])
+		if is_close and body.mode == Player.Mode.UP and (worst == null or body.health < worst.health):
+			worst = body
+	var full: float = by.combat["player"]["health"]
+	if worst == null or worst.health >= full:
+		return "Nobody here is hurt"
+	var item := by.find_supply(["medicine"])
+	if item == null:
+		return ""
+	by.use_up(item)
+	worst.health = full
+	return "The wounds are treated"

@@ -57,6 +57,7 @@ func test_dealing_is_different_each_match_and_complete() -> void:
 func test_every_find_can_be_reached() -> void:
 	for supply_seed in range(1, 7):
 		await _open(supply_seed)
+		server.place_supplies(Scaling.new(MatchRules.load_data("match"), 4), {})
 		var finder := GameServer.Member.new()
 		finder.body = (load("res://world/player/player.tscn") as PackedScene).instantiate()
 		server.add_child(finder.body)
@@ -87,6 +88,10 @@ func _start(count: int) -> void:
 	for i in count:
 		rig.add_client(ScriptedInput.new(), 4, 0.02)
 	await wait_ticks(120)
+	rig.server.start_match()
+	for attacker in rig.server.attackers.duplicate():
+		rig.server.remove_attacker(attacker)
+	await wait_ticks(30)
 
 
 func _body(number: int) -> Player:
@@ -175,14 +180,14 @@ func test_a_large_find_is_carried_home() -> void:
 	commands.interact = true
 	await wait_ticks(20)
 	check_equal(large.place, Item.Place.HELD, "it can be picked up")
-	check(rig.server.level.supplies_in_stockroom().is_empty(), "the stockroom is empty")
+	var before: int = rig.server.level.supplies_in_stockroom().get(large.gives, 0)
 	_body(0).global_position = Vector3(0, 0.05, -5.2)
 	commands.pitch = 0.0
 	commands.yaw = 0.0
 	await wait_ticks(40)
 	commands.drop = true
 	await wait_ticks(90)
-	check_equal(rig.server.level.supplies_in_stockroom().get(large.gives, 0), large.amount, "it counts in the stockroom")
+	check_equal(rig.server.level.supplies_in_stockroom().get(large.gives, 0) - before, large.amount, "it counts in the stockroom")
 	await _check_synced()
 	rig.close()
 	await wait_ticks(2)

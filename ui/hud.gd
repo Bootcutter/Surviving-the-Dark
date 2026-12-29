@@ -16,12 +16,42 @@ var hosting := false
 @onready var _status: Label = $Status
 @onready var _crosshair: ColorRect = $Crosshair
 
+const PHASES := {"dawn": "Dawn", "day": "Day", "dusk": "Dusk", "night": "Night"}
+const HINTS := {
+	"dawn": "The stock is counted", "day": "Search the town for supplies",
+	"dusk": "Get back inside and fill the crate", "night": "They are coming. Hold the openings",
+}
+const REASONS := {
+	"goal": "You did what you set out to do.", "time": "The last night passed, but the goal was not met.",
+	"collapse": "Nobody believed in this place any more.", "nobody_left": "Nobody was left alive.",
+}
+const CAUSES := {
+	"unfed": "people went hungry", "crisis_failed": "crises were not solved",
+	"crisis_solved": "crises were solved", "death": "people died",
+}
+
+var _match: Label
+var _tasks: Label
+var _banner: Label
+var _cold: ProgressBar
+var _phase_seen := ""
+var _banner_left := 0.0
 var _health_seen := 100
 var _hits_seen := 0
 var _hit_glow := 0.0
 
 
 func _ready() -> void:
+	_match = _add_label(Vector2(0.5, 0.0), Vector2(-300, 16), 22)
+	_tasks = _add_label(Vector2(0.0, 0.0), Vector2(24, 150), 15)
+	_tasks.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_banner = _add_label(Vector2(0.5, 0.25), Vector2(-300, 0), 30)
+	_cold = _health.duplicate()
+	_cold.offset_top = -78.0
+	_cold.offset_bottom = -64.0
+	_cold.modulate = Color(0.55, 0.75, 1.0)
+	_cold.show_percentage = false
+	add_child(_cold)
 	_leave.pressed.connect(func() -> void: leave_pressed.emit())
 	if hosting:
 		var addresses: Array[String] = []
@@ -31,14 +61,37 @@ func _ready() -> void:
 		$Controls.text += "\nFriends on your network can join: %s" % ", ".join(addresses)
 
 
+func _add_label(anchor: Vector2, offset: Vector2, size: int) -> Label:
+	var label := Label.new()
+	label.anchor_left = anchor.x
+	label.anchor_right = anchor.x
+	label.anchor_top = anchor.y
+	label.anchor_bottom = anchor.y
+	label.offset_left = offset.x
+	label.offset_top = offset.y
+	label.offset_right = offset.x + 600.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_constant_override("outline_size", 7)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	add_child(label)
+	return label
+
+
 func _process(delta: float) -> void:
 	var player := client.body
+	_show_match(delta)
 	_show_vitals(player, delta)
 	var text := client.notice
 	if text.is_empty() and is_instance_valid(client.look_target):
 		text = client.look_target.prompt(player)
 		if not text.is_empty() and not text.begins_with("["):
 			text = "[E] " + text
+	if text.is_empty() and not client.job.is_empty():
+		var needs := Jobs.needs(client.job, client.match_state) if client.match_state["running"] else []
+		text = Jobs.prompt(client.job, client.match_state, player.find_supply(needs) != null)
+		if client.help_progress > 0:
+			text = "%d%%" % client.help_progress
 	if text.is_empty() and client.can_search:
 		text = "[Hold E] Search"
 		if client.help_progress > 0:
@@ -63,6 +116,74 @@ func _process(delta: float) -> void:
 	_leave.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
 
 
+func _show_match(delta: float) -> void:
+	var state := client.match_state
+	_cold.visible = state["running"]
+	_cold.value = client.warmth
+	_banner_left -= delta
+	if state["over"]:
+		_show_end(state)
+		return
+	if not state["running"]:
+		_match.text = "Ring the bell in the hall when everyone is here" if client.level.jobs.has("JobBell") else ""
+		return
+	if state["phase"] != _phase_seen:
+		_phase_seen = state["phase"]
+		_banner.text = "%s of day %d\n%s" % [PHASES[_phase_seen], int(state["day"]), HINTS[_phase_seen]]
+		_banner_left = 6.0
+	_banner.visible = _banner_left > 0.0
+	var left := ceili(client.phase_left)
+	_match.text = "Day %d of %d    %s %d:%02d    Morale %d" % [
+		int(state["day"]), int(state["days"]), PHASES[state["phase"]], left / 60, left % 60, int(state["morale"])
+	]
+	var lines: Array[String] = ["GOAL  %s: %s" % [state["goal"], _progress(state)]]
+	if state["phase"] != "night":
+		lines.append("CRISIS  %s\n%s\nPut %s in the crate before night. In it: %d" % [
+			state["crisis"], state["crisis_text"], _list(state["crisis_needs"]), int(state["crated"])
+		])
+	lines.append("TONIGHT  %d of %d meals cooked. %s" % [int(state["meals"]), int(state["mouths"]), _heat(state)])
+	lines.append("STOCK AT DAWN  %s" % _list(state["counted"]))
+	_tasks.text = "\n\n".join(lines)
+
+
+func _show_end(state: Dictionary) -> void:
+	_match.text = ""
+	_tasks.text = ""
+	_banner.visible = true
+	var lines: Array[String] = ["YOU MADE IT" if state["won"] else "THE COLONY FELL", REASONS.get(state["reason"], ""), ""]
+	for cause: Array in state.get("causes", []).slice(0, 4):
+		lines.append("%+d morale: %s" % [int(cause[1]), CAUSES.get(cause[0], cause[0])])
+	lines.append("\nPress Esc and leave to play again")
+	_banner.text = "\n".join(lines)
+
+
+func _progress(state: Dictionary) -> String:
+	if state["goal_type"] == "stockpile":
+		return "have %s in the stockroom at the end of a night" % _list(state["goal_needs"])
+	var parts: Array[String] = []
+	var is_done := true
+	for kind: String in state["goal_needs"]:
+		var done := int(state["delivered"].get(kind, 0))
+		is_done = is_done and done >= int(state["goal_needs"][kind])
+		parts.append("%d of %d %s" % [done, int(state["goal_needs"][kind]), kind])
+	return "done, now hold one whole night" if is_done else ", ".join(parts)
+
+
+func _heat(state: Dictionary) -> String:
+	if not state["power"]:
+		return "The generator is out of fuel"
+	if not state["heat"]:
+		return "The base cannot be heated"
+	return "Fuel lasts until dawn" if int(state["power_days"]) == 1 else "Fuel for %d days" % int(state["power_days"])
+
+
+func _list(amounts: Dictionary) -> String:
+	var parts: Array[String] = []
+	for kind: String in amounts:
+		parts.append("%d %s" % [int(amounts[kind]), kind])
+	return ", ".join(parts)
+
+
 func _show_vitals(player: Player, delta: float) -> void:
 	_health.value = client.health
 	if client.health < _health_seen:
@@ -83,4 +204,4 @@ func _show_vitals(player: Player, delta: float) -> void:
 			if client.help_progress > 0:
 				_status.text = "You are being helped up: %d%%" % client.help_progress
 		Player.Mode.DEAD:
-			_status.text = "You died. You return in %d s" % client.seconds_left
+			_status.text = "You died. You return in %d s" % client.seconds_left if not client.match_state["over"] else ""

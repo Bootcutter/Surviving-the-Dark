@@ -1,0 +1,6 @@
+{
+  "cold_night": {"no_heat": true, "text": "The base cannot be heated tonight"},
+  "weak": {"health": 20.0, "text": "Everyone is weak from hunger"},
+  "sick": {"health": 35.0, "text": "The fever spread to everyone"},
+  "more_attackers": {"attackers": 1.5, "text": "The crowd has reached us"}
+}

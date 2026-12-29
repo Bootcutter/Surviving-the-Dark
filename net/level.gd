@@ -14,7 +14,10 @@ var items: Array[Item] = []
 var doors: Array[Door] = []
 var boards: Array[Boards] = []
 var searches: Array[SearchSpot] = []
+var jobs: Dictionary[String, Vector3] = {}
+var lurk_spots: Array[Vector3] = []
 var stockroom := Rect2()  ## On the ground, x and z
+var base_area := Rect2()
 var spawns: Array[Vector3] = []
 var attacker_spawns: Array[Vector3] = []
 var raid_goals: Array[Vector3] = []  ## Just inside each boarded opening
@@ -24,6 +27,7 @@ var cell_size := 0.1  ## Detail of the walkable map; large maps need a coarser o
 func _init(map: String) -> void:
 	root = (load(map) as PackedScene).instantiate()
 	cell_size = root.get_meta("walk_cell_size", 0.1)
+	base_area = root.get_meta("base", Rect2())
 	stockroom = root.get_meta("stockroom", Rect2())
 	_collect(root)
 
@@ -48,6 +52,18 @@ func find_search(place: Vector3, reach: float) -> int:
 		var distance := searches[i].at.distance_to(place)
 		if distance < reach and not searches[i].searched:
 			best = i
+			reach = distance
+	return best
+
+
+## The job spot next to someone, or "".
+func find_job(place: Vector3) -> String:
+	var best := ""
+	var reach: float = Jobs.data()["reach"]
+	for job in jobs:
+		var distance := jobs[job].distance_to(place)
+		if distance < reach:
+			best = job
 			reach = distance
 	return best
 
@@ -83,5 +99,9 @@ func _collect(node: Node) -> void:
 		spot.place = node.name.trim_prefix("Search").rstrip("0123456789")
 		spot.at = node.position
 		searches.append(spot)
+	elif node is Marker3D and node.name.begins_with("Lurk"):
+		lurk_spots.append(node.position)
+	elif node is Marker3D and Jobs.data()["jobs"].has(str(node.name)):
+		jobs[str(node.name)] = node.position
 	for child in node.get_children():
 		_collect(child)

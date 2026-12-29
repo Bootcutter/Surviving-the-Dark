@@ -429,6 +429,7 @@ ssao_intensity = 1.6
 [node name="SmallTown" type="Node3D"]
 metadata/walk_cell_size = 0.25
 metadata/stockroom = Rect2(-5, -12, 9, 8)
+metadata/base = Rect2(-15, -12, 30, 24)
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")

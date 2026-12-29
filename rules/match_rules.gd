@@ -24,6 +24,7 @@ var morale := 0
 var noise := 0
 var mouths := 0  ## Everyone who eats tonight: players and guests
 var meals := 0
+var power_days := 0  ## Days the generator still runs, today included
 
 var goal: Dictionary = {}
 var goal_id := ""
@@ -61,6 +62,7 @@ func _init(players: int, new_goal: String, random_seed: int) -> void:
 	_random.seed = random_seed
 	_players_now = players
 	mouths = players
+	power_days = int(_rules["start_power_days"])
 	scaling = Scaling.new(_rules, players)
 	stock = Stock.new(scaling.amounts(_rules["start_stock"]))
 	morale = int(_rules["morale"]["start"])
@@ -81,6 +83,52 @@ func advance(seconds: float) -> void:
 		_finish_phase()
 	if not is_over:
 		phase_left -= seconds
+
+
+func start_stock() -> Dictionary[String, int]:
+	return scaling.amounts(_rules["start_stock"])
+
+
+func days() -> int:
+	return int(_rules["days"])
+
+
+func phase_length() -> float:
+	return _rules["phase_seconds"][PHASE_NAMES[phase]]
+
+
+func seconds_to_dawn() -> float:
+	var result := phase_left
+	for later in range(phase + 1, PHASE_NAMES.size()):
+		result += float(_rules["phase_seconds"][PHASE_NAMES[later]])
+	return result
+
+
+func most_attackers() -> int:
+	return int(_rules["attackers"]["alive_at_once"])
+
+
+func crisis_title() -> String:
+	return _crises[crisis_id]["title"] if _crises.has(crisis_id) else ""
+
+
+func crisis_text() -> String:
+	return _crises[crisis_id]["text"] if _crises.has(crisis_id) else ""
+
+
+## Nobody is left alive, so nobody can come back at dawn.
+func wipe_out() -> void:
+	_end(false, "nobody_left")
+
+
+## What changed morale most over the match: [cause, total change], largest first.
+func main_causes() -> Array:
+	var totals: Dictionary[String, int] = {}
+	for entry in history:
+		totals[entry["cause"]] = totals.get(entry["cause"], 0) + int(entry["change"])
+	var result: Array = totals.keys().map(func(cause: String) -> Array: return [cause, totals[cause]])
+	result.sort_custom(func(a: Array, b: Array) -> bool: return absi(a[1]) > absi(b[1]))
+	return result
 
 
 ## Demands follow from the next dawn on, and only ever shrink.
@@ -117,6 +165,25 @@ func cook(food: int) -> bool:
 		return false
 	meals += food
 	return true
+
+
+## Meals made from food that someone carried to the kitchen.
+func serve(number: int) -> void:
+	meals += number
+
+
+# Heat
+
+func refuel(days_of_fuel: int) -> void:
+	power_days += days_of_fuel
+
+
+func is_powered() -> bool:
+	return power_days > 0
+
+
+func is_heated() -> bool:
+	return is_powered() and "cold_night" not in effects
 
 
 # Crises
@@ -192,6 +259,7 @@ func _finish_night() -> void:
 		_end(false, "time")
 		return
 	day += 1
+	power_days = maxi(power_days - 1, 0)
 	noise = 0
 	effects.clear()
 	if _players_now < scaling.players:

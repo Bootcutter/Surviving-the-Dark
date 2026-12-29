@@ -1,6 +1,6 @@
 # Runs a separate server and scripted clients over the real network code, with a
 # slow and lossy line, then compares every client with the server.
-param([int]$Clients = 10, [int]$Seconds = 40, [int]$DelayMs = 150, [double]$Loss = 2, [int]$Attackers = 48, [int]$Port = 24900)
+param([int]$Clients = 10, [int]$Seconds = 40, [int]$DelayMs = 150, [double]$Loss = 2, [int]$Attackers = 48, [int]$Port = 24900, [string[]]$HostOptions = @())
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $godot = $env:GODOT
@@ -15,7 +15,7 @@ function Start-Game([string]$Name, [string[]]$Options) {
 
 $all = @()
 try {
-    $server = Start-Game 'server' @('--server', "--port=$Port", "--seconds=$($Seconds + 3)", "--report-at=$($Seconds - 2)", "--attackers=$Attackers")
+    $server = Start-Game 'server' (@('--server', "--port=$Port", "--seconds=$($Seconds + 3)", "--report-at=$($Seconds - 2)", "--attackers=$Attackers") + $HostOptions)
     $all += $server
     Start-Sleep -Milliseconds 1500
     # They compare notes a little before the first one leaves.

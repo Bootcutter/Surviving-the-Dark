@@ -1,0 +1,7 @@
+{
+  "full": 100.0,
+  "outdoors_per_second": {"dawn": 0.35, "day": 0.3, "dusk": 0.55, "night": 0.9},
+  "under_a_roof_factor": 0.35,
+  "heated_base_per_second": 4.0,
+  "freezing_damage_per_second": 1.5
+}

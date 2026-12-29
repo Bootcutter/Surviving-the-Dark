@@ -180,6 +180,30 @@ func drop() -> bool:
 	return true
 
 
+## Something of one of these kinds that the player has with them.
+func find_supply(kinds: Array) -> Item:
+	if carried != null and carried.gives in kinds:
+		return carried
+	for item in pockets:
+		if item.gives in kinds:
+			return item
+	return null
+
+
+## Only the host calls this. The item is gone for good.
+func use_up(item: Item) -> void:
+	var was_shown := item == carried
+	if was_shown:
+		carried = null
+		is_carrying = false
+	else:
+		pockets.erase(item)
+	item.pick_up(false)
+	if was_shown:
+		item_changed.emit(item)
+	inventory_changed.emit()
+
+
 ## Leaves everything where the player stands, for when they leave the match.
 func drop_everything() -> void:
 	var items := pockets.duplicate()

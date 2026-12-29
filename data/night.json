@@ -1,0 +1,7 @@
+{
+  "waves": 3,
+  "seconds_between_waves": 35.0,
+  "seconds_between_attackers": 0.25,
+  "arrive_from_metres": 38.0,
+  "vanish_beyond_metres": 30.0
+}
