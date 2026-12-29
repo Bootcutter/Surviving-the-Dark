@@ -2,7 +2,7 @@
 
 Preliminary list, 2026-12-30. Nothing here is built yet. It is the design input for WP-15 (event system) and leans on WP-13 (NPCs). All numbers are starting guesses and will live in `data/`.
 
-**Decided by the owner (2026-12-29):** events play out in the 3D world as much as possible, taking cues from the board game that inspired this one. They are different from the daily crises.
+**Decided by the owner (2026-12-29):** events play out in the 3D world as much as possible, taking cues from the board game that inspired this one. They are different from the daily crises. The owner strongly likes chained events, where one event needs an earlier one and brings back the same people (2026-12-30).
 
 **Originality:** we borrow the kind of dilemma, not the content. Every event below was written for this game. Do not add events, names or text from Dead of Winter.
 
@@ -40,6 +40,82 @@ An event never asks for a delivery to the crate, and no event is about the heati
 **Skill and care change the odds.** More medicine, a second pair of hands, better tools or a faster arrival all help. The dice only settle the rest.
 
 **Only witnesses know.** Nothing goes to the other players' screens. At most, the count at dawn shows that something is missing or that there is one more mouth to feed.
+
+## Why take anyone in
+
+Taking someone in has to be a real gamble: often worth it, never safe. These are proposals. The production plan has only part of them.
+
+**What a person gives you**
+
+| Gain | How it shows |
+| --- | --- |
+| Time | A good helper does one base job a day, such as cooking, boarding up or refuelling. That is a job no player has to stay home for |
+| Eyes and hands at night | A small group cannot watch 6 boarded openings. A guard holds one, or at least shouts when it breaks |
+| A skill | A healer treats one wound a day, which can save medicine |
+| Knowledge | Some know where supplies are, who is out there, or what happened to someone you met |
+| Morale | +4 when a stranger is rescued, as in the plan |
+| A goal | One group goal is to shelter five strangers, and some secret goals need people too |
+
+**What a person costs you:** 1 food a day, one of 8 beds, and the risk that they are bitten, lazy, a thief or hunted by someone.
+
+**What turning someone away costs you**
+
+| Situation | Morale | Later |
+| --- | --- | --- |
+| Someone at home sees or hears it | −3 | Strangers who hear of it trust you less |
+| You gave them food or a coat first | 0 | They may repay it |
+| The colony has no food for tonight | −1 | People understand, but do not like it |
+| Nobody knows | 0 | It can still come out: see The other version |
+
+So a refusal costs less than an unfed person (−5), and a hungry colony has a good reason to say no. A full base with full shelves does not.
+
+**Good or bad?** About 40% are real helpers, 35% freeloaders and 25% trouble. The signs let a careful player do better than that. How you treat people matters as well: a well-treated freeloader starts to work more, and a hungry helper may stop.
+
+## Chains: the same people come back
+
+An event can need an earlier event, a certain result and a certain person who is still alive. That person keeps their face, clothes, name and memory of you, so you recognise them before you know what they want.
+
+**The bitten guest** (every step is in the first 12)
+
+1. *Knocking after dark:* you let Marta in during an attack.
+2. *The bite:* the next day she limps. She was bitten on your doorstep, and did not dare to say so.
+3. It goes one of three ways:
+   - Saved: she works with one arm and stands up for you in *"I saw you"*.
+   - Sent away with nothing: she is *The one you sent away*.
+   - Sent away with food and a coat: *A debt repaid*.
+
+**Back on Thursday** (every step is in the first 12)
+
+1. *Back on Thursday:* you find the supplies and the note, and take them or leave them.
+2. *All three or none:* the family who wrote it turns up, cold and hungry. If you took the supplies, that is why.
+3. *The other version:* they recognise their own bag on your shelf, and the colony hears where the food came from. If you left the supplies alone, they bring them along instead.
+
+**The sister**
+
+1. *The voice:* you save Jonas from the school. He keeps asking whether you saw anyone else.
+2. *Packing at dawn:* he wants to go and look for his sister.
+3. If you went with him or gave him supplies, he may come home with her. If you did not, *A face they know*: she stands outside the boards one night.
+
+**The trader's debts**
+
+1. *The sled trader:* you trade fairly with Osk, or rob him.
+2. If you were fair, he later asks to hide in your base. If you robbed him, he tells others where you live.
+3. *They want one of yours,* if he is hiding with you. *The toll,* if you robbed him.
+
+**The listener**
+
+1. *Numbers on the radio:* you answer, or only write them down.
+2. *The answering light:* someone in the base is blinking back at them.
+3. *The toll* if they learnt enough, or a hidden place in town if you found the lamp in time.
+
+**Rules for chains**
+
+- At most three steps, because a match lasts five days. Usually a day passes between steps.
+- One or two chains run in a match, next to single events. Which ones differs from match to match.
+- Every step works alone, so a player who missed the first one can still understand it.
+- If the person dies, the chain ends or changes: a relative comes, or you find what they were carrying.
+- Your choice decides which next step can happen. It never makes it certain, so players cannot learn it by heart.
+- Names and faces are drawn anew each match. Marta, Jonas and Osk are only examples.
 
 ## Two events in full
 
@@ -100,7 +176,7 @@ Someone is calling for help in town.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **The voice** | Someone calls for help in town | See above | See above | NPC | Yes |
 | 2 | **Knocking after dark** | During a night attack, someone knocks on a sturdy door and begs | Open, talk through the door, stay silent | A person saved, zombies through the open door, or a body on the step at dawn | NPC | Yes |
-| 3 | **All three or none** | Three people who will not be split up; one is too ill to work | Take all, take none, share supplies, try to talk one round | Two good workers and a patient, or three mouths too many | NPC | |
+| 3 | **All three or none** | Three people who will not be split up; one is too ill to work | Take all, take none, share supplies, try to talk one round | Two good workers and a patient, or three mouths too many | NPC | Yes |
 | 4 | **The sled trader** | A trader pulls a sled through town and swaps goods | Trade, haggle, rob, ask where it all came from | Comes back with better goods, or never again. Robbery is remembered | NPC | |
 | 5 | **Already taken** | Someone lives in the place you came to search, and asks you to go | Leave, share, trade, drive them out | An ally in town, a fight, or empty shelves next time | NPC | |
 | 6 | **The last bus** | An old man waits at a stop for a son who is not coming | Sit with him, lie, carry him home, leave a coat | He joins, he stays and freezes, or he tells you what he has seen on the road | NPC | |
@@ -111,7 +187,7 @@ Someone is calling for help in town.
 | # | Event | What you notice | What you can do | What may come of it | Needs | First 12 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 8 | **The bite** | A limp, a hidden hand | See above | See above | NPC | Yes |
-| 9 | **Under the mattress** | Food hidden in a bed. Its owner went hungry earlier | Put it back, return it to the shelf, confront them, tell everyone | Trust, shame, or a real thief. It could also have been planted | NPC | Yes |
+| 9 | **Under the mattress** | Food hidden in a bed. Its owner went hungry earlier | Put it back, return it to the shelf, confront them, tell everyone | Trust, shame, or a real thief. It could also have been planted | NPC | |
 | 10 | **Packing at dawn** | An NPC is filling a bag to go and look for a sister | Let them go, give supplies, go along, stand in the door | They return with someone, they do not return, or they stay and resent you | NPC | |
 | 11 | **The guard who won't sleep** | A guard is on a third night and is swaying | Take the watch, order them to bed, leave them to it | A grateful guard, or an opening that nobody watches | NPC | |
 | 12 | **Screams at night** | A nightmare, loud enough to draw zombies | Sit with them, give medicine, take them to the far room, silence them by force | Calm, or a bigger night attack. Force is seen and remembered | NPC | |
@@ -146,7 +222,7 @@ Each of these needs an earlier choice and says which one it was, by what people 
 | 29 | **The burial** | A body lies in the base | People want it buried, and it is cold outside | Dig a grave, burn it with fuel, carry it far away, leave it | NPC | |
 | 30 | **The other version** | You told the colony a story about what happened outside | Someone who was there turns up and tells it differently | Admit it, call them a liar, reach them first | NPC | Yes |
 
-**Why these 12.** They cover strangers, the base, the town and follow-ups, reuse the same few actions, and work with the three places we already have. "Keys on a dead man" can use a locked room at the market until the police station has an inside.
+**Why these 12.** They cover strangers, the base, the town and follow-ups, reuse the same few actions, contain two complete chains, and work with the three places we already have. "Keys on a dead man" can use a locked room at the market until the police station has an inside.
 
 **Five need no NPCs or strangers in their simplest form:** 17, 18, 19, 20 and 22. They could test the event system before WP-13 is finished.
 
@@ -167,6 +243,7 @@ These add to the event rules in the production plan.
 - **Shared actions to build once:** examine, hand over, hold still, escort, talk through a door, listen, amputate, bury. Of the 12 events, most use only the first five.
 - **Secrets stay on the host.** A bite, a stranger's intentions or a chosen outcome is sent to nobody. The result of an examination goes only to those who could see it. The visible signs go to everyone.
 - **Record what happened:** who did it, who saw it and which event it belongs to. The follow-ups, the NPCs' memory and the end screen all need it.
+- **Chains:** an event can require an earlier event, its result and a living person, and has parts that are filled by people the match already knows. The host stores each person's identity, looks and memory, also while they are away from the base.
 - **Causes:** hostile follow-ups (25, 27, 28) must name their recorded cause, as the plan demands.
 - **Voices:** start with short sounds and captions. Recorded lines are a later and larger cost.
 
@@ -174,4 +251,4 @@ These add to the event rules in the production plan.
 
 1. The owner strikes out, changes or adds events.
 2. WP-13 provides NPCs who can walk, work, be examined and be led.
-3. Build "The bite" first, all the way through and online, and play it before the other eleven.
+3. Build "The bite" first, all the way through and online, and play it before the others. Then complete its chain.
