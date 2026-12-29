@@ -1,0 +1,37 @@
+# Decision log
+
+Newest entries override the production plan. Add a date, the decision, and who made it.
+
+## Decided by the owner
+
+| Decision | Note |
+| --- | --- |
+| 3D, first person, real time, multiplayer | Replaced the first draft, which used timed phases |
+| Not a copy of the board game | Inspiration only |
+| Supports at least 10 players | The plan designs and tests for 10 as the version 1 maximum |
+| Betrayer can be possible or guaranteed | Alongside a shared goal and secret personal goals |
+| Players scavenge outside the base, defend it and build defences | Locations such as a petrol station, school and market |
+| Helping strangers can turn out well or badly | A rescued person may be a helper or a freeloader |
+| Colony morale matters | NPC acts should mostly result from player actions |
+| Small, medium and large maps, starting with small (2026-12-29) | The small map is designed for about 4 players. The plan describes one town |
+| Repository: github.com/Bootcutter/Surviving-the-Dark (2026-12-29) | Public |
+
+## Open
+
+Work continues on the recommendation until the owner decides.
+
+| Question | Current recommendation |
+| --- | --- |
+| Engine | Godot 4, with a pass/fail test in M1; Unreal 5 if it fails |
+| Visual style | Stylised, low detail |
+| Importance of guns | Rare and simple; mostly melee |
+| Medium and large maps | Only the small map is in the first version until the small one is fun; sizes and player ranges to be set then |
+| Threat | "Infected" is a placeholder |
+| Proximity voice | Yes, from M3 |
+| Solo mode | Practice only, no betrayer |
+| Hosting | Player-hosted, plus a separate server for large groups |
+| Game name | "Surviving the Dark", from the repository name, is used as the working title |
+
+## Ideas
+
+None yet.
