@@ -19,6 +19,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Town, places, characters, animation and texture work get their own packages (2026-12-29) | WP-20 to WP-35, split out of WP-08 and WP-16. The plan's rule stands: no final art before M3 passes |
 | Licensed asset packs are fine for buildings, props and textures; characters are made for this game (2026-12-29) | Adjusted to our style guide. Nothing is bought without asking the owner |
 | Basic textures and models come before the first three places (2026-12-29) | WP-36, a simple first pass made by our own scripts. The plan's rule on final art stands |
+| Use free libraries for models and textures (2026-12-29) | WP-37, asked for by the owner after seeing WP-36. Only packs whose licence allows public redistribution |
 
 ## Open
 
