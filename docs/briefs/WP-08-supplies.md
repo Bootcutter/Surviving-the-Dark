@@ -21,4 +21,5 @@
 - Hold E for 8 seconds at a spot. Small finds go straight into the finder's pockets, and only they are told what it was. Large ones, and what does not fit, land on the floor.
 - **Secret, host only:** `GameServer._finds`. Clients know which kinds exist in the match, in shuffled order, but not where they are.
 - `Level.supplies_in_stockroom()` counts what lies in the stockroom, for the count at dawn (WP-09). The area is `metadata/stockroom` in the map.
+- Thin items sink about 2 cm into the floor, which the physics engine allows, so nothing should be thinner than 8 cm.
 - Known gaps: the amounts are always for 4 players until a match has a clear start (WP-09); things dropped at a shelf land on the floor in front of it; the shelves look stocked although the stockroom starts empty; weapons are scarce until the police station exists (WP-23).

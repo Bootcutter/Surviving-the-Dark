@@ -55,28 +55,31 @@ func test_dealing_is_different_each_match_and_complete() -> void:
 
 
 func test_every_find_can_be_reached() -> void:
-	await _open()
-	var finder := GameServer.Member.new()
-	finder.body = (load("res://world/player/player.tscn") as PackedScene).instantiate()
-	server.add_child(finder.body)
-	for i in 4:
-		finder.body.pockets.append(server.level.items[i])  # Full pockets, so everything lands on the floor
-	for i in server.level.searches.size():
-		server._find_supplies(finder, i)
-	await wait_ticks(120)
-	var floor_count := 0
-	for i in server.level.searches.size():
-		var at := server.level.searches[i].at
-		for id: int in server._finds[i]:
-			var item := server.level.items[id]
-			floor_count += 1
-			check(item.place == Item.Place.WORLD, "%s is there" % item.label)
-			var gap := Vector2(item.global_position.x - at.x, item.global_position.z - at.z).length()
-			check(gap < 2.0 and item.global_position.y > 0.0 and item.global_position.y < 1.0, "%s lies near its spot, at %v" % [item.label, item.global_position])
-			check(_clear(at + Vector3.UP * 1.65, item.global_position + Vector3.UP * item.size.y / 2.0), "%s is in view from its spot" % item.label)
-	check_equal(floor_count, server.level.items.size(), "every supply was at a spot")
-	finder.body.pockets.clear()
-	await _close()
+	for supply_seed in range(1, 7):
+		await _open(supply_seed)
+		var finder := GameServer.Member.new()
+		finder.body = (load("res://world/player/player.tscn") as PackedScene).instantiate()
+		server.add_child(finder.body)
+		for i in 4:
+			finder.body.pockets.append(server.level.items[i])  # Full pockets, so everything lands on the floor
+		for i in server.level.searches.size():
+			server._find_supplies(finder, i)
+		await wait_ticks(120)
+		var floor_count := 0
+		for i in server.level.searches.size():
+			var at := server.level.searches[i].at
+			for id: int in server._finds[i]:
+				var item := server.level.items[id]
+				floor_count += 1
+				check(item.place == Item.Place.WORLD, "%s is there" % item.label)
+				var gap := Vector2(item.global_position.x - at.x, item.global_position.z - at.z).length()
+				# Things may have tipped over, and the physics lets them sink 2 cm.
+				var lowest := minf(item.size.x, minf(item.size.y, item.size.z)) / 2.0 - 0.03
+				check(gap < 2.0 and item.global_position.y > lowest and item.global_position.y < 1.0, "%s lies near its spot, at %v" % [item.label, item.global_position])
+				check(_clear(at + Vector3.UP * 1.65, item.global_position + Vector3.UP * item.size.y / 2.0), "%s is in view from its spot" % item.label)
+		check_equal(floor_count, server.level.items.size(), "every supply was at a spot")
+		finder.body.pockets.clear()
+		await _close()
 
 
 func _start(count: int) -> void:

@@ -5,9 +5,10 @@ var server: GameServer
 var world: SubViewport
 
 
-func _open() -> void:
+func _open(supply_seed := 5) -> void:
 	server = GameServer.new(LoopTransport.new())
 	server.map = "res://maps/small_town.tscn"
+	server.supply_seed = supply_seed
 	world = SubViewport.new()
 	world.own_world_3d = true
 	world.render_target_update_mode = SubViewport.UPDATE_DISABLED
