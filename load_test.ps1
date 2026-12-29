@@ -18,8 +18,9 @@ try {
     $server = Start-Game 'server' @('--server', "--port=$Port", "--seconds=$($Seconds + 3)", "--report-at=$($Seconds - 2)", "--attackers=$Attackers")
     $all += $server
     Start-Sleep -Milliseconds 1500
+    # They compare notes a little before the first one leaves.
     foreach ($i in 1..$Clients) {
-        $all += Start-Game "client$i" @('--join=127.0.0.1', "--port=$Port", "--bot=$i", "--name=Bot$i", "--delay-ms=$DelayMs", "--loss=$Loss", "--seconds=$Seconds")
+        $all += Start-Game "client$i" @('--join=127.0.0.1', "--port=$Port", "--bot=$i", "--name=Bot$i", "--delay-ms=$DelayMs", "--loss=$Loss", "--seconds=$Seconds", "--report-at=$($Seconds - 4)")
     }
     # Sample the server's processor use while everyone is playing.
     Start-Sleep -Seconds 12

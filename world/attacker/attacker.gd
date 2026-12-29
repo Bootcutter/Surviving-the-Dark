@@ -1,7 +1,7 @@
 class_name Attacker
 extends CharacterBody3D
 ## One attacker, run by the host: wanders, notices players, walks to them and
-## swings. Slow alone, dangerous in groups.
+## swings. Tears down boards on its way. Slow alone, dangerous in groups.
 
 enum State { WANDER, CHASE, WINDUP, RECOVER, STAGGERED, DEAD }
 
@@ -18,8 +18,12 @@ var health := 0.0
 var yaw := 0.0
 var hurt_count := 0  ## Lets clients flash each hit
 var spec: Dictionary = {}
+var boards: Array[Boards] = []  ## Everything in the map it may have to break
 
 var _target: Player = null
+var _prey: Boards = null  # What it is tearing down
+var _drawn := false  # Walking somewhere on purpose, not just about
+var _raiding := false
 var _unseen := 0.0
 var _left := 0.0  # Seconds left in a timed state
 var _dead_ticks := 0
@@ -42,7 +46,7 @@ static func create(new_id: int, kind := "walker") -> Attacker:
 	attacker.spec = _specs[kind]
 	attacker.health = attacker.spec["health"]
 	attacker.collision_layer = LAYER
-	attacker.collision_mask = 1
+	attacker.collision_mask = 1 | Boards.LAYER_SOLID
 	attacker._random.seed = new_id * 7919 + 1
 	attacker.yaw = attacker._random.randf_range(-PI, PI)
 	var shape := CapsuleShape3D.new()
@@ -80,16 +84,23 @@ func tick(now: int, delta: float, players: Array, others: Array) -> void:
 	var wish := Vector3.ZERO
 	match state:
 		State.WANDER:
-			wish = _steer(delta) * float(spec["wander_speed"])
+			wish = _steer(delta) * float(spec["chase_speed" if _raiding else "wander_speed"])
+			_tear_down(delta)
 		State.CHASE:
 			wish = _steer(delta) * float(spec["chase_speed"])
 			if _can_reach_target(0.0):
 				_turn_to(_target.global_position, delta)
+				_prey = null
 				_enter(State.WINDUP, spec["windup"])
+			else:
+				_tear_down(delta)
 		State.WINDUP:
 			_left -= delta
 			if _left <= 0.0:
-				if _can_reach_target(0.35) and Combat.in_front(global_position, yaw, _target.global_position, 60.0):
+				if _prey != null:
+					_prey.hurt(spec["board_damage"])
+					_prey = null
+				elif _can_reach_target(0.35) and Combat.in_front(global_position, yaw, _target.global_position, 60.0):
 					_target.hurt(spec["damage"], Vector3.ZERO, 0.0, self)
 				_enter(State.RECOVER, spec["recover"])
 		State.RECOVER, State.STAGGERED:
@@ -129,6 +140,35 @@ func hurt(damage: float, push: Vector3, stagger: float, by: Node3D) -> void:
 func hear(place: Vector3) -> void:
 	if state == State.WANDER and global_position.distance_to(place) < float(spec["hearing"]):
 		_go_to(place)
+		_drawn = true
+		_raiding = false
+
+
+func is_idle() -> bool:
+	return state == State.WANDER and not (_drawn and _path_at < _path.size())
+
+
+## Sends it somewhere at full speed. It still goes for players on the way.
+func raid(place: Vector3) -> void:
+	_go_to(place)
+	_drawn = true
+	_raiding = true
+
+
+## Swings at boards that are close and on its way.
+func _tear_down(delta: float) -> void:
+	if state == State.WANDER and not _drawn:
+		return
+	var last := mini(_path_at + 2, _path.size())
+	for each in boards:
+		if each.is_broken or each.distance_to(global_position) > float(spec["board_reach"]):
+			continue
+		for i in range(_path_at, last):
+			if each.is_between(global_position, _path[i]):
+				_turn_to(each.global_position, delta)
+				_prey = each
+				_enter(State.WINDUP, spec["windup"])
+				return
 
 
 func _enter(new_state: State, seconds: float) -> void:
@@ -168,11 +208,14 @@ func _think(players: Array, others: Array) -> void:
 			_target = null
 	if state == State.WANDER and _target != null:
 		_enter(State.CHASE, 0.0)
+		_raiding = false
 	elif state == State.CHASE and _target == null:
 		_enter(State.WANDER, 0.0)
 	if state == State.CHASE:
 		_go_to(_target.global_position)
 	elif state == State.WANDER and _path_at >= _path.size() and _random.randf() < 0.15:
+		_drawn = false
+		_raiding = false
 		_go_to(global_position + Vector3(_random.randf_range(-5, 5), 0.0, _random.randf_range(-5, 5)))
 
 

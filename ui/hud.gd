@@ -36,7 +36,9 @@ func _process(delta: float) -> void:
 	_show_vitals(player, delta)
 	var text := client.notice
 	if text.is_empty() and is_instance_valid(client.look_target):
-		text = "[E] " + client.look_target.prompt(player)
+		text = client.look_target.prompt(player)
+		if not text.is_empty() and not text.begins_with("["):
+			text = "[E] " + text
 	if not client.helpable.is_empty():
 		text = "[Hold E] Help %s up" % client.helpable
 		if client.help_progress > 0:

@@ -94,6 +94,16 @@ function door(axis, fixed, middle, group = 'Base') {
   const at = axis === 'x' ? [middle - 0.7, 0, fixed] : [fixed, 0, middle - 0.7];
   nodes.push(`[node name="Door${counts.Door}" type="AnimatableBody3D" parent="${group}"]\nposition = ${vector(at)}\n${axis === 'x' ? 'rotation = Vector3(0, 1.570796, 0)\n' : ''}script = ExtResource("door")\nsize = Vector3(0.08, 2.15, 1.34)\n`);
 }
+// An outer door that attackers cannot open or break.
+function sturdyDoor(axis, fixed, middle) {
+  door(axis, fixed, middle);
+  nodes[nodes.length - 1] = nodes[nodes.length - 1].replace('size = Vector3(0.08,', 'sturdy = true\ncolor = Color(0.3, 0.33, 0.34, 1)\nsize = Vector3(0.12,').replace('2.15', '2.5');
+}
+// Planks across an opening, which attackers tear down.
+function boards(axis, fixed, middle, width) {
+  counts.Boards = (counts.Boards || 0) + 1;
+  nodes.push(`[node name="Boards${counts.Boards}" type="StaticBody3D" parent="Base"]\nposition = ${vector(axis === 'x' ? [middle, 0, fixed] : [fixed, 0, middle])}\n${axis === 'x' ? '' : 'rotation = Vector3(0, 1.570796, 0)\n'}script = ExtResource("boards")\nsize = Vector2(${width}, 2.6)\n`);
+}
 function lamp(x, z, range = 9, group = 'Base') {
   counts.Lamp = (counts.Lamp || 0) + 1;
   nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="${group}"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.68, 0.38, 1)\nlight_energy = 1.9\nomni_range = ${range}\n`);
@@ -128,12 +138,16 @@ for (const line of streets) {
 }
 const keep = (x, z, w, d, margin) => taken.push([x - w / 2 - margin, z - d / 2 - margin, x + w / 2 + margin, z + d / 2 + margin]);
 
-// The base: an old bus garage with 6 ways in. Its inside is WP-21.
+// The base: an old bus garage with 6 boarded openings, which attackers can
+// break through, and 3 sturdy doors, which only players can open (WP-39).
 shell('Base', 'Base', 0, 0, 30, 24, 6, [0.6, 0.61, 0.64],
-  [['n', -8, 2], ['n', 8, 2], ['s', 0, 5], ['s', -11, 1.6], ['e', 3, 2], ['w', -3, 2]]);
+  [['n', -8, 2], ['n', 8, 2], ['s', 0, 5], ['s', -11, 1.6], ['e', 3, 2], ['w', 1.4, 1.6], ['w', -3, 1.4], ['e', -3, 1.4], ['s', 5.2, 1.4]]);
+boards('x', -12, -8, 2); boards('x', -12, 8, 2); boards('x', 12, 0, 5); boards('x', 12, -11, 1.6); boards('z', 15, 3, 2); boards('z', -15, 1.4, 1.6);
+sturdyDoor('z', -15, -3); sturdyDoor('z', 15, -3); sturdyDoor('x', 12, 5.2);
+[[-15.8, -3], [15.8, -3], [5.2, 12.8]].forEach(([x, z], i) => mark(`Exit${i}`, [x, 0.1, z]));
 keep(0, 0, 50, 44, 0);
 sign('BASE', [0, 8, 0], 2);
-[[-8, -12.8], [8, -12.8], [0, 12.8], [-11, 12.8], [15.8, 3], [-15.8, -3]].forEach(([x, z], i) => mark(`Gate${i}`, [x, 0.1, z]));
+[[-8, -12.8], [8, -12.8], [0, 12.8], [-11, 12.8], [15.8, 3], [-15.8, 1.4]].forEach(([x, z], i) => mark(`Gate${i}`, [x, 0.1, z]));
 for (let i = 0; i < 10; i++) mark(`Spawn${i}`, [-3 + (i % 5) * 1.9, 0.05, i < 5 ? 7.5 : 9.5]);
 box('Base', 'Floor', [0, 0.012, 0], [29.7, 0.024, 23.7], [0.5, 0.5, 0.5], false);
 
@@ -188,8 +202,8 @@ thing('LongTable', 1, 1, 4.5, 0.8, 1.2, wood); thing('CrisisCrate', 5.8, 5, 1.2,
 thing('BellPost', -3.6, -2.8, 0.2, 2.4, 0.2, steel); box('Base', 'Bell', [-3.3, 2.2, -2.8], [0.4, 0.45, 0.4], [0.8, 0.65, 0.25]);
 thing('RadioDesk', 5.9, -4.2, 1.6, 0.85, 0.8, wood);
 mark('JobCrate', [4.6, 0.1, 5]); mark('JobBell', [-3.2, 0.1, -1.9]); mark('JobRadio', [5.4, 0.1, -3.2]);
-// Each entrance has one fixed spot for a barricade.
-[[-8, -12], [8, -12], [0, 12], [-11, 12], [15, 3], [-15, -3]].forEach(([x, z], i) => mark(`JobBarricade${i}`, [x - Math.sign(x) * (Math.abs(x) === 15 ? 1 : 0), 0.1, z - Math.sign(z) * (Math.abs(z) === 12 ? 1 : 0)]));
+// Where someone stands to board up each opening.
+[[-8, -12], [8, -12], [0, 12], [-11, 12], [15, 3], [-15, 1.4]].forEach(([x, z], i) => mark(`JobBarricade${i}`, [x - Math.sign(x) * (Math.abs(x) === 15 ? 1 : 0), 0.1, z - Math.sign(z) * (Math.abs(z) === 12 ? 1 : 0)]));
 for (const [x, z] of [[-10, -8.5], [-0.5, -9.4], [9.5, -8.5], [-10, -3], [-10, 2.7], [-10, 9], [1, 0], [1, 7.5], [11, -3], [11, 2], [11, 9]]) lamp(x, z);
 for (const [text, x, z] of [['KITCHEN', -10, -8.5], ['STOCKROOM', 0, -5.5], ['GENERATOR', 9.5, -8.5], ['SLEEPING', -10, 2.7], ['LOCKERS', -10, 9], ['SICK BAY', 11, 2], ['TOOLS', 11, 9]]) sign(text, [x, 2.6, z], 0.28);
 
@@ -390,6 +404,7 @@ const scene = `[gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/objects/grey_box.gd" id="box"]
 [ext_resource type="Script" path="res://world/objects/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/objects/boards.gd" id="boards"]
 [ext_resource type="Script" path="res://world/snowfall.gd" id="snowfall"]
 
 [sub_resource type="Environment" id="environment"]

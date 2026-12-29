@@ -138,17 +138,22 @@ The five resources are food, fuel, medicine, parts and weapons. They are physica
 
 | Base job | Time and cost | Effect |
 | --- | --- | --- |
-| Build barricade at a fixed spot | 10 s, 2 parts | Blocks one entrance |
-| Repair | 5 s, 1 part | Restores half of a barricade |
+| Board up an opening | 10 s, 2 parts | Blocks one boarded opening |
+| Repair | 5 s, 1 part | Restores half of the boards |
 | Refuel generator | 3 s, 1 fuel | Heat and light for one day |
 | Cook | 20 s, food | Meals for the night |
 | Treat wounded | 8 s, 1 medicine | Heals one person |
 | Inspect damage | 5 s | One clue about cause and rough time |
 | Break open a locker | 10 s, loud | Reveals a player’s stash and leaves damage |
 
+**Ways in and out.** The base has two kinds, and they work differently:
+
+- **Boarded openings (6).** Zombies tear the boards down and come in. Players can see, and fight, through the gaps, and can board an opening up again.
+- **Sturdy doors (3).** Only players can open them and nothing can break them. Zombies ignore a closed one, so they do not wait outside it. One left open lets them in.
+
 Building uses fixed spots only. Free-form construction would add a large amount of work without helping the suspicion.
 
-**Night attack.** Attackers = 6 + 3 × day number + noise made that day, for 4 players, scaled by player count. They come in waves at 2 of the base’s 6 entrances for small groups and up to 4 for large ones, so players must split up.
+**Night attack.** Attackers = 6 + 3 × day number + noise made that day, for 4 players, scaled by player count. They come in waves at 2 of the base’s 6 boarded openings for small groups and up to 4 for large ones, so players must split up.
 
 ### Town locations
 

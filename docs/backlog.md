@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**Now (owner, 2026-12-29):** the fighting, town and base are accepted for now. Basic textures and models (WP-36) come first, then the first three places (WP-22). The proposals below still wait for the owner.
+**Now (owner, 2026-12-29):** everything up to the dark look (WP-38) is accepted for now and in `main`. The base's boarded openings and sturdy doors (WP-39) come first, then the rules core (WP-06). The proposals below still wait for the owner.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -20,7 +20,7 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Ready |
 | WP-07 | M2 | Data schemas and content validator | WP-06 | Waiting |
 | WP-08 | M2 | Put the small map together: item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Waiting |
-| WP-09 | M2 | Base jobs, warmth, food, night waves | WP-04, WP-06, WP-08 | Waiting |
+| WP-09 | M2 | Base jobs, warmth, food, night waves. **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Waiting |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
 | WP-11 | M3 | Betrayer actions and evidence | WP-10 | Waiting |
 | WP-12 | M3 | Proximity voice, meeting bell, exile vote | WP-03, WP-10 | Waiting |
@@ -42,13 +42,14 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 | --- | --- | --- | --- | --- | --- | --- |
 | WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Done; accepted by the owner for now, 2026-12-29 |
 | WP-21 | M2 | [**Base layout.**](briefs/WP-21-base-layout.md) Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Done; accepted by the owner for now, 2026-12-29 |
-| WP-22 | M2 | [**First three places.**](briefs/WP-22-first-places.md) Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Paused: built on its branch, continues after WP-36 |
+| WP-22 | M2 | [**First three places.**](briefs/WP-22-first-places.md) Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Done; accepted by the owner for now, 2026-12-29 |
 | WP-23 | M4 | **Other three places.** Pharmacy, police station and workshop | WP-22 | M | As WP-22; the police station has locked rooms that need parts or two players | Waiting |
 | WP-24 | M2 | **Style guide.** One page on shapes, colours, light, materials and level of detail, with a few test images | None | S | Follows the owner's direction: dark, serious survival (WP-38 is the first example) | Ready |
 | WP-25 | M2 | **Placeholder body and basic animations.** One simple jointed figure: walk, sprint, crouch, carry, search, repair, strike, fall, help up | WP-04 | M | From 15 m away, players can tell what someone is doing. The betrayal test needs this, because suspicion comes from what you saw | Waiting |
 | WP-36 | M2 | [**Basic textures and models.**](briefs/WP-36-basic-look.md) A simple first look for the town, base and figures. Not the final art | WP-21 | M | Things can be recognised and match what you bump into; layouts and sight lines are unchanged; the frame rate stays high | Done; mostly replaced by WP-37 at the owner's request |
 | WP-37 | M2 | [**Free models and textures.**](briefs/WP-37-free-packs.md) Replace the script-made look with free packs, licensed CC0 so they can be in our public repository. List every pack and its licence in `art/README.md`. Still not the final art | WP-36 | M | Things match what you bump into; layouts and sight lines are unchanged; the frame rate stays high; every file has a known licence | Done; the owner found the look too cartoonish, see WP-38 |
-| WP-38 | M2 | [**Darker survival look.**](briefs/WP-38-dark-look.md) Dusk, fog, snowfall, dim lamps, worn surfaces and normal body proportions, then realistic free models. Still not the final art | WP-37 | M | Nothing looks like a toy; players can still find their way and see attackers; layouts are unchanged; the frame rate stays high | Review: waiting for the owner to look at it |
+| WP-38 | M2 | [**Darker survival look.**](briefs/WP-38-dark-look.md) Dusk, fog, snowfall, dim lamps, worn surfaces and normal body proportions, then realistic free models. Still not the final art | WP-37 | M | Nothing looks like a toy; players can still find their way and see attackers; layouts are unchanged; the frame rate stays high | Done; accepted by the owner for now, 2026-12-29 |
+| WP-39 | M2 | [**Boarded openings and sturdy doors.**](briefs/WP-39-base-openings.md) Zombies break through the boarded openings of the base. A few sturdy doors open for players only and cannot be broken, so zombies have no reason to wait there | WP-04, WP-21 | M | Zombies attack boards on their way in and never stand at a closed sturdy door; every sturdy door leads out to town; everyone sees the same boards; players can board an opening up again | Review: waiting for the owner to try it |
 
 ### After the betrayal test: the final look
 
@@ -72,6 +73,7 @@ Not approved yet. **On hold** at the owner's request, 2026-12-29. Nothing here i
 | Proposal | Why | From |
 | --- | --- | --- |
 | Shareable Windows build | Friends need the project folder and Godot today, which makes playtests hard to arrange. Suggested place: before M1 closes | Claude, 2026-12-29 |
+| Inner doors that zombies can break | Zombies stop at a closed wooden door inside the base, so hiding behind one is safe for now. Suggested place: WP-09 | Claude, 2026-12-29 |
 | Agree the minimum PC | The M1 engine test needs 60 frames per second on an agreed minimum PC, and none has been chosen | Claude, 2026-12-29 |
 | Joining over the internet without router setup | Hosts must forward a port today. Needs a relay or a platform such as Steam, which may cost money | Claude, 2026-12-29 |
 

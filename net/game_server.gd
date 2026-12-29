@@ -14,6 +14,10 @@ const NAVIGATION_LAYER := 16
 ## The furthest back a strike may look, in ticks. Half a second.
 const REWIND_LIMIT := 30
 const USE_GRACE := 10
+## How far each side of a wall attackers line up to pass an opening.
+const LINK_REACH := 0.9
+## Metres an attacker walks around to avoid tearing down boards.
+const BOARDS_DETOUR := 10.0
 
 
 class Member:
@@ -40,13 +44,18 @@ var members: Dictionary[int, Member] = {}  # By peer
 var attackers: Array[Attacker] = []
 var attackers_wanted := 0  ## Test rooms keep this many alive
 var attacker_return_seconds := 8.0
+## Until night waves exist: how often idle attackers are sent to the base. 0 is never.
+var raid_seconds := 0.0
 
 var _transport: Transport
 var _next_attacker := 1
 var _attacker_wait := 0.0
+var _raid_wait := 0.0
+var _next_raider := 0
 var _waiting: Dictionary[int, int] = {}  # Peer to the tick it connected
 var _item_places: Array[Transform3D] = []
 var _item_moved: Array[int] = []
+var _blockers: Array[Node] = []
 
 
 func _init(transport: Transport) -> void:
@@ -66,6 +75,8 @@ func _ready() -> void:
 		_item_moved.append(0)
 	for door in level.doors:
 		door.swung.connect(_on_door_swung.bind(door))
+	for boards in level.boards:
+		boards.changed.connect(_on_boards_changed.bind(boards))
 
 
 func _exit_tree() -> void:
@@ -83,6 +94,7 @@ func _physics_process(delta: float) -> void:
 		_run_commands(member, delta)
 	for member: Member in members.values():
 		_update_vitals(member, delta)
+		_mend_boards(member, delta)
 	_run_attackers(delta)
 	_track_items()
 	if tick % Wire.SNAPSHOT_EVERY == 0:
@@ -159,6 +171,16 @@ func _find_helped(member: Member) -> Member:
 	return null
 
 
+## Holding the use key while looking at an opening boards it up.
+func _mend_boards(member: Member, delta: float) -> void:
+	var body := member.body
+	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or body.is_carrying:
+		return
+	var boards := body.find_target() as Boards
+	if boards != null and not boards.mend(delta) and tick % 30 == 0:
+		_send_notice("Something is in the way", member)
+
+
 ## Until there is a day cycle, the dead come back after a short wait.
 func _return_player(member: Member) -> void:
 	member.body.mode = Player.Mode.UP
@@ -180,6 +202,16 @@ func _run_attackers(delta: float) -> void:
 		if attackers[i].is_gone():
 			attackers[i].queue_free()
 			attackers.remove_at(i)
+	if raid_seconds > 0.0 and not level.raid_goals.is_empty():
+		_raid_wait -= delta
+		if _raid_wait <= 0.0:
+			# One at a time, because planning a way across town takes a moment.
+			_raid_wait = raid_seconds / maxi(attackers.size(), 1)
+			_next_raider += 1
+			if not attackers.is_empty():
+				var attacker := attackers[_next_raider % attackers.size()]
+				if attacker.is_idle():
+					attacker.raid(level.raid_goals[_next_raider % level.raid_goals.size()])
 	if living >= attackers_wanted or level.attacker_spawns.is_empty():
 		return
 	_attacker_wait -= delta
@@ -192,17 +224,26 @@ func add_attacker(place: Vector3) -> Attacker:
 	var attacker := Attacker.create(_next_attacker)
 	_next_attacker = _next_attacker % 65535 + 1
 	attacker.position = place
+	attacker.boards = level.boards
 	attackers.append(attacker)
 	add_child(attacker)
 	return attacker
 
 
-## Works out where attackers can walk, from the solid parts of the map. Doors
-## are left out, so attackers walk up to a closed door and stop there.
+## Works out where attackers can walk, from the solid parts of the map. Inner
+## doors are left out, so attackers walk up to a closed one and stop there.
+## Boards and sturdy doors are gaps in the map, each bridged by links.
 func _build_navigation() -> void:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.geometry_collision_mask = NAVIGATION_LAYER
+	for boards in level.boards:
+		_add_blocker(boards, Vector3(boards.size.x, boards.size.y, Boards.DEPTH), Vector3.UP * boards.size.y / 2.0)
+		_link_boards(boards)
+	for door in level.doors:
+		if door.sturdy:
+			_add_blocker(door, door.size, Vector3(0.0, door.size.y / 2.0, door.size.z / 2.0))
+			_link_door(door)
 	mesh.cell_size = level.cell_size
 	mesh.cell_height = 0.1
 	mesh.agent_radius = maxf(level.cell_size, 0.25) if level.cell_size > 0.2 else 0.3
@@ -216,6 +257,49 @@ func _build_navigation() -> void:
 	NavigationServer3D.parse_source_geometry_data(mesh, source, level.root)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 	region.navigation_mesh = mesh
+	for blocker in _blockers:
+		blocker.free()
+	_blockers.clear()
+
+
+## Solid only while the walkable map is worked out.
+func _add_blocker(at: Node3D, size: Vector3, middle: Vector3) -> void:
+	var blocker := StaticBody3D.new()
+	blocker.collision_layer = NAVIGATION_LAYER
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	blocker.add_child(collision)
+	level.root.add_child(blocker)
+	blocker.global_transform = at.global_transform * Transform3D(Basis.IDENTITY, middle)
+	_blockers.append(blocker)
+
+
+## Attackers may plan a way through boards, but rather take an open one nearby.
+func _link_boards(boards: Boards) -> void:
+	var lanes := maxi(1, floori(boards.size.x / 1.2))
+	for i in lanes:
+		var x := ((i + 0.5) / lanes - 0.5) * (boards.size.x - 0.6)
+		var link := _add_link(boards, Vector3(x, 0.05, -LINK_REACH), Vector3(x, 0.05, LINK_REACH))
+		link.enter_cost = 0.0 if boards.is_broken else BOARDS_DETOUR
+		boards.changed.connect(func() -> void: link.enter_cost = 0.0 if boards.is_broken else BOARDS_DETOUR)
+
+
+## A closed sturdy door is no way in, so attackers do not gather at it.
+func _link_door(door: Door) -> void:
+	var middle := door.size.z / 2.0
+	var link := _add_link(door, Vector3(-LINK_REACH, 0.05, middle), Vector3(LINK_REACH, 0.05, middle))
+	link.enabled = door.is_open
+	door.swung.connect(func() -> void: link.enabled = door.is_open)
+
+
+func _add_link(at: Node3D, from: Vector3, to: Vector3) -> NavigationLink3D:
+	var link := NavigationLink3D.new()
+	link.start_position = at.global_transform * from
+	link.end_position = at.global_transform * to
+	add_child(link)
+	return link
 
 
 func _track_items() -> void:
@@ -316,6 +400,8 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 		_transport.send(peer, _item_message(item), true)
 	for door in level.doors:
 		_transport.send(peer, _door_message(door, true), true)
+	for boards in level.boards:
+		_transport.send(peer, _boards_message(boards), true)
 
 
 func _on_peer_left(peer: int) -> void:
@@ -362,6 +448,13 @@ func _door_message(door: Door, at_once: bool) -> PackedByteArray:
 	return buffer.data_array
 
 
+func _boards_message(boards: Boards) -> PackedByteArray:
+	var buffer := Wire.start(Wire.BOARDS)
+	buffer.put_u8(boards.net_id)
+	buffer.put_u8(boards.planks)
+	return buffer.data_array
+
+
 func _on_item_changed(item: Item) -> void:
 	_item_moved[item.net_id] = tick
 	_item_places[item.net_id] = item.global_transform
@@ -370,6 +463,10 @@ func _on_item_changed(item: Item) -> void:
 
 func _on_door_swung(door: Door) -> void:
 	_send_to_all(_door_message(door, false))
+
+
+func _on_boards_changed(boards: Boards) -> void:
+	_send_to_all(_boards_message(boards))
 
 
 ## Pocket contents go to their owner and nobody else.

@@ -12,9 +12,10 @@ var _tree: SceneTree
 var _worlds: Array[SubViewport] = []
 
 
-func _init(tree: SceneTree) -> void:
+func _init(tree: SceneTree, map := "res://maps/test_room.tscn") -> void:
 	_tree = tree
 	server = GameServer.new(hub)
+	server.map = map
 	_add_world(server)
 
 

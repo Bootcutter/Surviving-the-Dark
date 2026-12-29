@@ -2,7 +2,7 @@
 class_name Door
 extends AnimatableBody3D
 ## A hinged door. The node sits on the hinge and the panel runs along +Z.
-## It swings away from whoever opens it.
+## It swings away from whoever opens it. Attackers cannot open or break one.
 
 signal swung
 
@@ -10,6 +10,8 @@ signal swung
 @export var color := Color(0.45, 0.32, 0.22)
 @export var open_degrees := 95.0
 @export var swing_seconds := 0.45
+## An outer door. Attackers take no route through it while it is closed.
+@export var sturdy := false
 
 var net_id := 0
 var target := 0.0  ## Angle the door is moving to; 0 is closed
@@ -23,7 +25,7 @@ var _angle := 0.0
 
 func _ready() -> void:
 	_closed_yaw = rotation.y
-	BoxParts.build(self, size, color, Vector3(0.0, size.y / 2.0, size.z / 2.0 + 0.02), "panel_door", 0, true)
+	BoxParts.build(self, size, color, Vector3(0.0, size.y / 2.0, size.z / 2.0 + 0.02), "steel_door" if sturdy else "panel_door", 0, true)
 
 
 func _physics_process(delta: float) -> void:

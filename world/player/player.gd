@@ -14,6 +14,7 @@ enum Strike { NONE, LIGHT, HEAVY, SHOVE }
 const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove"}
 const LYING_EYE_HEIGHT := 0.4
 const LAYER_WORLD := 1
+const LAYER_BODY := 2
 const LAYER_LARGE_ITEM := 4
 const LAYER_SMALL_ITEM := 8
 const MAX_PITCH := deg_to_rad(88.0)
@@ -199,7 +200,7 @@ func can_help(place: Vector3) -> bool:
 func find_target() -> Node:
 	var from := eye_position()
 	var to := from + look_basis() * Vector3.FORWARD * float(tuning["reach"])
-	var mask := LAYER_WORLD | LAYER_LARGE_ITEM | LAYER_SMALL_ITEM
+	var mask := LAYER_WORLD | LAYER_LARGE_ITEM | LAYER_SMALL_ITEM | Boards.LAYER_TOUCH
 	var query := PhysicsRayQueryParameters3D.create(from, to, mask, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or not hit["collider"].has_method("interact"):
@@ -332,7 +333,7 @@ func _find_drop_spot(item: Item) -> Variant:
 	query.shape = box
 	query.transform = Transform3D(turn, start)
 	query.motion = forward * float(tuning["drop_distance"])
-	query.collision_mask = LAYER_WORLD | LAYER_LARGE_ITEM
+	query.collision_mask = LAYER_WORLD | LAYER_LARGE_ITEM | Boards.LAYER_SOLID
 	query.exclude = [get_rid()]
 	var space := get_world_3d().direct_space_state
 	if not space.intersect_shape(query, 1).is_empty():

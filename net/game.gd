@@ -4,7 +4,7 @@ extends Node
 ## no player. After "--" on the command line it accepts:
 ##   --server  --host  --join=ADDRESS  --port=N  --name=TEXT
 ##   --map=small_town or test_room
-##   --attackers=N  how many the test room keeps alive
+##   --attackers=N  how many are kept alive
 ##   --bot=SEED  --delay-ms=N  --loss=PERCENT  --seconds=N  --report-at=N  (tests)
 
 const MAPS := {"small_town": "Small town", "test_room": "Test room"}
@@ -113,8 +113,12 @@ func _start_server(parts: Array[Transport]) -> bool:
 	_hide_menu()
 	server = GameServer.new(JoinedTransports.new(parts))
 	server.map = "res://maps/%s.tscn" % map
-	var usual := "4" if map == "test_room" else "0"
-	server.attackers_wanted = clampi(int(_options.get("attackers", usual)), 0, 100)
+	var usual := 4
+	if map == "small_town":
+		var raid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/base.json"))["stand_in_raid"]
+		usual = raid["attackers"]
+		server.raid_seconds = raid["seconds_between_calls"]
+	server.attackers_wanted = clampi(int(_options.get("attackers", str(usual))), 0, 100)
 	# The host's match has its own physics world, apart from the host's view.
 	var world := SubViewport.new()
 	world.name = "ServerWorld"

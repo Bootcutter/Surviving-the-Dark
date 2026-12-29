@@ -1,0 +1,11 @@
+{
+  "boards": {
+    "planks": 6,
+    "plank_health": 45.0,
+    "mend_seconds": 10.0
+  },
+  "stand_in_raid": {
+    "attackers": 6,
+    "seconds_between_calls": 20.0
+  }
+}

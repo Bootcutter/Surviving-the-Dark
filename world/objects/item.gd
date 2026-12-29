@@ -62,4 +62,4 @@ func put_down(spot: Transform3D) -> void:
 func _set_solid(solid: bool) -> void:
 	var own_layer := Player.LAYER_LARGE_ITEM if large else Player.LAYER_SMALL_ITEM
 	collision_layer = own_layer if solid else 0
-	collision_mask = 13 if solid else 0  # World, large and small items
+	collision_mask = 13 | Boards.LAYER_SOLID if solid else 0  # World, large and small items

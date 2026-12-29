@@ -22,6 +22,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Use free libraries for models and textures (2026-12-29) | WP-37, asked for by the owner after seeing WP-36. Only packs whose licence allows public redistribution |
 | The look is dark, serious survival, not cartoonish or humorous (2026-12-29) | Said after seeing WP-37. Dusk, fog, snow, worn surfaces, normal body proportions. Replaces "stylised, low detail" as the direction for WP-24 |
 | The attackers are zombies (2026-12-29) | Made from the same realistic people as the survivors. Replaces the "Infected" placeholder |
+| The base has boarded openings that zombies can break through, and a few sturdy doors that only players can open and nothing can break (2026-12-29) | WP-39. Zombies should not camp the sturdy doors, so players keep a couple of ways out to town. Changes the plan's 6 equal entrances: now 6 boarded openings and 3 sturdy doors |
 
 ## Open
 

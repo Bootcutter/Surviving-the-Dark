@@ -444,6 +444,17 @@ func _panel_door(size: Vector3, color: Color, _variant: int) -> void:
 		_box("metal", STEEL, Vector3(side * (size.x / 2.0 + 0.03), -0.02, size.z / 2.0 - 0.1), Vector3(0.05, 0.05, 0.14))
 
 
+func _steel_door(size: Vector3, color: Color, _variant: int) -> void:
+	_box("metal", color, Vector3.ZERO, size)
+	for side: float in [-1.0, 1.0]:
+		var face := side * (size.x / 2.0 + 0.015)
+		for y: float in [-0.36, 0.0, 0.36]:
+			_box("metal", color * 0.75, Vector3(face, y * size.y, 0), Vector3(0.03, 0.16, size.z - 0.06))
+		for z: float in [-0.44, 0.44]:
+			_box("metal", color * 0.75, Vector3(face, 0, z * size.z), Vector3(0.03, size.y - 0.06, 0.1))
+		_box("metal", STEEL, Vector3(side * (size.x / 2.0 + 0.06), -0.02, size.z / 2.0 - 0.16), Vector3(0.05, 0.3, 0.05))
+
+
 # Base equipment
 
 func _generator(size: Vector3, _color: Color, _variant: int) -> void:
