@@ -7,6 +7,7 @@ var root: Node3D
 var items: Array[Item] = []
 var doors: Array[Door] = []
 var spawns: Array[Vector3] = []
+var attacker_spawns: Array[Vector3] = []
 
 
 func _init(map: String) -> void:
@@ -23,5 +24,7 @@ func _collect(node: Node) -> void:
 		doors.append(node)
 	elif node is Marker3D and node.name.begins_with("Spawn"):
 		spawns.append(node.position)
+	elif node is Marker3D and node.name.begins_with("Attackers"):
+		attacker_spawns.append(node.position)
 	for child in node.get_children():
 		_collect(child)

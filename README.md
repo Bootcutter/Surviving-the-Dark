@@ -4,7 +4,7 @@ A real-time, first-person 3D co-op survival game for 2-10 players. The group def
 
 This is an original game. The board game Dead of Winter inspired its mood only: names, setting, characters, text, rules and art are our own.
 
-**Status:** M0 Foundations. Up to 10 players can host, join, move, carry items and use a door in a grey test room. There is no survival gameplay yet. The engine is confirmed or replaced at the end of M1.
+**Status:** M0 Foundations. Up to 10 players can host, join, carry items and fight a first kind of attacker in a grey test room. There is no day cycle, base or betrayal yet. The engine is confirmed or replaced at the end of M1.
 
 ## Where things are
 
@@ -33,7 +33,7 @@ Double-click `play.cmd`, then host a game or join one by address. To try both si
 - **Over the internet:** the host's router must forward UDP port 24842 to the host's computer, and friends join with the host's public address. Everyone needs the same version.
 - **Server without a player:** `tools\godot\<console exe> --headless --path . -- --server`
 
-Movement speeds, reach and stamina are in `data/player.json`; restart the game after changing them.
+The test room keeps 4 attackers alive; `play.cmd --attackers=0` turns them off. Movement is tuned in `data/player.json`, fighting in `data/combat.json` and `data/attackers.json`; restart the game after changing them.
 
 ## Build and test
 

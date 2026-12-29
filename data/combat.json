@@ -1,0 +1,17 @@
+{
+  "player": {
+    "health": 100.0,
+    "revived_health": 35.0,
+    "bleed_out_seconds": 45.0,
+    "bleed_out_seconds_alone": 6.0,
+    "return_seconds": 8.0,
+    "revive_seconds": 4.0,
+    "revive_reach": 2.2,
+    "strike_move_factor": 0.65
+  },
+  "strikes": {
+    "light": {"damage": 20.0, "reach": 1.9, "arc_degrees": 45.0, "windup": 0.15, "total": 0.5, "stamina": 7.0, "stagger": 0.25, "push": 1.5, "targets": 1},
+    "heavy": {"damage": 45.0, "reach": 2.1, "arc_degrees": 55.0, "windup": 0.45, "total": 1.0, "stamina": 22.0, "stagger": 0.6, "push": 3.0, "targets": 2},
+    "shove": {"damage": 0.0, "reach": 1.7, "arc_degrees": 60.0, "windup": 0.1, "total": 0.6, "stamina": 14.0, "stagger": 1.1, "push": 6.0, "targets": 3}
+  }
+}

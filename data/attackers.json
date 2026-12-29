@@ -1,0 +1,16 @@
+{
+  "walker": {
+    "health": 60.0,
+    "wander_speed": 0.7,
+    "chase_speed": 2.4,
+    "turn_speed": 6.0,
+    "sight": 13.0,
+    "notice_without_sight": 3.0,
+    "hearing": 8.0,
+    "forget_seconds": 6.0,
+    "reach": 1.35,
+    "windup": 0.55,
+    "recover": 0.9,
+    "damage": 12.0
+  }
+}

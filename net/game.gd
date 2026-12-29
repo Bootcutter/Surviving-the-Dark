@@ -3,6 +3,7 @@ extends Node
 ## Starts the program as a menu, a hosted match, a joined match or a server with
 ## no player. After "--" on the command line it accepts:
 ##   --server  --host  --join=ADDRESS  --port=N  --name=TEXT
+##   --attackers=N  how many the test room keeps alive
 ##   --bot=SEED  --delay-ms=N  --loss=PERCENT  --seconds=N  --report-at=N  (tests)
 
 var server: GameServer
@@ -13,6 +14,11 @@ var _hud: CanvasLayer
 var _menu: Control
 var _ticks := 0
 var _sent := 0
+var _slowest := 0.0
+var _busy := 0.0
+var _measured := 0
+var _frames_before := 0
+var _longest_frame := 0.0
 
 
 func _ready() -> void:
@@ -32,12 +38,24 @@ func _ready() -> void:
 		_show_menu("")
 
 
+func _process(delta: float) -> void:
+	if _ticks > 480:
+		_longest_frame = maxf(_longest_frame, delta)
+	else:
+		_frames_before = Engine.get_frames_drawn()
+
+
 func _physics_process(_delta: float) -> void:
 	if not _options.has("seconds"):
 		return
 	_ticks += 1
 	if server != null:
 		_sent += server.take_sent_bytes()
+	if _ticks > 480:
+		var spent := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+		_slowest = maxf(_slowest, spent)
+		_busy += spent
+		_measured += 1
 	var last := int(_options["seconds"]) * 60
 	if _ticks == int(_options.get("report-at", _options["seconds"])) * 60:
 		_report()
@@ -86,6 +104,7 @@ func _start_server(parts: Array[Transport]) -> bool:
 		return false
 	_hide_menu()
 	server = GameServer.new(JoinedTransports.new(parts))
+	server.attackers_wanted = clampi(int(_options.get("attackers", "4")), 0, 100)
 	# The host's match has its own physics world, apart from the host's view.
 	var world := SubViewport.new()
 	world.name = "ServerWorld"
@@ -150,10 +169,16 @@ func _report() -> void:
 	var result := {"seconds": _ticks / 60.0}
 	if server != null:
 		result["sent_bytes"] = _sent
+		result["attackers"] = server.attackers.size()
+		result["tick_ms"] = _busy / maxi(_measured, 1) * 1000.0
+		result["slowest_tick_ms"] = _slowest * 1000.0
 		result["summary"] = server.summary()
 	elif client != null and client.slot >= 0:
 		result["slot"] = client.slot
 		result["summary"] = client.summary()
+		result["attackers"] = client.attackers.size()
 		result["corrections"] = client.corrections
 		result["largest_correction"] = client.largest_correction
+	result["frames_per_second"] = (Engine.get_frames_drawn() - _frames_before) / maxf(_measured / 60.0, 1.0)
+	result["longest_frame_ms"] = _longest_frame * 1000.0
 	print("RESULT ", JSON.stringify(result))

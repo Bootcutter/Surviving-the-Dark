@@ -2,7 +2,7 @@ class_name Wire
 extends RefCounted
 ## Message types and shared limits. The first byte of every message is its type.
 
-const VERSION := 1
+const VERSION := 2
 const DEFAULT_PORT := 24842
 const MAX_PLAYERS := 10
 const MAX_NAME := 20
@@ -30,6 +30,16 @@ static func open(bytes: PackedByteArray) -> StreamPeerBuffer:
 	buffer.data_array = bytes
 	buffer.seek(1)
 	return buffer
+
+
+## Whole centimetres, for things that are many and need no more.
+static func put_rough(buffer: StreamPeerBuffer, value: Vector3) -> void:
+	for axis: float in [value.x, value.y, value.z]:
+		buffer.put_16(clampi(roundi(axis * 100.0), -32767, 32767))
+
+
+static func get_rough(buffer: StreamPeerBuffer) -> Vector3:
+	return Vector3(buffer.get_16(), buffer.get_16(), buffer.get_16()) / 100.0
 
 
 static func put_vector(buffer: StreamPeerBuffer, value: Vector3) -> void:

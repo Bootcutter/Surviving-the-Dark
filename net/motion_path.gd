@@ -7,7 +7,7 @@ const KEEP := 40
 
 var _ticks: Array[int] = []
 var _places: Array[Transform3D] = []
-var _flags: Array[bool] = []
+var _flags: Array[int] = []
 
 
 func is_empty() -> bool:
@@ -20,7 +20,7 @@ func clear() -> void:
 	_flags.clear()
 
 
-func add(tick: int, place: Transform3D, flag := false) -> void:
+func add(tick: int, place: Transform3D, flag := 0) -> void:
 	if not _ticks.is_empty() and tick <= _ticks.back():
 		return
 	_ticks.append(tick)
@@ -42,7 +42,7 @@ func sample(tick: float) -> Transform3D:
 	return _places[0]
 
 
-func flag_at(tick: float) -> bool:
+func flag_at(tick: float) -> int:
 	for i in range(_ticks.size() - 1, -1, -1):
 		if _ticks[i] <= tick:
 			return _flags[i]

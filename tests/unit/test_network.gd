@@ -152,6 +152,7 @@ func test_sped_up_client_gains_nothing() -> void:
 		for burst in 2:
 			var buffer := Wire.start(Wire.COMMANDS)
 			buffer.put_u32(seq)
+			buffer.put_u32(0)
 			buffer.put_u8(1)
 			var commands := PlayerCommands.new()
 			commands.move = Vector2(1, 0)
@@ -175,7 +176,7 @@ func test_bad_messages_are_ignored() -> void:
 	]:
 		line.send(0, bytes, true)
 	line.send(0, PackedByteArray([Wire.HELLO, Wire.VERSION]), true)
-	line.send(0, PackedByteArray([Wire.COMMANDS, 1, 0, 0, 0, 200, 5]), true)
+	line.send(0, PackedByteArray([Wire.COMMANDS, 1, 0, 0, 0, 0, 0, 0, 0, 200, 5]), true)
 	await wait_ticks(5)
 	check_equal(rig.server.members.size(), 1, "a proper hello still works")
 	var member: GameServer.Member = rig.server.members.values()[0]

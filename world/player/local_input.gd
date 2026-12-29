@@ -7,6 +7,7 @@ const MOUSE_SENSITIVITY_KEY := "mouse_sensitivity"
 var yaw := 0.0
 var pitch := 0.0
 var _sensitivity := 0.002
+var _wait_for_release := false  # The click that grabs the mouse is not a strike
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pitch = clampf(pitch - turn.y, -Player.MAX_PITCH, Player.MAX_PITCH)
 	elif event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_wait_for_release = true
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -41,5 +43,12 @@ func next_commands() -> PlayerCommands:
 	commands.move = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	commands.sprint = Input.is_action_pressed("sprint")
 	commands.interact = Input.is_action_just_pressed("interact")
+	commands.use = Input.is_action_pressed("interact")
+	commands.shove = Input.is_action_pressed("shove")
+	if _wait_for_release:
+		_wait_for_release = Input.get_mouse_button_mask() != 0
+	else:
+		commands.light = Input.is_action_pressed("strike_light")
+		commands.heavy = Input.is_action_pressed("strike_heavy")
 	commands.drop = Input.is_action_just_pressed("drop")
 	return commands

@@ -1,6 +1,6 @@
 # Runs a separate server and scripted clients over the real network code, with a
 # slow and lossy line, then compares every client with the server.
-param([int]$Clients = 10, [int]$Seconds = 40, [int]$DelayMs = 150, [double]$Loss = 2, [int]$Port = 24900)
+param([int]$Clients = 10, [int]$Seconds = 40, [int]$DelayMs = 150, [double]$Loss = 2, [int]$Attackers = 48, [int]$Port = 24900)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $godot = $env:GODOT
@@ -15,7 +15,7 @@ function Start-Game([string]$Name, [string[]]$Options) {
 
 $all = @()
 try {
-    $server = Start-Game 'server' @('--server', "--port=$Port", "--seconds=$($Seconds + 3)", "--report-at=$($Seconds - 2)")
+    $server = Start-Game 'server' @('--server', "--port=$Port", "--seconds=$($Seconds + 3)", "--report-at=$($Seconds - 2)", "--attackers=$Attackers")
     $all += $server
     Start-Sleep -Milliseconds 1500
     foreach ($i in 1..$Clients) {
@@ -57,6 +57,7 @@ if ($scriptErrors.Count) { $scriptErrors | Select-Object -First 5 | Write-Host; 
 $kbit = $truth.sent_bytes * 8 / 1000 / $truth.seconds
 Write-Host ("{0} clients, {1} ms each way, {2}% loss, {3} s" -f $Clients, $DelayMs, $Loss, $Seconds)
 Write-Host ("Server upload: {0:N0} kbit/s in all, {1:N0} per client" -f $kbit, ($kbit / $Clients))
+Write-Host ("Server tick: {0:N1} ms on average, slowest {1:N1} ms, of 16.7 ms available, with {2} attackers" -f $truth.tick_ms, $truth.slowest_tick_ms, $truth.attackers)
 Write-Host ("Server processor: {0:P0} of one core" -f $cpu)
 Write-Host ("Corrections: {0:N1} per player per minute, largest {1:N2} m" -f ($corrections / $Clients / $Seconds * 60), $largest)
 if ($bad) { Write-Host "FAILED: $bad differences"; exit 1 }

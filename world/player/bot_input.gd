@@ -34,5 +34,9 @@ func next_commands() -> PlayerCommands:
 	commands.sprint = _current.sprint
 	commands.crouch = _current.crouch
 	commands.interact = _tick % 7 == 0
+	commands.use = _tick % 240 < 60
+	commands.light = _tick % 60 < 25
+	commands.heavy = _tick % 300 > 280
+	commands.shove = _tick % 200 > 190
 	commands.drop = _random.randf() < 0.004
 	return commands

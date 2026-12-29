@@ -14,6 +14,7 @@ extends StaticBody3D
 
 
 func _ready() -> void:
+	collision_layer = 1 | 16  # Solid, and part of the walkable map
 	_rebuild()
 
 

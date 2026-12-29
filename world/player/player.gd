@@ -8,6 +8,11 @@ signal item_changed(item: Item)
 signal inventory_changed
 signal noticed(text: String)
 
+enum Mode { UP, DOWN, DEAD }
+enum Strike { NONE, LIGHT, HEAVY, SHOVE }
+
+const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove"}
+const LYING_EYE_HEIGHT := 0.4
 const LAYER_WORLD := 1
 const LAYER_LARGE_ITEM := 4
 const LAYER_SMALL_ITEM := 8
@@ -16,6 +21,12 @@ const MAX_PITCH := deg_to_rad(88.0)
 const LARGE_DROP_MIN_DISTANCE := 0.75
 
 var tuning: Dictionary = {}
+var combat: Dictionary = {}
+var mode := Mode.UP
+var health := 0.0
+var strike := Strike.NONE
+var strike_ticks := 0
+var landed := Strike.NONE  ## Set for the one tick in which a strike connects
 var yaw := 0.0
 var pitch := 0.0
 var stamina := 0.0
@@ -37,6 +48,8 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	tuning = JSON.parse_string(FileAccess.get_file_as_string("res://data/player.json"))
+	combat = JSON.parse_string(FileAccess.get_file_as_string("res://data/combat.json"))
+	health = combat["player"]["health"]
 	stamina = tuning["stamina_max"]
 	eye_height = tuning["stand_eye_height"]
 	_set_height(tuning["stand_height"])
@@ -47,17 +60,44 @@ func simulate(commands: PlayerCommands, delta: float) -> void:
 	yaw = commands.yaw
 	pitch = clampf(commands.pitch, -MAX_PITCH, MAX_PITCH)
 	_update_crouch(commands, delta)
+	_update_strike(commands)
 	_move(commands, delta)
 
 
 ## Uses or puts down things. Only the host calls this.
 func act(commands: PlayerCommands) -> void:
+	if mode != Mode.UP:
+		return
 	if commands.interact:
 		var target := find_target()
 		if target != null:
 			target.interact(self)
 	if commands.drop:
 		drop()
+
+
+## Only the host calls this, when something hits the player.
+func hurt(damage: float, _push: Vector3, _stagger: float, _by: Node3D) -> void:
+	if mode != Mode.UP:
+		return
+	health = maxf(health - damage, 0.0)
+	if health > 0.0:
+		return
+	mode = Mode.DOWN
+	strike = Strike.NONE
+	if carried != null:
+		_release(carried, global_position + Vector3.UP * 0.5)
+
+
+func strike_spec(kind: Strike) -> Dictionary:
+	return combat["strikes"][STRIKE_NAMES[kind]]
+
+
+## How far through the current strike the player is, from 0 to 1.
+func strike_progress() -> float:
+	if strike == Strike.NONE:
+		return 0.0
+	return strike_ticks / (float(strike_spec(strike)["total"]) * 60.0)
 
 
 func save_state() -> PlayerState:
@@ -71,6 +111,9 @@ func save_state() -> PlayerState:
 	state.crouching = is_crouching
 	state.grounded = _grounded
 	state.carrying = is_carrying
+	state.mode = mode
+	state.strike = strike
+	state.strike_ticks = strike_ticks
 	return state
 
 
@@ -84,6 +127,9 @@ func load_state(state: PlayerState) -> void:
 	is_crouching = state.crouching
 	_grounded = state.grounded
 	is_carrying = state.carrying
+	mode = state.mode as Mode
+	strike = state.strike as Strike
+	strike_ticks = state.strike_ticks
 	_set_height(tuning["crouch_height"] if is_crouching else tuning["stand_height"])
 
 
@@ -142,6 +188,14 @@ func drop_everything() -> void:
 		_release(items[i], global_position + Vector3.UP * (0.4 + 0.35 * i))
 
 
+## True if someone lying at this place is close enough, and looked at.
+func can_help(place: Vector3) -> bool:
+	return (
+		global_position.distance_to(place) < float(combat["player"]["revive_reach"])
+		and Combat.in_front(global_position, yaw, place, 60.0)
+	)
+
+
 func find_target() -> Node:
 	var from := eye_position()
 	var to := from + look_basis() * Vector3.FORWARD * float(tuning["reach"])
@@ -165,7 +219,7 @@ func _release(item: Item, spot: Vector3) -> void:
 
 
 func _move(commands: PlayerCommands, delta: float) -> void:
-	var wish := commands.move.limit_length(1.0)
+	var wish := commands.move.limit_length(1.0) if mode == Mode.UP else Vector2.ZERO
 	_update_sprint(commands.sprint, wish, delta)
 	var speed: float = tuning["walk_speed"]
 	if is_crouching:
@@ -174,6 +228,8 @@ func _move(commands: PlayerCommands, delta: float) -> void:
 		speed = tuning["carry_speed"]
 	elif is_sprinting:
 		speed = tuning["sprint_speed"]
+	if strike != Strike.NONE:
+		speed *= float(combat["player"]["strike_move_factor"])
 	var direction := Basis(Vector3.UP, yaw) * Vector3(wish.x, 0.0, -wish.y)
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(direction * speed, float(tuning["acceleration"]) * delta)
@@ -183,6 +239,38 @@ func _move(commands: PlayerCommands, delta: float) -> void:
 		velocity.y -= _gravity * delta
 	move_and_slide()
 	_grounded = is_on_floor()
+
+
+## Runs the timing of a strike. What it hits is worked out by the host.
+func _update_strike(commands: PlayerCommands) -> void:
+	landed = Strike.NONE
+	if mode != Mode.UP or is_carrying:
+		strike = Strike.NONE
+		return
+	if strike != Strike.NONE:
+		strike_ticks += 1
+		var spec := strike_spec(strike)
+		if strike_ticks == roundi(float(spec["windup"]) * 60.0):
+			landed = strike
+		if strike_ticks >= roundi(float(spec["total"]) * 60.0):
+			strike = Strike.NONE
+		return
+	var wanted := Strike.NONE
+	if commands.shove:
+		wanted = Strike.SHOVE
+	elif commands.heavy:
+		wanted = Strike.HEAVY
+	elif commands.light:
+		wanted = Strike.LIGHT
+	if wanted == Strike.NONE:
+		return
+	var cost: float = strike_spec(wanted)["stamina"]
+	if stamina < cost:
+		return
+	stamina -= cost
+	_recovery_wait = tuning["stamina_recovery_delay"]
+	strike = wanted
+	strike_ticks = 0
 
 
 func _update_sprint(wanted: bool, wish: Vector2, delta: float) -> void:
@@ -200,12 +288,14 @@ func _update_sprint(wanted: bool, wish: Vector2, delta: float) -> void:
 
 
 func _update_crouch(commands: PlayerCommands, delta: float) -> void:
-	if commands.crouch:
+	if commands.crouch or mode != Mode.UP:
 		is_crouching = true
 	elif is_crouching and _can_stand():
 		is_crouching = false
 	_set_height(tuning["crouch_height"] if is_crouching else tuning["stand_height"])
 	var eye: float = tuning["crouch_eye_height"] if is_crouching else tuning["stand_eye_height"]
+	if mode != Mode.UP:
+		eye = LYING_EYE_HEIGHT
 	eye_height = move_toward(eye_height, eye, float(tuning["crouch_change_speed"]) * delta)
 
 

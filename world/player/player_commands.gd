@@ -8,6 +8,10 @@ const SPRINT := 1
 const CROUCH := 2
 const INTERACT := 4
 const DROP := 8
+const LIGHT := 16
+const HEAVY := 32
+const SHOVE := 64
+const USE := 128
 
 var seq := 0
 var move := Vector2.ZERO  ## x is right, y is forward
@@ -17,6 +21,11 @@ var sprint := false
 var crouch := false
 var interact := false  ## True for a single tick
 var drop := false  ## True for a single tick
+var light := false
+var heavy := false
+var shove := false
+var use := false  ## Held down, to help someone up
+var view_tick := 0  ## Host only: the moment the player was looking at
 
 
 func write(buffer: StreamPeerBuffer) -> void:
@@ -27,6 +36,8 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(
 		(SPRINT if sprint else 0) | (CROUCH if crouch else 0)
 		| (INTERACT if interact else 0) | (DROP if drop else 0)
+		| (LIGHT if light else 0) | (HEAVY if heavy else 0)
+		| (SHOVE if shove else 0) | (USE if use else 0)
 	)
 
 
@@ -40,6 +51,10 @@ static func read(buffer: StreamPeerBuffer) -> PlayerCommands:
 	result.crouch = flags & CROUCH != 0
 	result.interact = flags & INTERACT != 0
 	result.drop = flags & DROP != 0
+	result.light = flags & LIGHT != 0
+	result.heavy = flags & HEAVY != 0
+	result.shove = flags & SHOVE != 0
+	result.use = flags & USE != 0
 	return result
 
 

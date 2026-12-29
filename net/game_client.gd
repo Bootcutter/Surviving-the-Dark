@@ -25,13 +25,20 @@ var level: Level
 var body: Player
 var puppets: Dictionary[int, Puppet] = {}
 var names: Dictionary[int, String] = {}
+var attackers: Dictionary[int, AttackerPuppet] = {}
 var look_target: Node = null
+var helpable := ""  ## Name of a downed player close enough to help
+var health := 100
+var seconds_left := 0
+var help_progress := 0
+var hits := 0
 var notice := ""
 var corrections := 0
 var largest_correction := 0.0
 
 var _transport: Transport
 var _camera: Camera3D
+var _weapon: HeldWeapon
 var _seq := 0
 var _tick := 0
 var _history: Array[Step] = []
@@ -78,6 +85,7 @@ func _physics_process(delta: float) -> void:
 	if _tick % Wire.COMMANDS_EVERY == 0:
 		_send_commands()
 	look_target = body.find_target()
+	_find_helpable()
 	_offset *= exp(-12.0 * delta)
 	_eye_before = _eye_now
 	_eye_now = body.eye_position() + _offset
@@ -95,6 +103,14 @@ func _process(delta: float) -> void:
 	var view_tick := _tick + fraction + _clock - VIEW_DELAY
 	for puppet: Puppet in puppets.values():
 		puppet.show_at(view_tick, delta)
+	for id: int in attackers.keys():
+		if _newest_snapshot - attackers[id].last_seen > 30:
+			attackers[id].queue_free()
+			attackers.erase(id)
+		else:
+			attackers[id].show_at(view_tick, delta)
+	_weapon.visible = body.mode == Player.Mode.UP and not body.is_carrying
+	_weapon.pose(body.strike, body.strike_progress() + fraction / 45.0)
 	for i in level.items.size():
 		var item := level.items[i]
 		if item.place == Item.Place.WORLD and not _item_paths[i].is_empty():
@@ -127,6 +143,15 @@ func _show_held(item: Item, holder: int) -> void:
 		return
 	var turn := Basis(Vector3.UP, yaw)
 	item.global_transform = Transform3D(turn, eye + turn * Vector3(0.0, -0.6, -0.85))
+
+
+func _find_helpable() -> void:
+	helpable = ""
+	if body.mode != Player.Mode.UP or body.is_carrying:
+		return
+	for other: int in puppets:
+		if puppets[other].mode == Player.Mode.DOWN and body.can_help(puppets[other].global_position):
+			helpable = names[other]
 
 
 func _predict(delta: float) -> void:
@@ -174,6 +199,7 @@ func _send_commands() -> void:
 	var buffer := Wire.start(Wire.COMMANDS)
 	var first := _history.size() - count
 	buffer.put_u32(_history[first].commands.seq)
+	buffer.put_u32(maxi(roundi(_tick + _clock - VIEW_DELAY), 0))
 	buffer.put_u8(count)
 	for i in range(first, _history.size()):
 		_history[i].commands.write(buffer)
@@ -249,6 +275,9 @@ func _read_welcome(buffer: StreamPeerBuffer) -> void:
 	_camera.near = 0.05
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
+	_weapon = HeldWeapon.new()
+	_weapon.position = Vector3(0.32, -0.36, -0.62)
+	_camera.add_child(_weapon)
 	_eye_now = body.eye_position()
 	_eye_before = _eye_now
 	joined.emit()
@@ -294,17 +323,31 @@ func _read_snapshot(buffer: StreamPeerBuffer) -> void:
 		_clock = lerpf(_clock, clock, 0.05)
 	_truth_seq = buffer.get_u32()
 	_truth = PlayerState.read(buffer)
+	health = buffer.get_u8()
+	seconds_left = buffer.get_u8()
+	help_progress = buffer.get_u8()
+	hits = buffer.get_u8()
 	for i in buffer.get_u8():
 		var other := buffer.get_u8()
 		var place := Wire.get_place(buffer)
-		var crouching := buffer.get_u8() == 1
+		var bits := buffer.get_u8()
 		if puppets.has(other):
-			puppets[other].path.add(tick, place, crouching)
+			puppets[other].path.add(tick, place, bits)
 	for i in buffer.get_u8():
 		var id := buffer.get_u16()
 		var place := Wire.get_place(buffer)
 		if id < level.items.size() and tick > _item_ticks[id]:
 			_item_paths[id].add(tick, place)
+	for i in buffer.get_u8():
+		var id := buffer.get_u16()
+		var place := Wire.get_rough(buffer)
+		var turn := Basis(Vector3.UP, buffer.get_8() / 127.0 * PI)
+		var bits := buffer.get_u8()
+		if not attackers.has(id):
+			attackers[id] = AttackerPuppet.new()
+			add_child(attackers[id])
+		attackers[id].last_seen = tick
+		attackers[id].path.add(tick, Transform3D(turn, place), bits)
 
 
 func _end(reason: String) -> void:

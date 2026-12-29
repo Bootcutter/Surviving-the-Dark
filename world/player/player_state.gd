@@ -3,8 +3,6 @@ extends RefCounted
 ## Everything that decides how a player's body moves next. The host sends it to
 ## the owning player, who compares it with what they predicted.
 
-const BYTES := 37
-
 var position := Vector3.ZERO
 var velocity := Vector3.ZERO
 var stamina := 0.0
@@ -14,6 +12,9 @@ var sprinting := false
 var crouching := false
 var grounded := false
 var carrying := false
+var mode := 0
+var strike := 0
+var strike_ticks := 0
 
 
 func write(buffer: StreamPeerBuffer) -> void:
@@ -26,6 +27,8 @@ func write(buffer: StreamPeerBuffer) -> void:
 		(1 if sprinting else 0) | (2 if crouching else 0)
 		| (4 if grounded else 0) | (8 if carrying else 0)
 	)
+	buffer.put_u8(mode | strike << 4)
+	buffer.put_u8(strike_ticks)
 
 
 static func read(buffer: StreamPeerBuffer) -> PlayerState:
@@ -40,6 +43,10 @@ static func read(buffer: StreamPeerBuffer) -> PlayerState:
 	result.crouching = flags & 2 != 0
 	result.grounded = flags & 4 != 0
 	result.carrying = flags & 8 != 0
+	var action := buffer.get_u8()
+	result.mode = action & 15
+	result.strike = action >> 4
+	result.strike_ticks = buffer.get_u8()
 	return result
 
 
@@ -51,4 +58,6 @@ func matches(other: PlayerState) -> bool:
 		and sprinting == other.sprinting
 		and crouching == other.crouching
 		and carrying == other.carrying
+		and mode == other.mode
+		and strike == other.strike
 	)

@@ -9,7 +9,11 @@ const CREDIT_LIMIT := 20.0
 const HELLO_TICKS := 300
 ## Keep reporting an item this long after it stops, in case messages are lost.
 const ITEM_REPORT_TICKS := 60
-const ITEMS_PER_SNAPSHOT := 40
+const ITEMS_PER_SNAPSHOT := 20
+const NAVIGATION_LAYER := 16
+## The furthest back a strike may look, in ticks. Half a second.
+const REWIND_LIMIT := 30
+const USE_GRACE := 10
 
 
 class Member:
@@ -21,6 +25,11 @@ class Member:
 	var newest_seq := 0
 	var done_seq := 0
 	var credit := 0.0
+	var left := 0.0  # Seconds until a downed player dies, or a dead one returns
+	var helped := 0.0  # Progress of being helped up, 0 to 1
+	var helping: Member = null
+	var used_at := -100
+	var hits := 0
 
 
 var map := "res://maps/test_room.tscn"
@@ -28,7 +37,13 @@ var tick := 0
 var level: Level
 var members: Dictionary[int, Member] = {}  # By peer
 
+var attackers: Array[Attacker] = []
+var attackers_wanted := 0  ## Test rooms keep this many alive
+var attacker_return_seconds := 8.0
+
 var _transport: Transport
+var _next_attacker := 1
+var _attacker_wait := 0.0
 var _waiting: Dictionary[int, int] = {}  # Peer to the tick it connected
 var _item_places: Array[Transform3D] = []
 var _item_moved: Array[int] = []
@@ -45,6 +60,7 @@ func _init(transport: Transport) -> void:
 func _ready() -> void:
 	level = Level.new(map)
 	add_child(level.root)
+	_build_navigation()
 	for item in level.items:
 		_item_places.append(item.global_transform)
 		_item_moved.append(0)
@@ -65,6 +81,9 @@ func _physics_process(delta: float) -> void:
 			_transport.drop_peer(peer)
 	for member: Member in members.values():
 		_run_commands(member, delta)
+	for member: Member in members.values():
+		_update_vitals(member, delta)
+	_run_attackers(delta)
 	_track_items()
 	if tick % Wire.SNAPSHOT_EVERY == 0:
 		_send_snapshots()
@@ -76,10 +95,126 @@ func _run_commands(member: Member, delta: float) -> void:
 	while count > 0 and member.credit >= 1.0 and not member.queue.is_empty():
 		var commands: PlayerCommands = member.queue.pop_front()
 		member.body.simulate(commands, delta)
+		if member.body.landed != Player.Strike.NONE:
+			_land_strike(member, commands.view_tick)
 		member.body.act(commands)
+		if commands.use:
+			member.used_at = tick
 		member.done_seq = commands.seq
 		member.credit -= 1.0
 		count -= 1
+
+
+func _land_strike(member: Member, view_tick: int) -> void:
+	var others: Array[Player] = []
+	for other: Member in members.values():
+		others.append(other.body)
+	var seen := clampi(view_tick, tick - REWIND_LIMIT, tick)
+	var spec := member.body.strike_spec(member.body.landed)
+	member.hits += Combat.strike(member.body, spec, attackers, others, seen)
+	for attacker in attackers:
+		attacker.hear(member.body.global_position)
+
+
+## Bleeding out, being helped up, and returning after death.
+func _update_vitals(member: Member, delta: float) -> void:
+	var body := member.body
+	var rules: Dictionary = body.combat["player"]
+	member.helping = _find_helped(member)
+	if body.mode == Player.Mode.UP:
+		member.left = rules["bleed_out_seconds"]
+		member.helped = 0.0
+		return
+	member.left -= delta
+	if body.mode == Player.Mode.DEAD:
+		if member.left <= 0.0:
+			_return_player(member)
+		return
+	var helped := false
+	var anyone_up := false
+	for other: Member in members.values():
+		helped = helped or other.helping == member
+		anyone_up = anyone_up or other.body.mode == Player.Mode.UP
+	if not anyone_up:
+		member.left = minf(member.left, rules["bleed_out_seconds_alone"])
+	if helped:
+		member.left += delta  # The clock stops while someone helps
+	member.helped = member.helped + delta / float(rules["revive_seconds"]) if helped else 0.0
+	if member.helped >= 1.0:
+		body.mode = Player.Mode.UP
+		body.health = rules["revived_health"]
+	elif member.left <= 0.0:
+		body.mode = Player.Mode.DEAD
+		body.drop_everything()
+		member.left = rules["return_seconds"]
+
+
+func _find_helped(member: Member) -> Member:
+	var body := member.body
+	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or body.is_carrying:
+		return null
+	for other: Member in members.values():
+		if other != member and other.body.mode == Player.Mode.DOWN and body.can_help(other.body.global_position):
+			return other
+	return null
+
+
+## Until there is a day cycle, the dead come back after a short wait.
+func _return_player(member: Member) -> void:
+	member.body.mode = Player.Mode.UP
+	member.body.health = member.body.combat["player"]["health"]
+	member.body.velocity = Vector3.ZERO
+	member.body.global_position = level.spawns[member.slot % level.spawns.size()]
+
+
+func _run_attackers(delta: float) -> void:
+	var bodies: Array[Player] = []
+	for member: Member in members.values():
+		bodies.append(member.body)
+	var living := 0
+	for attacker in attackers:
+		attacker.tick(tick, delta, bodies, attackers)
+		if not attacker.is_dead():
+			living += 1
+	for i in range(attackers.size() - 1, -1, -1):
+		if attackers[i].is_gone():
+			attackers[i].queue_free()
+			attackers.remove_at(i)
+	if living >= attackers_wanted or level.attacker_spawns.is_empty():
+		return
+	_attacker_wait -= delta
+	if _attacker_wait <= 0.0:
+		add_attacker(level.attacker_spawns[_next_attacker % level.attacker_spawns.size()])
+		_attacker_wait = 0.05 if _next_attacker <= attackers_wanted else attacker_return_seconds
+
+
+func add_attacker(place: Vector3) -> Attacker:
+	var attacker := Attacker.create(_next_attacker)
+	_next_attacker = _next_attacker % 65535 + 1
+	attacker.position = place
+	attackers.append(attacker)
+	add_child(attacker)
+	return attacker
+
+
+## Works out where attackers can walk, from the solid parts of the map. Doors
+## are left out, so attackers walk up to a closed door and stop there.
+func _build_navigation() -> void:
+	var mesh := NavigationMesh.new()
+	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	mesh.geometry_collision_mask = NAVIGATION_LAYER
+	mesh.cell_size = 0.1
+	mesh.cell_height = 0.1
+	mesh.agent_radius = 0.3
+	mesh.agent_height = 1.7
+	mesh.agent_max_climb = 0.3
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = mesh
+	add_child(region)
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, source, level.root)
+	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+	region.navigation_mesh = mesh
 
 
 func _track_items() -> void:
@@ -119,16 +254,18 @@ func _read_hello(peer: int, bytes: PackedByteArray) -> void:
 
 
 func _read_commands(member: Member, bytes: PackedByteArray) -> void:
-	if bytes.size() < 6:
+	if bytes.size() < 10:
 		return
 	var buffer := Wire.open(bytes)
 	var first_seq := buffer.get_u32()
+	var view_tick := buffer.get_u32()
 	var count := buffer.get_u8()
-	if count > Wire.COMMANDS_PER_MESSAGE or bytes.size() != 6 + count * PlayerCommands.BYTES:
+	if count > Wire.COMMANDS_PER_MESSAGE or bytes.size() != 10 + count * PlayerCommands.BYTES:
 		return
 	for i in count:
 		var commands := PlayerCommands.read(buffer)
 		commands.seq = first_seq + i
+		commands.view_tick = view_tick - (count - 1 - i)
 		if commands.seq > member.newest_seq:
 			member.newest_seq = commands.seq
 			member.queue.append(commands)
@@ -268,17 +405,33 @@ func _send_snapshots() -> void:
 		buffer.put_u32(tick)
 		buffer.put_u32(member.done_seq)
 		member.body.save_state().write(buffer)
+		_write_vitals(member, buffer)
 		buffer.put_u8(members.size() - 1)
 		for other: Member in members.values():
 			if other != member:
 				buffer.put_u8(other.slot)
 				Wire.put_place(buffer, Transform3D(other.body.look_basis(), other.body.global_position))
-				buffer.put_u8(1 if other.body.is_crouching else 0)
+				buffer.put_u8(Puppet.pack(other.body))
 		buffer.put_u8(moving.size())
 		for item in moving:
 			buffer.put_u16(item.net_id)
 			Wire.put_place(buffer, item.global_transform)
+		buffer.put_u8(attackers.size())
+		for attacker in attackers:
+			buffer.put_u16(attacker.id)
+			Wire.put_rough(buffer, attacker.global_position)
+			buffer.put_8(roundi(wrapf(attacker.yaw, -PI, PI) / PI * 127.0))
+			buffer.put_u8(attacker.state | attacker.hurt_count << 3)
 		_transport.send(member.peer, buffer.data_array, false)
+
+
+## Health and timers, which only their owner is told exactly.
+func _write_vitals(member: Member, buffer: StreamPeerBuffer) -> void:
+	buffer.put_u8(ceili(member.body.health))
+	buffer.put_u8(clampi(ceili(member.left), 0, 255))
+	var progress := member.helping.helped if member.helping != null else member.helped
+	buffer.put_u8(clampi(roundi(progress * 100.0), 0, 100))
+	buffer.put_u8(member.hits % 256)
 
 
 func take_sent_bytes() -> int:
