@@ -18,6 +18,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Work runs from a backlog based on the production plan (2026-12-29) | See [backlog](backlog.md). New and changed features go there first |
 | Town, places, characters, animation and texture work get their own packages (2026-12-29) | WP-20 to WP-35, split out of WP-08 and WP-16. The plan's rule stands: no final art before M3 passes |
 | Licensed asset packs are fine for buildings, props and textures; characters are made for this game (2026-12-29) | Adjusted to our style guide. Nothing is bought without asking the owner |
+| Basic textures and models come before the first three places (2026-12-29) | WP-36, a simple first pass made by our own scripts. The plan's rule on final art stands |
 
 ## Open
 

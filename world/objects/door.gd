@@ -23,7 +23,7 @@ var _angle := 0.0
 
 func _ready() -> void:
 	_closed_yaw = rotation.y
-	BoxParts.build(self, size, color, Vector3(0.0, size.y / 2.0, size.z / 2.0 + 0.02))
+	BoxParts.build(self, size, color, Vector3(0.0, size.y / 2.0, size.z / 2.0 + 0.02), "panel_door", 0, true)
 
 
 func _physics_process(delta: float) -> void:

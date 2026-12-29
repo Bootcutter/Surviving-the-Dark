@@ -1,7 +1,8 @@
 @tool
 class_name GreyBox
 extends StaticBody3D
-## A solid block for placeholder maps. Set the size and colour in the editor.
+## A solid block for maps. Set the size, colour and look in the editor. The look
+## is a surface or a model from look.gd; it never changes what you bump into.
 
 @export var size := Vector3.ONE:
 	set(value):
@@ -10,6 +11,10 @@ extends StaticBody3D
 @export var color := Color(0.55, 0.57, 0.6):
 	set(value):
 		color = value
+		_rebuild()
+@export var look := "plaster":
+	set(value):
+		look = value
 		_rebuild()
 
 ## Off for things that are only drawn, such as street markings.
@@ -23,4 +28,4 @@ func _ready() -> void:
 
 func _rebuild() -> void:
 	if is_inside_tree():
-		BoxParts.build(self, size, color)
+		BoxParts.build(self, size, color, Vector3.ZERO, look, absi(roundi(position.x * 7.0 + position.z * 13.0)) % 3)

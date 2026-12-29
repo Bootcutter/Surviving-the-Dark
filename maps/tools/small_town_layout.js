@@ -14,9 +14,24 @@ const vector = (a) => `Vector3(${a.map(round).join(', ')})`;
 const nodes = [];
 const counts = {};
 const groups = ['Ground', 'Streets', 'Base', 'Places', 'Houses', 'Landmarks', 'Railway', 'Cover', 'Edges', 'Signs', 'Marks'];
-function box(group, name, at, size, color, solid = true) {
+// What each kind of thing looks like: a surface or a model from look.gd.
+const looks = {
+  Snow: 'snow', Drift: 'snow', Street: 'asphalt', Floor: 'concrete', Ceiling: 'plaster', Inner: 'plaster',
+  BaseWall: 'brick', SchoolWall: 'brick', MarketWall: 'sheet', WorkshopWall: 'sheet', PetrolWall: 'plaster',
+  PharmacyWall: 'plaster', PoliceWall: 'concrete', ShedWall: 'wood', Brickworks: 'brick', Bank: 'concrete', Bridge: 'wood',
+  House: 'house', Roof: 'roof', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
+  TowerLeg: 'post', CanopyLeg: 'post', BellPost: 'post', WaterTank: 'tank', Silo: 'tank', Chimney: 'stack', Mast: 'mast',
+  Shelf: 'shelf', LowShelf: 'shelf', TallShelf: 'shelf', BookShelf: 'shelf', Pantry: 'shelf', PartsRack: 'shelf', FuelRack: 'shelf', ColdRack: 'shelf',
+  KitchenTable: 'table', LongTable: 'table', CanteenTable: 'table', Workbench: 'table', Desk: 'table', TeacherDesk: 'desk', OfficeDesk: 'desk', RadioDesk: 'radio',
+  Counter: 'counter', Till: 'counter', Checkout: 'counter', Cupboard: 'cupboard',
+  Fridge: 'cabinet', Files: 'cabinet', Vending: 'cabinet', NurseCabinet: 'cabinet', MedicineCabinet: 'cabinet', Locker: 'cabinet', SchoolLockers: 'cabinet',
+  Bunk: 'bunk', SickBed: 'bed', NurseBed: 'bed', LockerBench: 'bench', Crate: 'crate', CrisisCrate: 'crate', Pallet: 'crate',
+  Stove: 'stove', Generator: 'generator', Bell: 'bell', Pump: 'pump', Bin: 'bin', Canopy: 'flat_roof',
+};
+function box(group, name, at, size, color, solid = true, look = looks[name] || (name.endsWith('Roof') ? 'flat_roof' : null)) {
+  if (!look) throw Error('No look for ' + name);
   counts[name] = (counts[name] || 0) + 1;
-  nodes.push(`[node name="${name}${counts[name]}" type="StaticBody3D" parent="${group}"]\nposition = ${vector(at)}\nscript = ExtResource("box")\nsize = ${vector(size)}\ncolor = Color(${color.join(', ')}, 1)\n${solid ? '' : 'solid = false\n'}`);
+  nodes.push(`[node name="${name}${counts[name]}" type="StaticBody3D" parent="${group}"]\nposition = ${vector(at)}\nscript = ExtResource("box")\nsize = ${vector(size)}\ncolor = Color(${color.join(', ')}, 1)\nlook = "${look}"\n${solid ? '' : 'solid = false\n'}`);
 }
 function mark(name, at) {
   nodes.push(`[node name="${name}" type="Marker3D" parent="Marks"]\nposition = ${vector(at)}\n`);
@@ -55,7 +70,7 @@ function shell(group, name, x, z, w, d, h, color, openings, roof = true) {
 
 // One straight inside wall along x or z, with openings [middle, width].
 function inner(axis, fixed, from, to, openings, h = 3.2, group = 'Base') {
-  const color = [0.62, 0.64, 0.66];
+  const color = [0.72, 0.69, 0.63];
   const piece = (a, b, low, high) => {
     if (b - a < 0.05) return;
     const mid = (a + b) / 2, y = (low + high) / 2;
@@ -81,7 +96,7 @@ function lamp(x, z, range = 9, group = 'Base') {
 }
 
 // Ground and streets
-box('Ground', 'Snow', [0, -0.5, 0], [380, 1, 340], [0.8, 0.83, 0.87]);
+box('Ground', 'Snow', [0, -0.5, 0], [380, 1, 340], [0.93, 0.95, 1]);
 const HALF = 4.5;
 const streets = [
   [[-30, -26], [30, -26], [30, 26], [-30, 26], [-30, -26]], // Around the base
@@ -103,7 +118,7 @@ for (const line of streets) {
     const area = [Math.min(ax, bx) - HALF, Math.min(az, bz) - HALF, Math.max(ax, bx) + HALF, Math.max(az, bz) + HALF];
     taken.push(area);
     box('Streets', 'Street', [(ax + bx) / 2, 0.01 + i * 0.001, (az + bz) / 2],
-      [area[2] - area[0], 0.02, area[3] - area[1]], [0.42, 0.44, 0.48], false);
+      [area[2] - area[0], 0.02, area[3] - area[1]], [1, 1, 1], false);
   }
 }
 const keep = (x, z, w, d, margin) => taken.push([x - w / 2 - margin, z - d / 2 - margin, x + w / 2 + margin, z + d / 2 + margin]);
@@ -229,7 +244,7 @@ const grey = [0.8, 0.82, 0.84];
 // School: a corridor with rooms on both sides. You rarely see past a doorway.
 {
   const p = fit('School', 3.2);
-  p.floor(-88, -128, 39.7, 29.7);
+  box('Places', 'Floor', [-88, 0.012, -128], [39.7, 0.024, 29.7], [0.8, 0.82, 0.78], false, 'tile');
   box('Places', 'Ceiling', [-88, 3.3, -128], [39.7, 0.2, 29.7], [0.6, 0.6, 0.6]);
   p.wall('x', -130, -107.85, -68.15, [[-101, 1.4], [-88, 1.4], [-74, 1.4]]); // Classrooms and library / corridor
   p.wall('x', -126, -107.85, -68.15, [[-98, 2.4], [-87, 1.4], [-79, 1.4], [-72, 1.4]]); // Corridor / canteen, kitchen, nurse, office
@@ -306,11 +321,13 @@ const tint = (x, z) => {
   return base.map((c) => round(c * shade));
 };
 let sheds = 0;
+const built = [];
 for (let gx = -168; gx <= 170; gx += 19) {
   for (let gz = -146; gz <= 150; gz += 17) {
     const w = between(9, 13), d = between(8, 11), x = gx + between(-2, 2), z = gz + between(-2, 2);
     if (free([x - w / 2 - 1.5, z - d / 2 - 1.5, x + w / 2 + 1.5, z + d / 2 + 1.5])) {
       const h = between(4.5, 8);
+      built.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
       box('Houses', 'House', [x, h / 2, z], [w, h, d], tint(x, z));
       box('Houses', 'Roof', [x, h + 0.2, z], [w + 0.8, 0.4, d + 0.8], [0.86, 0.88, 0.92]);
       // Yard fences close some gaps between houses, so routes are not all alike.
@@ -341,9 +358,20 @@ for (const line of streets.slice(1)) {
   }
 }
 
+// Pines in the yards. They use their own dice, so adding one moves nothing else.
+seed = 77;
+const trees = [];
+for (let tries = 0; tries < 900 && trees.length < 110; tries++) {
+  const x = between(-172, 172), z = between(-152, 152), area = [x - 1.6, z - 1.6, x + 1.6, z + 1.6];
+  const apart = (t) => area[2] < t[0] || area[0] > t[2] || area[3] < t[1] || area[1] > t[3];
+  if (!free(area) || !built.every(apart) || trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 5)) continue;
+  trees.push([x, z]);
+  box('Cover', 'Tree', [x, 3, z], [0.5, 6, 0.5], [1, 1, 1]);
+}
+
 // Snowdrifts too high to climb close the edges.
-for (const z of [-161, 161]) box('Edges', 'Drift', [0, 3, z], [376, 6, 6], [0.9, 0.92, 0.95]);
-for (const x of [-181, 181]) box('Edges', 'Drift', [x, 3, 0], [6, 6, 328], [0.9, 0.92, 0.95]);
+for (const z of [-161, 161]) box('Edges', 'Drift', [0, 3, z], [376, 6, 6], [0.93, 0.95, 1]);
+for (const x of [-181, 181]) box('Edges', 'Drift', [x, 3, 0], [6, 6, 328], [0.93, 0.95, 1]);
 [[-160, -140], [160, -145], [170, 60], [150, 150], [-150, 150], [-170, 0]].forEach(([x, z], i) => mark(`Attackers${i}`, [x, 0.1, z]));
 
 const scene = `[gd_scene format=3]
@@ -361,6 +389,9 @@ tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.68, 0.74, 0.8, 1)
 fog_density = 0.0025
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
 
 [node name="SmallTown" type="Node3D"]
 metadata/walk_cell_size = 0.25
