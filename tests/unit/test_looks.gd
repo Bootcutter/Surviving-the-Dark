@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## What you see has to match what you bump into.
 
 ## These reach past their box on purpose, out of the players' way.
-const FREE := ["pine", "none"]
+const FREE := ["pine"]
 
 
 func test_every_look_fills_its_box() -> void:

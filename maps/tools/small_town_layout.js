@@ -24,16 +24,16 @@ const looks = {
   House: 'house', Roof: 'roof', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
   TowerLeg: 'post', CanopyLeg: 'post', BellPost: 'post', WaterTank: 'tank', Silo: 'tank', Chimney: 'stack', Mast: 'mast',
   Shelf: 'shelf', LowShelf: 'shelf', TallShelf: 'shelf', BookShelf: 'shelf', Pantry: 'shelf', PartsRack: 'shelf', FuelRack: 'shelf', ColdRack: 'shelf',
-  KitchenTable: 'table', LongTable: 'table', CanteenTable: 'table', Workbench: 'table', Desk: 'table', TeacherDesk: 'desk', OfficeDesk: 'desk', RadioDesk: 'radio',
+  KitchenTable: 'table', LongTable: 'table', CanteenTable: 'table', Workbench: 'table', Desk: 'school_desk', TeacherDesk: 'desk', OfficeDesk: 'desk', RadioDesk: 'radio',
   Counter: 'counter', Till: 'counter', Checkout: 'counter', Cupboard: 'cupboard',
-  Fridge: 'fridge', Files: 'cabinet', Vending: 'cabinet', NurseCabinet: 'cabinet', MedicineCabinet: 'cabinet', Locker: 'cabinet', SchoolLockers: 'cabinet',
+  Fridge: 'cabinet', Files: 'cabinet', Vending: 'cabinet', NurseCabinet: 'cabinet', MedicineCabinet: 'cabinet', Locker: 'cabinet', SchoolLockers: 'cabinet',
   Bunk: 'bunk', SickBed: 'bed', NurseBed: 'bed', LockerBench: 'bench', Crate: 'crate', CrisisCrate: 'crate', Pallet: 'crate',
-  Stove: 'stove', Generator: 'generator', Bell: 'bell', Pump: 'pump', Bin: 'bin', Canopy: 'flat_roof',
+  Stove: 'stove', Generator: 'generator', Bell: 'bell', Pump: 'pump', Bin: 'bin', Canopy: 'flat_roof', LampShade: 'hanging_lamp',
 };
 function box(group, name, at, size, color, solid = true, look = looks[name] || (name.endsWith('Roof') ? 'flat_roof' : null)) {
   if (!look) throw Error('No look for ' + name);
   counts[name] = (counts[name] || 0) + 1;
-  if (['cupboard', 'counter', 'fridge', 'stove', 'desk', 'radio'].includes(look)) fronts.push([nodes.length, at, size]);
+  if (['counter', 'desk', 'radio', 'school_desk'].includes(look)) fronts.push([nodes.length, at, size]);
   nodes.push(`[node name="${name}${counts[name]}" type="StaticBody3D" parent="${group}"]\nposition = ${vector(at)}\nscript = ExtResource("box")\nsize = ${vector(size)}\ncolor = Color(${color.join(', ')}, 1)\nlook = "${look}"\n${solid ? '' : 'solid = false\n'}`);
 }
 function mark(name, at) {
@@ -97,6 +97,7 @@ function door(axis, fixed, middle, group = 'Base') {
 function lamp(x, z, range = 9, group = 'Base') {
   counts.Lamp = (counts.Lamp || 0) + 1;
   nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="${group}"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.68, 0.38, 1)\nlight_energy = 1.9\nomni_range = ${range}\n`);
+  box(group, 'LampShade', [x, 2.95, z], [0.4, 0.7, 0.4], [1, 1, 1], false);
 }
 
 // Ground and streets

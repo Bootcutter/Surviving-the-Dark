@@ -1,14 +1,9 @@
 extends SceneTree
-## Turns the downloaded packs into the textures the game uses: smaller, evened
-## out so that our own colours show, and with calmer, wintry palettes.
+## Turns the downloaded ambientCG packs into the textures the game uses: smaller
+## and evened out so that our own colours show.
 ## Run: godot --headless --path . --script res://art/tools/make_from_packs.gd -- <folder with the unpacked packs>
 
 const TEXTURES := "res://art/textures/"
-const KENNEY := "res://art/kenney/"
-const PALETTES := {
-	"houses": "city-kit-suburban", "cars": "car-kit", "survival": "survival-kit", "winter": "holiday-kit",
-}
-const WALLS: Array[Color] = [Color(0.66, 0.73, 0.82), Color(0.68, 0.75, 0.66), Color(0.86, 0.77, 0.58), Color(0.76, 0.52, 0.44)]
 
 var _packs := ""
 
@@ -22,37 +17,8 @@ func _initialize() -> void:
 	_surface("stone", "Bricks076C", 0.25, 0.7)
 	_surface("snow", "Snow010A", 0.6, 0.95)
 	_street()
-	for folder: String in PALETTES:
-		var palette := _open("%s/Models/GLB format/Textures/colormap.png" % PALETTES[folder])
-		_repaint(palette, func(c: Color) -> Color: return Color.from_hsv(c.h, c.s * 0.75, c.v * (0.7 if folder == "survival" else 0.9)))
-		palette.save_png(KENNEY + folder + "/Textures/colormap.png")
-	for person: String in ["survivorMaleB", "survivorFemaleA"]:
-		var skin := _open("animated-characters-survivors/Skins/%s.png" % person)
-		skin.resize(512, 512, Image.INTERPOLATE_LANCZOS)
-		_repaint(skin, _natural)
-		skin.save_png(KENNEY + "people/%s.png" % person)
-	for i in WALLS.size():
-		var town := _open("city-kit-suburban/Models/GLB format/Textures/colormap.png")
-		_repaint(town, _winter.bind(WALLS[i]))
-		town.save_png(KENNEY + "houses/town%d.png" % i)
 	print("done")
 	quit()
-
-
-## Skin in the pack is bright orange and red; this brings it closer to life.
-static func _natural(c: Color) -> Color:
-	if c.s > 0.35 and (c.h < 0.08 or c.h > 0.95):
-		return Color.from_hsv(0.055, c.s * 0.72, minf(c.v * 1.02, 0.92))
-	return c
-
-
-## Green roofs and bushes become snow; white walls get the street's colour.
-static func _winter(c: Color, wall: Color) -> Color:
-	if c.s > 0.3 and c.h > 0.35 and c.h < 0.5:
-		return Color(0.9, 0.93, 0.98).lerp(Color(0.72, 0.79, 0.9), clampf((0.85 - c.v) * 2.0, 0.0, 1.0))
-	if c.s < 0.2 and c.v > 0.7:
-		return wall * c.v
-	return Color.from_hsv(c.h, c.s * 0.7, c.v * 0.85)
 
 
 func _open(file: String) -> Image:

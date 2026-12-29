@@ -48,7 +48,7 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 | WP-25 | M2 | **Placeholder body and basic animations.** One simple jointed figure: walk, sprint, crouch, carry, search, repair, strike, fall, help up | WP-04 | M | From 15 m away, players can tell what someone is doing. The betrayal test needs this, because suspicion comes from what you saw | Waiting |
 | WP-36 | M2 | [**Basic textures and models.**](briefs/WP-36-basic-look.md) A simple first look for the town, base and figures. Not the final art | WP-21 | M | Things can be recognised and match what you bump into; layouts and sight lines are unchanged; the frame rate stays high | Done; mostly replaced by WP-37 at the owner's request |
 | WP-37 | M2 | [**Free models and textures.**](briefs/WP-37-free-packs.md) Replace the script-made look with free packs, licensed CC0 so they can be in our public repository. List every pack and its licence in `art/README.md`. Still not the final art | WP-36 | M | Things match what you bump into; layouts and sight lines are unchanged; the frame rate stays high; every file has a known licence | Done; the owner found the look too cartoonish, see WP-38 |
-| WP-38 | M2 | [**Darker survival look.**](briefs/WP-38-dark-look.md) Dusk, fog, snowfall, dim lamps, worn surfaces and normal body proportions, then realistic free models. Still not the final art | WP-37 | M | Nothing looks like a toy; players can still find their way and see attackers; layouts are unchanged; the frame rate stays high | In progress: first step done, realistic models wait for the owner's OK to download |
+| WP-38 | M2 | [**Darker survival look.**](briefs/WP-38-dark-look.md) Dusk, fog, snowfall, dim lamps, worn surfaces and normal body proportions, then realistic free models. Still not the final art | WP-37 | M | Nothing looks like a toy; players can still find their way and see attackers; layouts are unchanged; the frame rate stays high | Review: waiting for the owner to look at it |
 
 ### After the betrayal test: the final look
 
@@ -56,7 +56,7 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 | --- | --- | --- | --- | --- | --- | --- |
 | WP-26 | M5 | **Player characters.** 6 original survivors | M3 passed, WP-24, WP-25 | L | Each can be told apart by outline alone, in the dark and in snow | Waiting |
 | WP-27 | M5 | **NPC characters.** A mix of bodies, faces and clothes for up to 8 at once | M3 passed, WP-13, WP-24 | M | No two in a match look the same; looks do not give away a hidden trait | Waiting |
-| WP-28 | M5 | **Attacker looks.** 3 types, after the owner decides what the threat is | M3 passed, WP-24 | M | Players can tell the types apart at night; 40 at once meet the frame rate target | Waiting |
+| WP-28 | M5 | **Attacker looks.** 3 types of zombie; the first basic ones came with WP-38 | M3 passed, WP-24 | M | Players can tell the types apart at night; 40 at once meet the frame rate target | Waiting |
 | WP-29 | M5 | **Final animations.** Players, NPC jobs, early trait clues, sabotage, attackers | WP-25 to WP-28 | L | Repairing and sabotaging look alike from afar but differ up close | Waiting |
 | WP-30 | M5 | **Textures and materials.** One shared set: snow, ice, brick, wood, metal, cloth | M3 passed, WP-24 | M | Everything uses the shared set; memory use fits the minimum PC | Waiting |
 | WP-31 | M5 | **Building kit.** Walls, roofs, doors, windows and barricades that snap together | WP-30 | L | The base and every place can be built from it without changing their layout | Waiting |

@@ -1,26 +1,16 @@
 class_name HeldWeapon
 extends Node3D
-## The pipe a player swings, seen in their own view and in other players' hands.
+## The crowbar a player swings, seen in their own view and in other players' hands.
 
-var _pipe: MeshInstance3D
+var _bar: MeshInstance3D
 
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.5, 0.52, 0.55)
-	metal.metallic = 0.6
-	metal.roughness = 0.45
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.022
-	mesh.bottom_radius = 0.022
-	mesh.height = 0.75
-	mesh.radial_segments = 10
-	mesh.material = metal
-	_pipe = MeshInstance3D.new()
-	_pipe.mesh = mesh
-	_pipe.position.y = 0.28
-	add_child(_pipe)
+	_bar = MeshInstance3D.new()
+	_bar.mesh = Look.mesh("crowbar", Vector3(0.05, 0.72, 0.17), Color.WHITE, 0, true)
+	_bar.position.y = 0.26
+	add_child(_bar)
 
 
 ## progress runs from 0 to 1 over a strike.
