@@ -81,7 +81,7 @@ So a refusal costs less than an unfed person (−5), and a hungry colony has a g
 
 An event can need an earlier event, a certain result and a certain person who is still alive. That person keeps their face, clothes, name and memory of you, so you recognise them before you know what they want.
 
-**The bitten guest** (every step is in the first 12)
+**The bitten guest** (built first)
 
 1. *Knocking after dark:* you let Marta in during an attack.
 2. *The bite:* the next day she limps. She was bitten on your doorstep, and did not dare to say so.
@@ -90,7 +90,7 @@ An event can need an earlier event, a certain result and a certain person who is
    - Sent away with nothing: she is *The one you sent away*.
    - Sent away with food and a coat: *A debt repaid*.
 
-**Back on Thursday** (every step is in the first 12)
+**Back on Thursday** (built early)
 
 1. *Back on Thursday:* you find the supplies and the note, and take them or leave them.
 2. *All three or none:* the family who wrote it turns up, cold and hungry. If you took the supplies, that is why.
@@ -174,61 +174,67 @@ Someone is calling for help in town.
 
 ## The list
 
-30 events, which matches the plan's target for version 1. **First 12** marks what I would build first. **NPC** means that it needs NPCs or strangers (WP-13).
+30 events, which matches the plan's target for version 1. The owner keeps all of them (2026-12-30); they are built in steps. **NPC** means that it needs NPCs or strangers (WP-13).
+
+| Build | Events | Why |
+| --- | --- | --- |
+| **First** (4) | 8 The bite, then 2 Knocking after dark, 25 The one you sent away, 1 The voice | One complete chain, from the door to the consequence. It builds most of the shared actions |
+| **Early** (8) | 3, 13, 16, 17, 20, 22, 26, 30 | A second complete chain, events out in town, and accusations. With the first 4, these are the 12 events of WP-15 |
+| **Later** (18) | The rest | Added in WP-17, when the first 12 have been played |
 
 ### Strangers
 
-| # | Event | What you notice | What you can do | What may come of it | Needs | First 12 |
+| # | Event | What you notice | What you can do | What may come of it | Needs | Build |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **The voice** | Someone calls for help in town | See above | See above | NPC | Yes |
-| 2 | **Knocking after dark** | During a night attack, someone knocks on a sturdy door and begs | Open, talk through the door, stay silent | A person saved, zombies through the open door, or a body on the step at dawn | NPC | Yes |
-| 3 | **All three or none** | Three people who will not be split up; one is too ill to work | Take all, take none, share supplies, try to talk one round | Two good workers and a patient, or three mouths too many | NPC | Yes |
-| 4 | **The sled trader** | A trader pulls a sled through town and swaps goods | Trade, haggle, rob, ask where it all came from | Comes back with better goods, or never again. Robbery is remembered | NPC | |
-| 5 | **Already taken** | Someone lives in the place you came to search, and asks you to go | Leave, share, trade, drive them out | An ally in town, a fight, or empty shelves next time | NPC | |
-| 6 | **The last bus** | An old man waits at a stop for a son who is not coming | Sit with him, lie, carry him home, leave a coat | He joins, he stays and freezes, or he tells you what he has seen on the road | NPC | |
-| 7 | **Second footprints** | On your way home, there are fresh prints next to your own | Turn round, wait round a corner, take a long way home, ignore it | A scared person who dares not ask, or raiders who now know the way | NPC | |
+| 1 | **The voice** | Someone calls for help in town | See above | See above | NPC | **First** |
+| 2 | **Knocking after dark** | During a night attack, someone knocks on a sturdy door and begs | Open, talk through the door, stay silent | A person saved, zombies through the open door, or a body on the step at dawn | NPC | **First** |
+| 3 | **All three or none** | Three people who will not be split up; one is too ill to work | Take all, take none, share supplies, try to talk one round | Two good workers and a patient, or three mouths too many | NPC | Early |
+| 4 | **The sled trader** | A trader pulls a sled through town and swaps goods | Trade, haggle, rob, ask where it all came from | Comes back with better goods, or never again. Robbery is remembered | NPC | Later |
+| 5 | **Already taken** | Someone lives in the place you came to search, and asks you to go | Leave, share, trade, drive them out | An ally in town, a fight, or empty shelves next time | NPC | Later |
+| 6 | **The last bus** | An old man waits at a stop for a son who is not coming | Sit with him, lie, carry him home, leave a coat | He joins, he stays and freezes, or he tells you what he has seen on the road | NPC | Later |
+| 7 | **Second footprints** | On your way home, there are fresh prints next to your own | Turn round, wait round a corner, take a long way home, ignore it | A scared person who dares not ask, or raiders who now know the way | NPC | Later |
 
 ### In the base
 
-| # | Event | What you notice | What you can do | What may come of it | Needs | First 12 |
+| # | Event | What you notice | What you can do | What may come of it | Needs | Build |
 | --- | --- | --- | --- | --- | --- | --- |
-| 8 | **The bite** | A limp, a hidden hand | See above | See above | NPC | Yes |
-| 9 | **Under the mattress** | Food hidden in a bed. Its owner went hungry earlier | Put it back, return it to the shelf, confront them, tell everyone | Trust, shame, or a real thief. It could also have been planted | NPC | |
-| 10 | **Packing at dawn** | An NPC is filling a bag to go and look for a sister | Let them go, give supplies, go along, stand in the door | They return with someone, they do not return, or they stay and resent you | NPC | |
-| 11 | **The guard who won't sleep** | A guard is on a third night and is swaying | Take the watch, order them to bed, leave them to it | A grateful guard, or an opening that nobody watches | NPC | |
-| 12 | **Screams at night** | A nightmare, loud enough to draw zombies | Sit with them, give medicine, take them to the far room, silence them by force | Calm, or a bigger night attack. Force is seen and remembered | NPC | |
-| 13 | **"I saw you"** | An NPC says in front of others that you took something. They may be right | Show your pockets, open your locker, deny it, blame someone else | Cleared, or suspected. Refusing proves nothing, and everyone saw you refuse | NPC, WP-10 | Yes |
-| 14 | **The last errand** | A dying NPC gives you a ring to take to a house in town | Promise and do it, promise and keep it, refuse | A thank-you hidden at the house, or word that you never came | NPC | |
-| 15 | **The still** | Someone makes alcohol from the fuel | Join in, allow it, pour it out, take it over | Better morale, less fuel, and guards who sleep too well | NPC | |
+| 8 | **The bite** | A limp, a hidden hand | See above | See above | NPC | **First** |
+| 9 | **Under the mattress** | Food hidden in a bed. Its owner went hungry earlier | Put it back, return it to the shelf, confront them, tell everyone | Trust, shame, or a real thief. It could also have been planted | NPC | Later |
+| 10 | **Packing at dawn** | An NPC is filling a bag to go and look for a sister | Let them go, give supplies, go along, stand in the door | They return with someone, they do not return, or they stay and resent you | NPC | Later |
+| 11 | **The guard who won't sleep** | A guard is on a third night and is swaying | Take the watch, order them to bed, leave them to it | A grateful guard, or an opening that nobody watches | NPC | Later |
+| 12 | **Screams at night** | A nightmare, loud enough to draw zombies | Sit with them, give medicine, take them to the far room, silence them by force | Calm, or a bigger night attack. Force is seen and remembered | NPC | Later |
+| 13 | **"I saw you"** | An NPC says in front of others that you took something. They may be right | Show your pockets, open your locker, deny it, blame someone else | Cleared, or suspected. Refusing proves nothing, and everyone saw you refuse | NPC, WP-10 | Early |
+| 14 | **The last errand** | A dying NPC gives you a ring to take to a house in town | Promise and do it, promise and keep it, refuse | A thank-you hidden at the house, or word that you never came | NPC | Later |
+| 15 | **The still** | Someone makes alcohol from the fuel | Join in, allow it, pour it out, take it over | Better morale, less fuel, and guards who sleep too well | NPC | Later |
 
 ### Out in the town
 
-| # | Event | What you notice | What you can do | What may come of it | Needs | First 12 |
+| # | Event | What you notice | What you can do | What may come of it | Needs | Build |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16 | **Numbers on the radio** | A voice reads numbers over the radio | Write them down, answer, trace it, switch it off | A supply drop, a hidden place in town, or raiders who learn where you are | | Yes |
-| 17 | **Fire in the distance** | A glow and smoke over the roofs | Go and look, watch from the roof line, ignore it | Survivors, burnt loot, or a quieter night because the zombies went there | | Yes |
-| 18 | **Music in the market** | A song plays somewhere inside, and zombies gather round it | Switch it off, leave it on, take the player with you | A safer market, zombies kept busy, or a noise-maker for good or bad use | | |
-| 19 | **The answering light** | A light blinks far off, and something in the base blinks back | Find the lamp, watch who comes to it, answer yourself | Someone lonely, someone selling you out, or a lamp left there to frame someone | | |
-| 20 | **Keys on a dead man** | A zombie in uniform carries a ring of keys | Lure it out alone, fight it where it stands, leave it | A locked room opens, for whoever holds the keys. Nobody else needs to know | | Yes |
-| 21 | **Under the shelf** | A stranger is pinned, and zombies are close | Lift together, amputate, promise to come back, leave | One person needs two of you to be saved. A broken promise is remembered | NPC | |
-| 22 | **Back on Thursday** | Hidden supplies with a note: "For the kids. Back Thursday" | Take all, take some, leave it, add something | A family that comes home to it, or to nothing | | Yes |
-| 23 | **The cold room** | Someone, or something, knocks inside a locked cold room | Knock back, listen, open it, wedge it shut | A person knocks back in rhythm. A zombie does not. The tired and frightened are hard to tell apart | NPC | |
-| 24 | **A face they know** | An NPC recognises a zombie outside the boards | Hold them back, let them say goodbye, end it for them | Grief and trust, or someone who opens a door in the night | NPC | |
+| 16 | **Numbers on the radio** | A voice reads numbers over the radio | Write them down, answer, trace it, switch it off | A supply drop, a hidden place in town, or raiders who learn where you are | | Early |
+| 17 | **Fire in the distance** | A glow and smoke over the roofs | Go and look, watch from the roof line, ignore it | Survivors, burnt loot, or a quieter night because the zombies went there | | Early |
+| 18 | **Music in the market** | A song plays somewhere inside, and zombies gather round it | Switch it off, leave it on, take the player with you | A safer market, zombies kept busy, or a noise-maker for good or bad use | | Later |
+| 19 | **The answering light** | A light blinks far off, and something in the base blinks back | Find the lamp, watch who comes to it, answer yourself | Someone lonely, someone selling you out, or a lamp left there to frame someone | | Later |
+| 20 | **Keys on a dead man** | A zombie in uniform carries a ring of keys | Lure it out alone, fight it where it stands, leave it | A locked room opens, for whoever holds the keys. Nobody else needs to know | | Early |
+| 21 | **Under the shelf** | A stranger is pinned, and zombies are close | Lift together, amputate, promise to come back, leave | One person needs two of you to be saved. A broken promise is remembered | NPC | Later |
+| 22 | **Back on Thursday** | Hidden supplies with a note: "For the kids. Back Thursday" | Take all, take some, leave it, add something | A family that comes home to it, or to nothing | | Early |
+| 23 | **The cold room** | Someone, or something, knocks inside a locked cold room | Knock back, listen, open it, wedge it shut | A person knocks back in rhythm. A zombie does not. The tired and frightened are hard to tell apart | NPC | Later |
+| 24 | **A face they know** | An NPC recognises a zombie outside the boards | Hold them back, let them say goodbye, end it for them | Grief and trust, or someone who opens a door in the night | NPC | Later |
 
 ### What you did comes back
 
 Each of these needs an earlier choice and says which one it was, by what people say or carry.
 
-| # | Event | Caused by | What happens | What you can do | Needs | First 12 |
+| # | Event | Caused by | What happens | What you can do | Needs | Build |
 | --- | --- | --- | --- | --- | --- | --- |
-| 25 | **The one you sent away** | Someone was thrown out with nothing | They ambush a lone player in town for food and warm clothes | Give it up, fight, talk, offer a way back | NPC | Yes |
-| 26 | **A debt repaid** | You helped someone and asked for nothing | Supplies at the door, a warning, or an extra fighter on a bad night | Take it, share it, or keep quiet about it | NPC | Yes |
-| 27 | **The toll** | You answered the radio, or robbed someone | Raiders come at dusk and want supplies | Pay, refuse, bluff, hand over what they came for | NPC | |
-| 28 | **They want one of yours** | You took in a stranger with a past | Two armed people ask for that person by name | Hand them over, deny it, hide them, ask what they did | NPC | |
-| 29 | **The burial** | A body lies in the base | People want it buried, and it is cold outside | Dig a grave, burn it with fuel, carry it far away, leave it | NPC | |
-| 30 | **The other version** | You told the colony a story about what happened outside | Someone who was there turns up and tells it differently | Admit it, call them a liar, reach them first | NPC | Yes |
+| 25 | **The one you sent away** | Someone was thrown out with nothing | They ambush a lone player in town for food and warm clothes | Give it up, fight, talk, offer a way back | NPC | **First** |
+| 26 | **A debt repaid** | You helped someone and asked for nothing | Supplies at the door, a warning, or an extra fighter on a bad night | Take it, share it, or keep quiet about it | NPC | Early |
+| 27 | **The toll** | You answered the radio, or robbed someone | Raiders come at dusk and want supplies | Pay, refuse, bluff, hand over what they came for | NPC | Later |
+| 28 | **They want one of yours** | You took in a stranger with a past | Two armed people ask for that person by name | Hand them over, deny it, hide them, ask what they did | NPC | Later |
+| 29 | **The burial** | A body lies in the base | People want it buried, and it is cold outside | Dig a grave, burn it with fuel, carry it far away, leave it | NPC | Later |
+| 30 | **The other version** | You told the colony a story about what happened outside | Someone who was there turns up and tells it differently | Admit it, call them a liar, reach them first | NPC | Early |
 
-**Why these 12.** They cover strangers, the base, the town and follow-ups, reuse the same few actions, contain two complete chains, and work with the three places we already have. "Keys on a dead man" can use a locked room at the market until the police station has an inside.
+**Why these 12 come first.** They cover strangers, the base, the town and follow-ups, reuse the same few actions, contain two complete chains, and work with the three places we already have. "Keys on a dead man" can use a locked room at the market until the police station has an inside.
 
 **Five need no NPCs or strangers in their simplest form:** 17, 18, 19, 20 and 22. They could test the event system before WP-13 is finished.
 
@@ -255,6 +261,7 @@ These add to the event rules in the production plan.
 
 ## Next
 
-1. The owner strikes out, changes or adds events.
-2. WP-13 provides NPCs who can walk, work, be examined and be led.
-3. Build "The bite" first, all the way through and online, and play it before the others. Then complete its chain.
+1. WP-13 provides NPCs who can walk, work, be examined and be led.
+2. Build "The bite" first, all the way through and online, and play it before the others.
+3. Complete the other three marked First, then the eight marked Early.
+4. Play them, then return to this list for the ones marked Later.
