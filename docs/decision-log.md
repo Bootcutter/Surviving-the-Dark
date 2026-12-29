@@ -24,6 +24,12 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | The attackers are zombies (2026-12-29) | Made from the same realistic people as the survivors. Replaces the "Infected" placeholder |
 | The base has boarded openings that zombies can break through, and a few sturdy doors that only players can open and nothing can break (2026-12-29) | WP-39. Zombies should not camp the sturdy doors, so players keep a couple of ways out to town. Changes the plan's 6 equal entrances: now 6 boarded openings and 3 sturdy doors |
 
+| The first playable match is a good base to start evaluating (2026-12-30) | WP-08, WP-09 and WP-39 went into `main` |
+| Supplies must be clearer: shelves instead of the floor, a board with the daily crisis by the crate, and dragging from the inventory into the crate (2026-12-30) | WP-40. Comes before roles (WP-10) |
+| Spoiled food feeds nobody, can make people sick and lowers morale (2026-12-30) | WP-41. It can be dumped in the crate, on purpose or by mistake |
+| Some finds are worn or slung: warm clothes, a helmet, a rifle on a sling (2026-12-30) | WP-42. Adds worn slots to the plan's 4 pockets and one carried item |
+| Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
+
 ## Open
 
 Work continues on the recommendation until the owner decides.

@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**Now (owner, 2026-12-29):** everything up to the dark look (WP-38) is accepted for now and in `main`. The base's boarded openings and sturdy doors (WP-39) came first, then the rules core (WP-06). The proposals below still wait for the owner.
+**Now (owner, 2026-12-30):** the first playable match (WP-08, WP-09, WP-39) is in `main` as a base to evaluate. What confused the owner in the first playtest comes before roles: WP-40, then WP-41 and WP-42. The proposals below still wait for the owner.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -19,12 +19,15 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Done; no screen for it yet, that comes with WP-09 |
 | WP-07 | M2 | Data schemas and content validator | WP-06 | Ready |
-| WP-08 | M2 | [Put the small map together:](briefs/WP-08-supplies.md) item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Review: waiting for the owner to try it |
-| WP-09 | M2 | [Base jobs, warmth, food, night waves.](briefs/WP-09-day-and-night.md) **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Review: waiting for the owner to play a match |
+| WP-08 | M2 | [Put the small map together:](briefs/WP-08-supplies.md) item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Done; accepted by the owner as a base to evaluate, 2026-12-30 |
+| WP-09 | M2 | [Base jobs, warmth, food, night waves.](briefs/WP-09-day-and-night.md) **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Done; accepted by the owner as a base to evaluate, 2026-12-30. Difficulty is not judged yet |
+| WP-40 | M2 | [Clear supplies in the base.](briefs/WP-40-clear-supplies.md) A marked shelf for each kind of supply instead of the floor, a board by the crate with the crisis of the day, a board with the stock, and an inventory screen where you drag things into the crate | WP-09 | In progress |
+| WP-41 | M2 | [Spoiled food.](briefs/WP-41-spoiled-food.md) Some food in town is spoiled. It feeds nobody, makes people sick, lowers morale and ruins the crate. Only someone who looks at it in their own inventory can tell | WP-40 | Ready |
+| WP-42 | M2 | Worn gear and slung weapons. Slots for a warm coat, a helmet and a weapon on a sling, all visible to others. Coats slow the cold, helmets soften hits, and a rare, loud rifle can be slung or fired | WP-40 | Ready |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
-| WP-11 | M3 | Betrayer actions and evidence | WP-10 | Waiting |
+| WP-11 | M3 | Betrayer actions and evidence. **Changed:** loosened boards still look whole but break sooner, and leave tool marks for whoever inspects them | WP-10 | Waiting |
 | WP-12 | M3 | Proximity voice, meeting bell, exile vote | WP-03, WP-10 | Waiting |
-| WP-13 | M4 | NPC movement, jobs, traits, witnessing, trust | WP-07, WP-09 | Waiting |
+| WP-13 | M4 | NPC movement, jobs, traits, witnessing, trust. The owner confirmed on 2026-12-30: NPCs must be kept happy and partly follow their own will | WP-07, WP-09 | Waiting |
 | WP-14 | M4 | Morale, theft, desertion, riots | WP-13 | Waiting |
 | WP-15 | M4 | Event system and first 12 events | WP-07, WP-13 | Waiting |
 | WP-16 | M5 | Vertical slice: bring the final look together, audio and tutorial. **Changed:** the art work moved to WP-24 and WP-26 to WP-35 | M3 passed, WP-15, WP-26 to WP-32, WP-34, WP-35 | Waiting |
@@ -49,7 +52,7 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 | WP-36 | M2 | [**Basic textures and models.**](briefs/WP-36-basic-look.md) A simple first look for the town, base and figures. Not the final art | WP-21 | M | Things can be recognised and match what you bump into; layouts and sight lines are unchanged; the frame rate stays high | Done; mostly replaced by WP-37 at the owner's request |
 | WP-37 | M2 | [**Free models and textures.**](briefs/WP-37-free-packs.md) Replace the script-made look with free packs, licensed CC0 so they can be in our public repository. List every pack and its licence in `art/README.md`. Still not the final art | WP-36 | M | Things match what you bump into; layouts and sight lines are unchanged; the frame rate stays high; every file has a known licence | Done; the owner found the look too cartoonish, see WP-38 |
 | WP-38 | M2 | [**Darker survival look.**](briefs/WP-38-dark-look.md) Dusk, fog, snowfall, dim lamps, worn surfaces and normal body proportions, then realistic free models. Still not the final art | WP-37 | M | Nothing looks like a toy; players can still find their way and see attackers; layouts are unchanged; the frame rate stays high | Done; accepted by the owner for now, 2026-12-29 |
-| WP-39 | M2 | [**Boarded openings and sturdy doors.**](briefs/WP-39-base-openings.md) Zombies break through the boarded openings of the base. A few sturdy doors open for players only and cannot be broken, so zombies have no reason to wait there | WP-04, WP-21 | M | Zombies attack boards on their way in and never stand at a closed sturdy door; every sturdy door leads out to town; everyone sees the same boards; players can board an opening up again | Review: waiting for the owner to try it |
+| WP-39 | M2 | [**Boarded openings and sturdy doors.**](briefs/WP-39-base-openings.md) Zombies break through the boarded openings of the base. A few sturdy doors open for players only and cannot be broken, so zombies have no reason to wait there | WP-04, WP-21 | M | Zombies attack boards on their way in and never stand at a closed sturdy door; every sturdy door leads out to town; everyone sees the same boards; players can board an opening up again | Done; accepted by the owner as a base to evaluate, 2026-12-30 |
 
 ### After the betrayal test: the final look
 
@@ -68,10 +71,11 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 
 ## Proposed
 
-Not approved yet. **On hold** at the owner's request, 2026-12-29. Nothing here is built until the owner accepts it; it then gets a WP number and a place above.
+Not approved yet. The proposals from 2026-12-29 are **on hold** at the owner's request. Nothing here is built until the owner accepts it; it then gets a WP number and a place above.
 
 | Proposal | Why | From |
 | --- | --- | --- |
+| Take over an NPC after death | The owner's idea, worded as "perhaps". Today the dead wait for dawn and return as a new survivor. Instead they could at once take over an NPC in the base, who can do less: for example, fewer pockets, no weapons and no votes. It cuts waiting, and makes every death cost the colony a helper. It changes the plan's rule for dead players and needs WP-13. Suggested: keep the same role and goal, and fall back to waiting for dawn when no NPC is left. Suggested place: after WP-13 | Owner, 2026-12-30 |
 | Shareable Windows build | Friends need the project folder and Godot today, which makes playtests hard to arrange. Suggested place: before M1 closes | Claude, 2026-12-29 |
 | Inner doors that zombies can break | Zombies stop at a closed wooden door inside the base, so hiding behind one is safe for now. Suggested place: WP-09 | Claude, 2026-12-29 |
 | Agree the minimum PC | The M1 engine test needs 60 frames per second on an agreed minimum PC, and none has been chosen | Claude, 2026-12-29 |

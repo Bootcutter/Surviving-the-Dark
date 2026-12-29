@@ -130,11 +130,15 @@ Players can walk, sprint, crouch, carry, search, repair, fight, talk and revive.
 
 **Carrying.** A player has 4 pocket slots, which others cannot see, and can carry one large item in both hands, which everyone can see. Carrying a large item prevents fighting and sprinting.
 
+**Worn gear.** Three more slots hold a warm coat, a helmet and a weapon on a sling. Everyone can see what is worn. (Added by the owner, 2026-12-30.)
+
 **Combat.** Melee has a light attack, a heavy attack and a shove. Attackers are slow alone and dangerous in groups. Gunshots attract more of them.
 
 ### Resources and base
 
-The five resources are food, fuel, medicine, parts and weapons. They are physical items on stockroom shelves, counted publicly at dawn.
+The five resources are food, fuel, medicine, parts and weapons. They are physical items on stockroom shelves, one marked shelf for each kind, counted publicly at dawn.
+
+**Spoiled food.** Some of the food found in town is spoiled, and only someone who looks at it in their own inventory can tell. Cooked, it feeds nobody and makes people sick. In the crisis crate, it ruins one good item. Either way it lowers morale. (Added by the owner, 2026-12-30.)
 
 | Base job | Time and cost | Effect |
 | --- | --- | --- |
