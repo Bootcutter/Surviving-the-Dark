@@ -1,0 +1,27 @@
+class_name Level
+extends RefCounted
+## Finds the shared things in a map. Host and clients load the same map, so the
+## order in the scene gives each thing the same number everywhere.
+
+var root: Node3D
+var items: Array[Item] = []
+var doors: Array[Door] = []
+var spawns: Array[Vector3] = []
+
+
+func _init(map: String) -> void:
+	root = (load(map) as PackedScene).instantiate()
+	_collect(root)
+
+
+func _collect(node: Node) -> void:
+	if node is Item:
+		node.net_id = items.size()
+		items.append(node)
+	elif node is Door:
+		node.net_id = doors.size()
+		doors.append(node)
+	elif node is Marker3D and node.name.begins_with("Spawn"):
+		spawns.append(node.position)
+	for child in node.get_children():
+		_collect(child)

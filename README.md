@@ -4,7 +4,7 @@ A real-time, first-person 3D co-op survival game for 2-10 players. The group def
 
 This is an original game. The board game Dead of Winter inspired its mood only: names, setting, characters, text, rules and art are our own.
 
-**Status:** M0 Foundations. You can walk around a grey test room, carry items and use a door. There is no multiplayer or survival gameplay yet. The engine is confirmed or replaced at the end of M1.
+**Status:** M0 Foundations. Up to 10 players can host, join, move, carry items and use a door in a grey test room. There is no survival gameplay yet. The engine is confirmed or replaced at the end of M1.
 
 ## Where things are
 
@@ -27,7 +27,13 @@ This is an original game. The board game Dead of Winter inspired its mood only: 
 
 ## Play
 
-Double-click `play.cmd`. Movement speeds, reach and stamina are in `data/player.json`; restart the game after changing them.
+Double-click `play.cmd`, then host a game or join one by address. To try both sides alone, open it twice and join `127.0.0.1`.
+
+- **Same home network:** friends use the address shown at the top of the host's screen.
+- **Over the internet:** the host's router must forward UDP port 24842 to the host's computer, and friends join with the host's public address. Everyone needs the same version.
+- **Server without a player:** `tools\godot\<console exe> --headless --path . -- --server`
+
+Movement speeds, reach and stamina are in `data/player.json`; restart the game after changing them.
 
 ## Build and test
 
@@ -35,7 +41,9 @@ Double-click `play.cmd`. Movement speeds, reach and stamina are in `data/player.
 .\check.cmd
 ```
 
-This imports the project, runs every test in `tests/unit/` and writes a game package to `build/`. The same check runs on GitHub on every push. Making a standalone `.exe` also needs Godot's export templates, a separate 1.35 GB download.
+This imports the project, runs every test in `tests/unit/` and writes a game package to `build/`. The same check runs on GitHub on every push. `load_test.ps1` starts a server and 10 scripted clients on a slow, lossy line and checks that they agree. Run it after changing anything in `net/` or `world/player/`.
+
+Making a standalone `.exe` also needs Godot's export templates, a separate 1.35 GB download.
 
 ## Next steps
 

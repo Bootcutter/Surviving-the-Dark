@@ -4,17 +4,27 @@ extends RigidBody3D
 ## Something a player can take. Small items go in a hidden pocket; a large one
 ## is held in both hands where everyone can see it.
 
+enum Place { WORLD, HELD, HIDDEN }
+
 @export var label := "Item"
 @export var large := false
 @export var size := Vector3(0.2, 0.2, 0.2)
 @export var color := Color(0.8, 0.6, 0.3)
 
 
+## False on clients, where the host decides where items are.
+var simulated := true
+var place := Place.WORLD
+var net_id := 0
+
+
 func _ready() -> void:
 	BoxParts.build(self, size, color)
 	_set_solid(true)
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not simulated:
 		freeze = true
+	if not simulated:
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 func prompt(_player: Player) -> String:
@@ -26,6 +36,7 @@ func interact(player: Player) -> void:
 
 
 func pick_up(shown: bool) -> void:
+	place = Place.HELD if shown else Place.HIDDEN
 	freeze = true
 	visible = shown
 	_set_solid(false)
@@ -33,7 +44,12 @@ func pick_up(shown: bool) -> void:
 
 
 func put_down(spot: Transform3D) -> void:
+	place = Place.WORLD
 	global_transform = spot
+	if not simulated:
+		visible = true
+		_set_solid(true)
+		return
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	reset_physics_interpolation()
 	visible = true
