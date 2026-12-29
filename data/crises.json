@@ -1,0 +1,7 @@
+{
+  "heating": {"title": "The heating is failing", "text": "The boiler will not last the night on what is left in the tank.", "needs": {"fuel": 6}, "if_failed": "cold_night"},
+  "rations": {"title": "The larder is spoiled", "text": "Damp got into the sacks. Bring food that will keep.", "needs": {"food": 6}, "if_failed": "weak"},
+  "fever": {"title": "Fever in the sleeping room", "text": "Two people woke up burning. It will spread without treatment.", "needs": {"medicine": 3}, "if_failed": "sick"},
+  "roof": {"title": "The roof is giving way", "text": "Snow has bent the beams over the hall. They need bracing before dark.", "needs": {"parts": 5}, "if_failed": "cold_night"},
+  "pack": {"title": "A great crowd to the north", "text": "Someone saw them from the water tower, more than we have ever faced.", "needs": {"weapons": 2, "parts": 2}, "if_failed": "more_attackers"}
+}

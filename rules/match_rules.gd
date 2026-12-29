@@ -1,0 +1,269 @@
+class_name MatchRules
+extends RefCounted
+## The course of one match: days, stock, crises, meals, morale and the end.
+## It knows nothing about the 3D world. The host calls it when things happen and
+## tells players what they may know: phase, morale, the crisis, the last count.
+
+signal phase_started(phase: Phase, day: int)
+signal stock_counted(change: Dictionary)
+signal crisis_announced(id: String, needs: Dictionary)
+signal crisis_resolved(id: String, solved: bool, bad_items: int)
+signal morale_changed(value: int, cause: String)
+signal ended(won: bool, reason: String)
+
+enum Phase { DAWN, DAY, DUSK, NIGHT }
+
+const PHASE_NAMES: Array[String] = ["dawn", "day", "dusk", "night"]
+
+var day := 1
+var phase := Phase.DAWN
+var phase_left := 0.0
+var stock: Stock
+var scaling: Scaling
+var morale := 0
+var noise := 0
+var mouths := 0  ## Everyone who eats tonight: players and guests
+var meals := 0
+
+var goal: Dictionary = {}
+var goal_id := ""
+var goal_needs: Dictionary[String, int] = {}
+var delivered: Dictionary[String, int] = {}
+var strangers_sheltered := 0
+var strangers_alive := 0
+
+var crisis_id := ""
+var crisis_needs: Dictionary[String, int] = {}
+var effects: Array[String] = []  ## What failed crises did to the coming night
+
+var is_over := false
+var is_won := false
+var end_reason := ""
+var history: Array[Dictionary] = []  ## Morale changes with their causes, for the end screen
+
+var _rules: Dictionary
+var _crises: Dictionary
+var _crises_left: Array[String] = []
+var _crate: Dictionary[String, int] = {}  # Secret until it is opened
+var _bad_items := 0
+var _nights_to_hold := -1
+var _players_now: int
+var _random := RandomNumberGenerator.new()
+
+
+static func load_data(file: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
+
+
+func _init(players: int, new_goal: String, random_seed: int) -> void:
+	_rules = load_data("match")
+	_crises = load_data("crises")
+	_random.seed = random_seed
+	_players_now = players
+	mouths = players
+	scaling = Scaling.new(_rules, players)
+	stock = Stock.new(scaling.amounts(_rules["start_stock"]))
+	morale = int(_rules["morale"]["start"])
+	goal_id = new_goal
+	goal = load_data("group_goals")[new_goal]
+	goal_needs = scaling.amounts(goal.get("needs", {}))
+
+
+## Call once, after connecting to the signals.
+func start() -> void:
+	_begin(Phase.DAWN)
+
+
+func advance(seconds: float) -> void:
+	while not is_over and seconds >= phase_left:
+		seconds -= phase_left
+		phase_left = 0.0
+		_finish_phase()
+	if not is_over:
+		phase_left -= seconds
+
+
+## Demands follow from the next dawn on, and only ever shrink.
+func set_players(count: int) -> void:
+	_players_now = count
+
+
+## Changes morale for a reason listed in the data.
+func change_morale(cause: String, times := 1) -> void:
+	if is_over or times <= 0:
+		return
+	var change := int(_rules["morale"]["changes"][cause]) * times
+	morale = clampi(morale + change, 0, 100)
+	history.append({"day": day, "phase": PHASE_NAMES[phase], "cause": cause, "times": times, "change": change})
+	morale_changed.emit(morale, cause)
+	if morale == 0:
+		_end(false, "collapse")
+
+
+## Noise made today brings more attackers tonight.
+func make_noise(amount := 1) -> void:
+	noise += amount
+
+
+func attackers_tonight() -> int:
+	return scaling.attackers(day, noise)
+
+
+# Food
+
+## Turns food from the shelves into meals for tonight.
+func cook(food: int) -> bool:
+	if food <= 0 or not stock.take("food", food):
+		return false
+	meals += food
+	return true
+
+
+# Crises
+
+## The crate is open from dawn until dusk ends. A bad item looks like any other
+## until the crate is opened, and then nobody can tell who put it in.
+func put_in_crate(kind: String, is_bad := false) -> bool:
+	if is_over or phase == Phase.NIGHT or crisis_id.is_empty():
+		return false
+	if is_bad:
+		_bad_items += 1
+	else:
+		_crate[kind] = _crate.get(kind, 0) + 1
+	return true
+
+
+# Group goal
+
+func deliver(kind: String) -> bool:
+	if is_over or goal["type"] != "deliver" or _is_delivered() or not goal_needs.has(kind):
+		return false
+	if delivered.get(kind, 0) >= goal_needs[kind]:
+		return false
+	delivered[kind] = delivered.get(kind, 0) + 1
+	_check_delivery()
+	return true
+
+
+func shelter_stranger() -> void:
+	strangers_sheltered += 1
+	strangers_alive += 1
+	mouths += 1
+
+
+func lose_stranger() -> void:
+	strangers_alive -= 1
+	mouths -= 1
+
+
+func _begin(new_phase: Phase) -> void:
+	phase = new_phase
+	phase_left = _rules["phase_seconds"][PHASE_NAMES[phase]]
+	phase_started.emit(phase, day)
+	if phase == Phase.DAWN:
+		stock_counted.emit(stock.count())
+		_announce_crisis()
+
+
+func _finish_phase() -> void:
+	match phase:
+		Phase.DAWN:
+			_begin(Phase.DAY)
+		Phase.DAY:
+			_begin(Phase.DUSK)
+		Phase.DUSK:
+			_resolve_crisis()
+			if not is_over:
+				_begin(Phase.NIGHT)
+		Phase.NIGHT:
+			_finish_night()
+
+
+func _finish_night() -> void:
+	_eat()
+	if is_over:
+		return
+	if _nights_to_hold > 0:
+		_nights_to_hold -= 1
+	if _is_goal_met():
+		_end(true, "goal")
+		return
+	if day >= int(_rules["days"]):
+		_end(false, "time")
+		return
+	day += 1
+	noise = 0
+	effects.clear()
+	if _players_now < scaling.players:
+		scaling = Scaling.new(_rules, _players_now)
+		goal_needs = scaling.amounts(goal.get("needs", {}))
+		_check_delivery()
+	_begin(Phase.DAWN)
+
+
+func _eat() -> void:
+	var wanted := mouths * int(_rules["food_per_mouth"])
+	var missing := maxi(wanted - meals, 0)
+	meals = maxi(meals - wanted, 0)
+	change_morale("unfed", ceili(missing / float(_rules["food_per_mouth"])))
+
+
+## Each crisis comes once before any comes back.
+func _announce_crisis() -> void:
+	if _crises_left.is_empty():
+		_crises_left.assign(_crises.keys())
+		if _crises_left.size() > 1:
+			_crises_left.erase(crisis_id)
+	crisis_id = _crises_left.pop_at(_random.randi_range(0, _crises_left.size() - 1))
+	crisis_needs = scaling.amounts(_crises[crisis_id]["needs"])
+	_crate.clear()
+	_bad_items = 0
+	crisis_announced.emit(crisis_id, crisis_needs)
+
+
+## Whatever is in the crate is used up. Each bad item ruins one good one.
+func _resolve_crisis() -> void:
+	var spare := 0
+	var missing := 0
+	for kind in crisis_needs:
+		var gap := int(_crate.get(kind, 0)) - crisis_needs[kind]
+		spare += maxi(gap, 0)
+		missing += maxi(-gap, 0)
+	var solved := missing == 0 and spare >= _bad_items
+	if not solved:
+		effects.append(_crises[crisis_id]["if_failed"])
+	crisis_resolved.emit(crisis_id, solved, _bad_items)
+	change_morale("crisis_solved" if solved else "crisis_failed")
+
+
+func _is_delivered() -> bool:
+	return goal_needs.keys().all(func(kind: String) -> bool: return delivered.get(kind, 0) >= goal_needs[kind])
+
+
+## Once everything is delivered, one whole night has to be held. A night that
+## has already begun does not count.
+func _check_delivery() -> void:
+	if goal["type"] == "deliver" and _nights_to_hold < 0 and _is_delivered():
+		_nights_to_hold = 2 if phase == Phase.NIGHT and not is_over and phase_left > 0.0 else 1
+
+
+func _is_goal_met() -> bool:
+	match goal["type"]:
+		"deliver":
+			return _nights_to_hold == 0
+		"stockpile":
+			return stock.has_all(goal_needs)
+		"shelter":
+			return (
+				day >= int(_rules["days"])
+				and strangers_sheltered >= int(goal["strangers"])
+				and strangers_alive >= int(goal["alive"])
+			)
+	return false
+
+
+func _end(won: bool, reason: String) -> void:
+	is_over = true
+	is_won = won
+	end_reason = reason
+	ended.emit(won, reason)

@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**Now (owner, 2026-12-29):** everything up to the dark look (WP-38) is accepted for now and in `main`. The base's boarded openings and sturdy doors (WP-39) come first, then the rules core (WP-06). The proposals below still wait for the owner.
+**Now (owner, 2026-12-29):** everything up to the dark look (WP-38) is accepted for now and in `main`. The base's boarded openings and sturdy doors (WP-39) came first, then the rules core (WP-06). The proposals below still wait for the owner.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -17,9 +17,9 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-03 | M1 | [Hosting, joining and sync](briefs/WP-03-hosting-and-sync.md) | WP-02 | Done; accepted by the owner 2026-12-29 |
 | WP-04 | M1 | [One attacker type, melee, damage, revive](briefs/WP-04-first-attacker.md) | WP-03 | Done; accepted by the owner for now, 2026-12-29 |
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
-| WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Ready |
-| WP-07 | M2 | Data schemas and content validator | WP-06 | Waiting |
-| WP-08 | M2 | Put the small map together: item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Waiting |
+| WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Done; no screen for it yet, that comes with WP-09 |
+| WP-07 | M2 | Data schemas and content validator | WP-06 | Ready |
+| WP-08 | M2 | Put the small map together: item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Ready |
 | WP-09 | M2 | Base jobs, warmth, food, night waves. **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Waiting |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
 | WP-11 | M3 | Betrayer actions and evidence | WP-10 | Waiting |

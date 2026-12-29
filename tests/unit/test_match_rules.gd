@@ -1,0 +1,247 @@
+extends "res://tests/test_case.gd"
+## The rules of a match, run without a 3D scene.
+
+const DAY := 720.0  ## Seconds from one dawn to the next
+const TO_NIGHT := 570.0
+
+
+func _match(players := 4, goal := "stockpile", random_seed := 1) -> MatchRules:
+	var rules := MatchRules.new(players, goal, random_seed)
+	rules.start()
+	return rules
+
+
+func _solve(rules: MatchRules) -> void:
+	for kind: String in rules.crisis_needs:
+		for i in rules.crisis_needs[kind]:
+			rules.put_in_crate(kind)
+
+
+func _feed(rules: MatchRules) -> void:
+	rules.stock.add("food", rules.mouths)
+	rules.cook(rules.mouths)
+
+
+## Plays whole days in which everyone eats and every crisis is solved.
+func _good_days(rules: MatchRules, count: int) -> void:
+	for i in count:
+		_solve(rules)
+		_feed(rules)
+		rules.advance(DAY)
+
+
+func test_a_day_has_four_phases() -> void:
+	var rules := MatchRules.new(4, "stockpile", 1)
+	var seen: Array = []
+	rules.phase_started.connect(func(phase: int, day: int) -> void: seen.append([phase, day]))
+	rules.start()
+	check_equal(rules.phase_left, 60.0, "dawn")
+	rules.advance(60.0)
+	check_equal(rules.phase_left, 420.0, "day")
+	rules.advance(420.0)
+	check_equal(rules.phase_left, 90.0, "dusk")
+	rules.advance(89.0)
+	check_equal(rules.phase, MatchRules.Phase.DUSK, "not night yet")
+	rules.advance(1.0)
+	check_equal(rules.phase_left, 150.0, "night")
+	rules.advance(150.0)
+	check_equal(seen, [[0, 1], [1, 1], [2, 1], [3, 1], [0, 2]], "phases in order")
+
+
+func test_small_and_large_steps_agree() -> void:
+	var one := _match()
+	var many := _match()
+	one.advance(1000.0)
+	for i in 4000:
+		many.advance(0.25)
+	check_equal([one.day, one.phase, one.morale], [many.day, many.phase, many.morale], "same place in the match")
+	check(absf(one.phase_left - many.phase_left) < 0.01, "same time left")
+
+
+func test_stock_is_counted_at_dawn_only() -> void:
+	var rules := _match()
+	var changes: Array = []
+	rules.stock_counted.connect(func(change: Dictionary) -> void: changes.append(change))
+	check_equal(rules.stock.counted["food"], 6, "the first count")
+	check(rules.stock.take("food", 4), "food is taken")
+	rules.stock.add("fuel", 2)
+	check_equal(rules.stock.amount("food"), 2, "the shelves know at once")
+	check_equal(rules.stock.counted["food"], 6, "people do not")
+	check(not rules.stock.take("food", 3), "you cannot take more than there is")
+	check_equal(rules.stock.amount("food"), 2, "and nothing is lost by trying")
+	rules.advance(DAY)
+	check_equal(rules.stock.counted["food"], 2, "the next dawn tells")
+	check_equal(changes[0]["food"], -4, "food is short")
+	check_equal(changes[0]["fuel"], 2, "fuel is up")
+
+
+func test_a_crisis_can_be_solved() -> void:
+	var rules := _match()
+	check(not rules.crisis_needs.is_empty(), "a crisis is announced at dawn")
+	_solve(rules)
+	rules.advance(TO_NIGHT)
+	check_equal(rules.morale, 70, "morale rises")
+	check(rules.effects.is_empty(), "no harm done")
+
+
+func test_a_failed_crisis_hurts() -> void:
+	var rules := _match()
+	var results: Array = []
+	rules.crisis_resolved.connect(func(_id: String, solved: bool, bad: int) -> void: results.append([solved, bad]))
+	_solve(rules)
+	rules._crate[rules.crisis_needs.keys()[0]] -= 1
+	rules.advance(TO_NIGHT)
+	check_equal(results, [[false, 0]], "one short is a failure")
+	check_equal(rules.morale, 55, "morale falls")
+	check_equal(rules.effects.size(), 1, "the night gets harder")
+	check(not rules.put_in_crate("food"), "too late to add more")
+	rules.advance(DAY - TO_NIGHT)
+	check(rules.effects.is_empty(), "the effect lasts one night")
+
+
+func test_a_bad_item_ruins_a_good_one() -> void:
+	for extra in 2:
+		var rules := _match()
+		var results: Array = []
+		rules.crisis_resolved.connect(func(_id: String, solved: bool, bad: int) -> void: results.append([solved, bad]))
+		_solve(rules)
+		check(rules.put_in_crate("fuel", true), "it goes in like any other")
+		for i in extra:
+			rules.put_in_crate(rules.crisis_needs.keys()[0])
+		rules.advance(TO_NIGHT)
+		check_equal(results, [[extra == 1, 1]], "with %d to spare" % extra)
+
+
+func test_crises_do_not_repeat() -> void:
+	for random_seed in 10:
+		var rules := MatchRules.new(4, "stockpile", random_seed)
+		var seen := {}
+		rules.crisis_announced.connect(func(id: String, _needs: Dictionary) -> void: seen[id] = true)
+		rules.start()
+		_good_days(rules, 4)
+		check_equal(seen.size(), 5, "five days, five crises")
+
+
+func test_unfed_people_lower_morale() -> void:
+	var rules := _match()
+	_solve(rules)
+	rules.stock.add("food", 1)
+	check(not rules.cook(100), "cannot cook what is not there")
+	check(rules.cook(3), "three meals for four")
+	rules.advance(DAY)
+	check_equal(rules.morale, 65, "+5 for the crisis, -5 for one unfed")
+	check_equal(rules.history[-1]["cause"], "unfed", "the cause is kept")
+	check_equal(rules.history[-1]["day"], 1, "and the day")
+
+
+func test_ends_in_collapse() -> void:
+	var rules := _match()
+	var ends: Array = []
+	rules.ended.connect(func(won: bool, reason: String) -> void: ends.append([won, reason]))
+	rules.advance(DAY * 5)
+	check_equal(ends, [[false, "collapse"]], "nobody eats and no crisis is solved")
+	check_equal(rules.day, 3, "on day 3")
+	check_equal(rules.morale, 0, "morale is gone")
+	rules.advance(DAY)
+	check_equal([rules.day, ends.size()], [3, 1], "a match ends once")
+
+
+func test_ends_when_time_is_up() -> void:
+	var rules := _match()
+	_good_days(rules, 4)
+	check(not rules.is_over, "day 5 is played")
+	_good_days(rules, 1)
+	check_equal([rules.is_over, rules.is_won, rules.end_reason], [true, false, "time"], "the goal was not met")
+
+
+func test_stockpile_goal() -> void:
+	var rules := _match()
+	rules.stock.add("food", 14)
+	rules.stock.add("fuel", 6)
+	_good_days(rules, 1)
+	check(not rules.is_over, "one fuel short")
+	rules.stock.add("fuel", 1)
+	_good_days(rules, 1)
+	check_equal([rules.is_won, rules.end_reason], [true, "goal"], "won")
+
+
+func test_deliver_goal_needs_a_night_held() -> void:
+	var rules := _match(4, "radio_mast")
+	check(not rules.deliver("food"), "only what is asked for")
+	for i in 12:
+		check(rules.deliver("parts"), "part %d" % i)
+	check(not rules.deliver("parts"), "no more than needed")
+	rules.advance(TO_NIGHT)
+	check(not rules.is_over, "the night is still to come")
+	rules.advance(DAY - TO_NIGHT)
+	check(rules.is_won, "won after the night")
+
+
+func test_a_night_already_begun_does_not_count() -> void:
+	var rules := _match(4, "radio_mast")
+	_solve(rules)
+	_feed(rules)
+	rules.advance(TO_NIGHT + 10.0)
+	for i in 12:
+		rules.deliver("parts")
+	rules.advance(140.0)
+	check(not rules.is_over, "one more night")
+	_good_days(rules, 1)
+	check(rules.is_won, "won after a whole night")
+
+
+func test_shelter_goal() -> void:
+	for lost in [1, 2]:
+		var rules := _match(4, "shelter")
+		for i in 5:
+			rules.shelter_stranger()
+		check_equal(rules.mouths, 9, "guests eat too")
+		for i: int in lost:
+			rules.lose_stranger()
+		_good_days(rules, 4)
+		check(not rules.is_over, "decided at the end")
+		_good_days(rules, 1)
+		check_equal(rules.is_won, lost == 1, "%d lost" % lost)
+
+
+func test_scaling() -> void:
+	var rules := MatchRules.load_data("match")
+	# Players: urgent jobs, a demand of 6, attackers on nights 1 and 5, openings.
+	var expected := {4: [3, 6, 9, 21, 2], 7: [5, 11, 16, 37, 3], 10: [6, 15, 23, 53, 4]}
+	for players: int in expected:
+		var scaling := Scaling.new(rules, players)
+		check_equal(
+			[scaling.urgent_jobs(), scaling.amount(6), scaling.attackers(1), scaling.attackers(5), scaling.openings_attacked()],
+			expected[players], "%d players" % players
+		)
+	check_equal(Scaling.new(rules, 4).attackers(1, 3), 12, "noise adds attackers")
+	check_equal(Scaling.new(rules, 10).waves(53), [40, 13] as Array[int], "never more than 40 at once")
+	check_equal(MatchRules.new(7, "stockpile", 1).goal_needs, {"food": 35, "fuel": 18}, "goals scale")
+
+
+func test_demands_shrink_when_players_leave() -> void:
+	var rules := _match(10, "radio_mast")
+	check_equal(rules.goal_needs["parts"], 30, "ten players")
+	rules.set_players(4)
+	check_equal(rules.goal_needs["parts"], 30, "not in the middle of a day")
+	_good_days(rules, 1)
+	check_equal(rules.goal_needs["parts"], 12, "at the next dawn")
+	rules.set_players(10)
+	_good_days(rules, 1)
+	check_equal(rules.goal_needs["parts"], 12, "they never grow")
+
+
+func test_noise_lasts_a_day() -> void:
+	var rules := _match()
+	rules.make_noise(4)
+	check_equal(rules.attackers_tonight(), 13, "noise brings more")
+	rules.advance(DAY)
+	check_equal(rules.attackers_tonight(), 12, "the second night, quiet again")
+
+
+func test_every_crisis_and_goal_is_usable() -> void:
+	for id: String in MatchRules.load_data("crises"):
+		for kind: String in MatchRules.load_data("crises")[id]["needs"]:
+			check(kind in Stock.KINDS, "%s needs %s" % [id, kind])
+	for id: String in MatchRules.load_data("group_goals"):
+		check(MatchRules.new(4, id, 1).goal["type"] in ["deliver", "stockpile", "shelter"], id)

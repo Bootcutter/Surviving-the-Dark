@@ -1,0 +1,18 @@
+{
+  "days": 5,
+  "base_players": 4,
+  "phase_seconds": {"dawn": 60.0, "day": 420.0, "dusk": 90.0, "night": 150.0},
+  "start_stock": {"food": 6, "fuel": 3, "medicine": 2, "parts": 4, "weapons": 0},
+  "food_per_mouth": 1,
+  "urgent_jobs": [1, 2, 2, 3, 4, 4, 5, 5, 6, 6],
+  "openings_attacked": [1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+  "attackers": {"base": 6, "per_day": 3, "alive_at_once": 40},
+  "morale": {
+    "start": 65,
+    "changes": {
+      "unfed": -5,
+      "crisis_failed": -10,
+      "crisis_solved": 5
+    }
+  }
+}
