@@ -12,9 +12,12 @@ extends StaticBody3D
 		color = value
 		_rebuild()
 
+## Off for things that are only drawn, such as street markings.
+@export var solid := true
+
 
 func _ready() -> void:
-	collision_layer = 1 | 16  # Solid, and part of the walkable map
+	collision_layer = 1 | 16 if solid else 0  # Solid, and part of the walkable map
 	_rebuild()
 
 

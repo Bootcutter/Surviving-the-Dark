@@ -17,8 +17,11 @@ func _start() -> void:
 func _run() -> int:
 	var total := 0
 	var failed := 0
+	var only := OS.get_cmdline_user_args()  # Such as: -- test_combat.gd
 	for file in DirAccess.get_files_at(UNIT_DIR):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
+			continue
+		if not only.is_empty() and file not in only:
 			continue
 		var script := load(UNIT_DIR.path_join(file)) as GDScript
 		if script == null or not script.can_instantiate():

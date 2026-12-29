@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**On hold (owner, 2026-12-29):** WP-04 stays in Review and no new package starts until the owner says so.
+**On hold (owner, 2026-12-29):** WP-04 stays in Review. The owner chose to continue with the town layout (WP-20); nothing else starts until the owner says so.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -40,7 +40,7 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 
 | ID | Milestone | Work | Depends on | Size | Accepted when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WP-20 | M2 | **Town layout.** Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Ready |
+| WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Review: waiting for the owner to walk through it |
 | WP-21 | M2 | **Base layout.** Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Waiting |
 | WP-22 | M2 | **First three places.** Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Waiting |
 | WP-23 | M4 | **Other three places.** Pharmacy, police station and workshop | WP-22 | M | As WP-22; the police station has locked rooms that need parts or two players | Waiting |

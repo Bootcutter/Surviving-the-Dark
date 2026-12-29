@@ -203,11 +203,12 @@ func _build_navigation() -> void:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.geometry_collision_mask = NAVIGATION_LAYER
-	mesh.cell_size = 0.1
+	mesh.cell_size = level.cell_size
 	mesh.cell_height = 0.1
-	mesh.agent_radius = 0.3
+	mesh.agent_radius = maxf(level.cell_size, 0.25) if level.cell_size > 0.2 else 0.3
 	mesh.agent_height = 1.7
 	mesh.agent_max_climb = 0.3
+	NavigationServer3D.map_set_cell_size(level.root.get_world_3d().navigation_map, level.cell_size)
 	var region := NavigationRegion3D.new()
 	region.navigation_mesh = mesh
 	add_child(region)

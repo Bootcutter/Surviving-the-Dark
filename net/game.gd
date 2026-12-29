@@ -3,10 +3,14 @@ extends Node
 ## Starts the program as a menu, a hosted match, a joined match or a server with
 ## no player. After "--" on the command line it accepts:
 ##   --server  --host  --join=ADDRESS  --port=N  --name=TEXT
+##   --map=small_town or test_room
 ##   --attackers=N  how many the test room keeps alive
 ##   --bot=SEED  --delay-ms=N  --loss=PERCENT  --seconds=N  --report-at=N  (tests)
 
+const MAPS := {"small_town": "Small town", "test_room": "Test room"}
+
 var server: GameServer
+var map := "small_town"
 var client: GameClient
 
 var _options: Dictionary[String, String] = {}
@@ -25,6 +29,10 @@ func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
 		var parts := argument.trim_prefix("--").split("=", true, 1)
 		_options[parts[0]] = parts[1] if parts.size() > 1 else ""
+	if MAPS.has(_options.get("map", "")):
+		map = _options["map"]
+	elif _options.has("seconds"):
+		map = "test_room"
 	var player_name: String = _options.get("name", "Player")
 	if _options.has("server"):
 		if not _start_server([EnetTransport.host(_port(), Wire.MAX_PLAYERS + 4)]):
@@ -104,7 +112,9 @@ func _start_server(parts: Array[Transport]) -> bool:
 		return false
 	_hide_menu()
 	server = GameServer.new(JoinedTransports.new(parts))
-	server.attackers_wanted = clampi(int(_options.get("attackers", "4")), 0, 100)
+	server.map = "res://maps/%s.tscn" % map
+	var usual := "4" if map == "test_room" else "0"
+	server.attackers_wanted = clampi(int(_options.get("attackers", usual)), 0, 100)
 	# The host's match has its own physics world, apart from the host's view.
 	var world := SubViewport.new()
 	world.name = "ServerWorld"

@@ -8,10 +8,12 @@ var items: Array[Item] = []
 var doors: Array[Door] = []
 var spawns: Array[Vector3] = []
 var attacker_spawns: Array[Vector3] = []
+var cell_size := 0.1  ## Detail of the walkable map; large maps need a coarser one
 
 
 func _init(map: String) -> void:
 	root = (load(map) as PackedScene).instantiate()
+	cell_size = root.get_meta("walk_cell_size", 0.1)
 	_collect(root)
 
 

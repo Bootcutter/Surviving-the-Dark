@@ -18,6 +18,9 @@ func _ready() -> void:
 	_name.max_length = Wire.MAX_NAME
 	_address.text = settings.get_value("menu", "address", "")
 	_message.text = message
+	for map: String in Game.MAPS:
+		%Map.add_item(Game.MAPS[map])
+	%Map.selected = Game.MAPS.keys().find(game.map)
 	%Host.pressed.connect(_on_host)
 	%Join.pressed.connect(_on_join)
 	%Quit.pressed.connect(get_tree().quit)
@@ -25,6 +28,7 @@ func _ready() -> void:
 
 func _on_host() -> void:
 	_save()
+	game.map = Game.MAPS.keys()[%Map.selected]
 	game.host(_name.text)
 
 

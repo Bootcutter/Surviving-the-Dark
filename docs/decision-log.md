@@ -17,6 +17,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Repository: github.com/Bootcutter/Surviving-the-Dark (2026-12-29) | Public |
 | Work runs from a backlog based on the production plan (2026-12-29) | See [backlog](backlog.md). New and changed features go there first |
 | Town, places, characters, animation and texture work get their own packages (2026-12-29) | WP-20 to WP-35, split out of WP-08 and WP-16. The plan's rule stands: no final art before M3 passes |
+| Licensed asset packs are fine for buildings, props and textures; characters are made for this game (2026-12-29) | Adjusted to our style guide. Nothing is bought without asking the owner |
 
 ## Open
 
@@ -28,7 +29,6 @@ Work continues on the recommendation until the owner decides.
 | Visual style | Stylised, low detail |
 | Importance of guns | Rare and simple; mostly melee |
 | Medium and large maps | Only the small map is in the first version until the small one is fun; sizes and player ranges to be set then |
-| Where the art comes from | Licensed asset packs adjusted to our style guide, with original characters. Buying anything needs the owner |
 | Threat | "Infected" is a placeholder |
 | Proximity voice | Yes, from M3 |
 | Solo mode | Practice only, no betrayer |
