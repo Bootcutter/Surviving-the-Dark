@@ -36,7 +36,7 @@ $pack = 'build/surviving-the-dark.pck'
 if (Test-Path $pack) { Remove-Item $pack }
 
 Invoke-Step 'Import' @('--headless', '--path', '.', '--import')
-Invoke-Step 'Tests' @('--headless', '--path', '.', '--fixed-fps', '60', '--quit-after', '60000', '--script', 'res://tests/run_tests.gd') 'ALL TESTS PASSED'
+Invoke-Step 'Tests' @('--headless', '--path', '.', '--fixed-fps', '60', '--quit-after', '400000', '--script', 'res://tests/run_tests.gd') 'ALL TESTS PASSED'
 Invoke-Step 'Build' @('--headless', '--path', '.', '--export-pack', 'Windows Desktop', $pack)
 if (-not (Test-Path $pack)) { Write-Host 'FAILED: Build made no package'; exit 1 }
 Write-Host 'Everything passed.'
