@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## What you see has to match what you bump into.
 
 ## These reach past their box on purpose, out of the players' way.
-const FREE := ["pine", "roof"]
+const FREE := ["pine", "none"]
 
 
 func test_every_look_fills_its_box() -> void:
@@ -14,7 +14,7 @@ func test_every_look_fills_its_box() -> void:
 			if block == null or block.look in FREE:
 				continue
 			seen[block.look] = true
-			for variant in 3:
+			for variant in 7:
 				var box := Look.mesh(block.look, block.size, block.color, variant).get_aabb()
 				var low := box.position + block.size / 2.0
 				var high := block.size / 2.0 - box.end

@@ -17,6 +17,9 @@ extends StaticBody3D
 		look = value
 		_rebuild()
 
+## Furniture against a wall shows its front to the other side.
+@export var flipped := false
+
 ## Off for things that are only drawn, such as street markings.
 @export var solid := true
 
@@ -28,4 +31,4 @@ func _ready() -> void:
 
 func _rebuild() -> void:
 	if is_inside_tree():
-		BoxParts.build(self, size, color, Vector3.ZERO, look, absi(roundi(position.x * 7.0 + position.z * 13.0)) % 3)
+		BoxParts.build(self, size, color, Vector3.ZERO, look, absi(roundi(position.x * 7.0 + position.z * 13.0)) % 12, false, flipped)

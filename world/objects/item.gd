@@ -19,7 +19,7 @@ var net_id := 0
 
 
 func _ready() -> void:
-	BoxParts.build(self, size, color, Vector3.ZERO, "crate" if large else "tin", 0, true)
+	BoxParts.build(self, size, color, Vector3.ZERO, ("barrel" if size.y > size.x else "crate") if large else "tin", 0, true)
 	_set_solid(true)
 	if Engine.is_editor_hint() or not simulated:
 		freeze = true

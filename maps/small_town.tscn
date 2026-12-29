@@ -277,119 +277,119 @@ solid = false
 position = Vector3(-12, 3, -12)
 script = ExtResource("box")
 size = Vector3(6, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall2" type="StaticBody3D" parent="Base"]
 position = Vector3(-8, 4.3, -12)
 script = ExtResource("box")
 size = Vector3(2, 3.4, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall3" type="StaticBody3D" parent="Base"]
 position = Vector3(0, 3, -12)
 script = ExtResource("box")
 size = Vector3(14, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall4" type="StaticBody3D" parent="Base"]
 position = Vector3(8, 4.3, -12)
 script = ExtResource("box")
 size = Vector3(2, 3.4, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall5" type="StaticBody3D" parent="Base"]
 position = Vector3(12, 3, -12)
 script = ExtResource("box")
 size = Vector3(6, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall6" type="StaticBody3D" parent="Base"]
 position = Vector3(-13.4, 3, 12)
 script = ExtResource("box")
 size = Vector3(3.2, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall7" type="StaticBody3D" parent="Base"]
 position = Vector3(-11, 4.3, 12)
 script = ExtResource("box")
 size = Vector3(1.6, 3.4, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall8" type="StaticBody3D" parent="Base"]
 position = Vector3(-6.35, 3, 12)
 script = ExtResource("box")
 size = Vector3(7.7, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall9" type="StaticBody3D" parent="Base"]
 position = Vector3(0, 4.3, 12)
 script = ExtResource("box")
 size = Vector3(5, 3.4, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall10" type="StaticBody3D" parent="Base"]
 position = Vector3(8.75, 3, 12)
 script = ExtResource("box")
 size = Vector3(12.5, 6, 0.3)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall11" type="StaticBody3D" parent="Base"]
 position = Vector3(15, 3, -5)
 script = ExtResource("box")
 size = Vector3(0.3, 6, 14)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall12" type="StaticBody3D" parent="Base"]
 position = Vector3(15, 4.3, 3)
 script = ExtResource("box")
 size = Vector3(0.3, 3.4, 2)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall13" type="StaticBody3D" parent="Base"]
 position = Vector3(15, 3, 8)
 script = ExtResource("box")
 size = Vector3(0.3, 6, 8)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall14" type="StaticBody3D" parent="Base"]
 position = Vector3(-15, 3, -8)
 script = ExtResource("box")
 size = Vector3(0.3, 6, 8)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall15" type="StaticBody3D" parent="Base"]
 position = Vector3(-15, 4.3, -3)
 script = ExtResource("box")
 size = Vector3(0.3, 3.4, 2)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseWall16" type="StaticBody3D" parent="Base"]
 position = Vector3(-15, 3, 5)
 script = ExtResource("box")
 size = Vector3(0.3, 6, 14)
-color = Color(0.45, 0.5, 0.56, 1)
-look = "brick"
+color = Color(0.6, 0.61, 0.64, 1)
+look = "stone"
 
 [node name="BaseRoof1" type="StaticBody3D" parent="Base"]
 position = Vector3(0, 6.15, 0)
 script = ExtResource("box")
 size = Vector3(30.6, 0.3, 24.6)
-color = Color(0.36, 0.4, 0.45, 1)
+color = Color(0.48, 0.49, 0.51, 1)
 look = "flat_roof"
 
 [node name="Sign1" type="Label3D" parent="Signs"]
@@ -1971,13 +1971,15 @@ script = ExtResource("box")
 size = Vector3(0.8, 1, 3)
 color = Color(0.45, 0.48, 0.52, 1)
 look = "counter"
+flipped = true
 
 [node name="Fridge1" type="StaticBody3D" parent="Places"]
 position = Vector3(148.5, 1, 25)
 script = ExtResource("box")
 size = Vector3(2, 2, 0.6)
 color = Color(0.8, 0.82, 0.84, 1)
-look = "cabinet"
+look = "fridge"
+flipped = true
 
 [node name="OfficeDesk1" type="StaticBody3D" parent="Places"]
 position = Vector3(144.2, 0.4, 28.2)
@@ -1985,6 +1987,7 @@ script = ExtResource("box")
 size = Vector3(1.6, 0.8, 0.8)
 color = Color(0.55, 0.42, 0.3, 1)
 look = "desk"
+flipped = true
 
 [node name="Files1" type="StaticBody3D" parent="Places"]
 position = Vector3(148.5, 0.95, 28.5)
@@ -2561,13 +2564,15 @@ script = ExtResource("box")
 size = Vector3(7, 0.95, 0.8)
 color = Color(0.45, 0.48, 0.52, 1)
 look = "counter"
+flipped = true
 
 [node name="Fridge2" type="StaticBody3D" parent="Places"]
 position = Vector3(-82.7, 1, -118)
 script = ExtResource("box")
 size = Vector3(0.9, 2, 1.6)
 color = Color(0.8, 0.82, 0.84, 1)
-look = "cabinet"
+look = "fridge"
+flipped = true
 
 [node name="Pantry1" type="StaticBody3D" parent="Places"]
 position = Vector3(-87, 1.1, -120)
@@ -3201,7 +3206,7 @@ position = Vector3(-169.89, 5.96, -144.67)
 script = ExtResource("box")
 size = Vector3(9.8, 0.4, 10.9)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence1" type="StaticBody3D" parent="Cover"]
 position = Vector3(-163.39, 0.95, -144.67)
@@ -3222,7 +3227,7 @@ position = Vector3(-166.52, 5.43, -127.84)
 script = ExtResource("box")
 size = Vector3(13.64, 0.4, 9.57)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence2" type="StaticBody3D" parent="Cover"]
 position = Vector3(-158.1, 0.95, -127.84)
@@ -3243,7 +3248,7 @@ position = Vector3(-167.87, 6.53, -110.39)
 script = ExtResource("box")
 size = Vector3(13.15, 0.4, 9.5)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House4" type="StaticBody3D" parent="Houses"]
 position = Vector3(-169.76, 2.65, -96.88)
@@ -3257,7 +3262,7 @@ position = Vector3(-169.76, 5.51, -96.88)
 script = ExtResource("box")
 size = Vector3(11.88, 0.4, 11.77)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence3" type="StaticBody3D" parent="Cover"]
 position = Vector3(-162.22, 0.95, -96.88)
@@ -3368,7 +3373,7 @@ position = Vector3(-168.27, 6.35, -8.65)
 script = ExtResource("box")
 size = Vector3(13.19, 0.4, 10.17)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House6" type="StaticBody3D" parent="Houses"]
 position = Vector3(-167.67, 2.74, 8.14)
@@ -3382,7 +3387,7 @@ position = Vector3(-167.67, 5.69, 8.14)
 script = ExtResource("box")
 size = Vector3(12.31, 0.4, 9.8)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence4" type="StaticBody3D" parent="Cover"]
 position = Vector3(-159.91, 0.95, 8.14)
@@ -3403,7 +3408,7 @@ position = Vector3(-166.66, 4.99, 58.98)
 script = ExtResource("box")
 size = Vector3(12.1, 0.4, 10.27)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House8" type="StaticBody3D" parent="Houses"]
 position = Vector3(-168.66, 3.64, 75.62)
@@ -3417,7 +3422,7 @@ position = Vector3(-168.66, 7.48, 75.62)
 script = ExtResource("box")
 size = Vector3(11.73, 0.4, 11.4)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence5" type="StaticBody3D" parent="Cover"]
 position = Vector3(-161.2, 0.95, 75.62)
@@ -3438,7 +3443,7 @@ position = Vector3(-168.91, 6.26, 91.65)
 script = ExtResource("box")
 size = Vector3(10.48, 0.4, 11.25)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence6" type="StaticBody3D" parent="Cover"]
 position = Vector3(-162.07, 0.95, 91.65)
@@ -3459,7 +3464,7 @@ position = Vector3(-169.6, 7.71, 110.92)
 script = ExtResource("box")
 size = Vector3(12.82, 0.4, 8.85)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House11" type="StaticBody3D" parent="Houses"]
 position = Vector3(-166.29, 3.93, 127.67)
@@ -3473,7 +3478,7 @@ position = Vector3(-166.29, 8.07, 127.67)
 script = ExtResource("box")
 size = Vector3(13.64, 0.4, 10.03)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House12" type="StaticBody3D" parent="Houses"]
 position = Vector3(-166.09, 3.74, 144.25)
@@ -3487,7 +3492,7 @@ position = Vector3(-166.09, 7.68, 144.25)
 script = ExtResource("box")
 size = Vector3(9.9, 0.4, 11.13)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House13" type="StaticBody3D" parent="Houses"]
 position = Vector3(-150.42, 2.47, -146.2)
@@ -3501,7 +3506,7 @@ position = Vector3(-150.42, 5.13, -146.2)
 script = ExtResource("box")
 size = Vector3(12.56, 0.4, 9.73)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence7" type="StaticBody3D" parent="Cover"]
 position = Vector3(-142.54, 0.95, -146.2)
@@ -3522,7 +3527,7 @@ position = Vector3(-147.16, 5.73, -127.48)
 script = ExtResource("box")
 size = Vector3(10.17, 0.4, 10.01)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House15" type="StaticBody3D" parent="Houses"]
 position = Vector3(-147.53, 2.72, -112.01)
@@ -3536,7 +3541,7 @@ position = Vector3(-147.53, 5.64, -112.01)
 script = ExtResource("box")
 size = Vector3(11.07, 0.4, 8.89)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House16" type="StaticBody3D" parent="Houses"]
 position = Vector3(-150.2, 3.39, -8.52)
@@ -3550,7 +3555,7 @@ position = Vector3(-150.2, 6.98, -8.52)
 script = ExtResource("box")
 size = Vector3(10.13, 0.4, 9.49)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence8" type="StaticBody3D" parent="Cover"]
 position = Vector3(-143.53, 0.95, -8.52)
@@ -3571,7 +3576,7 @@ position = Vector3(-149.9, 5.92, 5.28)
 script = ExtResource("box")
 size = Vector3(11.58, 0.4, 11.71)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House18" type="StaticBody3D" parent="Houses"]
 position = Vector3(-148.22, 3, 58.3)
@@ -3585,7 +3590,7 @@ position = Vector3(-148.22, 6.2, 58.3)
 script = ExtResource("box")
 size = Vector3(10.18, 0.4, 11.75)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House19" type="StaticBody3D" parent="Houses"]
 position = Vector3(-150.42, 2.36, 75.23)
@@ -3599,7 +3604,7 @@ position = Vector3(-150.42, 4.92, 75.23)
 script = ExtResource("box")
 size = Vector3(13.01, 0.4, 9.86)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence9" type="StaticBody3D" parent="Cover"]
 position = Vector3(-142.31, 0.95, 75.23)
@@ -3620,7 +3625,7 @@ position = Vector3(-147.04, 6.28, 92.37)
 script = ExtResource("box")
 size = Vector3(10.09, 0.4, 10.85)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence10" type="StaticBody3D" parent="Cover"]
 position = Vector3(-140.4, 0.95, 92.37)
@@ -3641,7 +3646,7 @@ position = Vector3(-149.47, 5.21, 109.33)
 script = ExtResource("box")
 size = Vector3(11.29, 0.4, 9.5)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence11" type="StaticBody3D" parent="Cover"]
 position = Vector3(-142.22, 0.95, 109.33)
@@ -3662,7 +3667,7 @@ position = Vector3(-149.48, 5.02, 126.67)
 script = ExtResource("box")
 size = Vector3(10.31, 0.4, 9.52)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence12" type="StaticBody3D" parent="Cover"]
 position = Vector3(-142.72, 0.95, 126.67)
@@ -3683,7 +3688,7 @@ position = Vector3(-149.64, 7.16, 143.45)
 script = ExtResource("box")
 size = Vector3(11.12, 0.4, 10.99)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House24" type="StaticBody3D" parent="Houses"]
 position = Vector3(-130.66, 3.24, -146.05)
@@ -3697,7 +3702,7 @@ position = Vector3(-130.66, 6.67, -146.05)
 script = ExtResource("box")
 size = Vector3(11.88, 0.4, 9.99)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House25" type="StaticBody3D" parent="Houses"]
 position = Vector3(-128.87, 3.88, -128.34)
@@ -3711,7 +3716,7 @@ position = Vector3(-128.87, 7.95, -128.34)
 script = ExtResource("box")
 size = Vector3(9.92, 0.4, 9.67)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House26" type="StaticBody3D" parent="Houses"]
 position = Vector3(-128.28, 3.7, -111.23)
@@ -3725,7 +3730,7 @@ position = Vector3(-128.28, 7.59, -111.23)
 script = ExtResource("box")
 size = Vector3(10.64, 0.4, 9.94)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House27" type="StaticBody3D" parent="Houses"]
 position = Vector3(-131.82, 3.93, -96.53)
@@ -3739,7 +3744,7 @@ position = Vector3(-131.82, 8.06, -96.53)
 script = ExtResource("box")
 size = Vector3(10.48, 0.4, 8.91)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence13" type="StaticBody3D" parent="Cover"]
 position = Vector3(-124.98, 0.95, -96.53)
@@ -3760,7 +3765,7 @@ position = Vector3(-131.06, 4.72, 75.72)
 script = ExtResource("box")
 size = Vector3(11.65, 0.4, 9.1)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House29" type="StaticBody3D" parent="Houses"]
 position = Vector3(-131.53, 3.5, 90.34)
@@ -3774,7 +3779,7 @@ position = Vector3(-131.53, 7.19, 90.34)
 script = ExtResource("box")
 size = Vector3(10.53, 0.4, 11.36)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House30" type="StaticBody3D" parent="Houses"]
 position = Vector3(-131.69, 3.35, 108.32)
@@ -3788,7 +3793,7 @@ position = Vector3(-131.69, 6.91, 108.32)
 script = ExtResource("box")
 size = Vector3(13.5, 0.4, 10.02)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence14" type="StaticBody3D" parent="Cover"]
 position = Vector3(-123.34, 0.95, 108.32)
@@ -3809,7 +3814,7 @@ position = Vector3(-129.76, 4.71, 127.98)
 script = ExtResource("box")
 size = Vector3(11.76, 0.4, 10.32)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence15" type="StaticBody3D" parent="Cover"]
 position = Vector3(-122.28, 0.95, 127.98)
@@ -3830,7 +3835,7 @@ position = Vector3(-128.44, 8.01, 142.85)
 script = ExtResource("box")
 size = Vector3(11.26, 0.4, 9.29)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House33" type="StaticBody3D" parent="Houses"]
 position = Vector3(-109.15, 2.51, -93.51)
@@ -3844,7 +3849,7 @@ position = Vector3(-109.15, 5.21, -93.51)
 script = ExtResource("box")
 size = Vector3(11.26, 0.4, 10.85)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="ShedWall11" type="StaticBody3D" parent="Cover"]
 position = Vector3(-112.05, 1.2, -61.57)
@@ -3948,7 +3953,7 @@ position = Vector3(-110.56, 6.35, -8.79)
 script = ExtResource("box")
 size = Vector3(12.48, 0.4, 11.62)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence16" type="StaticBody3D" parent="Cover"]
 position = Vector3(-102.73, 0.95, -8.79)
@@ -3969,7 +3974,7 @@ position = Vector3(-109.55, 6.51, 6.81)
 script = ExtResource("box")
 size = Vector3(12.99, 0.4, 11.49)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House36" type="StaticBody3D" parent="Houses"]
 position = Vector3(-112.27, 3.44, 23.41)
@@ -3983,7 +3988,7 @@ position = Vector3(-112.27, 7.08, 23.41)
 script = ExtResource("box")
 size = Vector3(11.75, 0.4, 11.35)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House37" type="StaticBody3D" parent="Houses"]
 position = Vector3(-111.26, 3.55, 41.43)
@@ -3997,7 +4002,7 @@ position = Vector3(-111.26, 7.31, 41.43)
 script = ExtResource("box")
 size = Vector3(10.77, 0.4, 11.14)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House38" type="StaticBody3D" parent="Houses"]
 position = Vector3(-109.46, 3.1, 75.04)
@@ -4011,7 +4016,7 @@ position = Vector3(-109.46, 6.41, 75.04)
 script = ExtResource("box")
 size = Vector3(10.91, 0.4, 9.4)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="ShedWall21" type="StaticBody3D" parent="Cover"]
 position = Vector3(-112.95, 1.2, 89.82)
@@ -4115,7 +4120,7 @@ position = Vector3(-109.62, 8.13, 124.7)
 script = ExtResource("box")
 size = Vector3(13.32, 0.4, 10.06)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence17" type="StaticBody3D" parent="Cover"]
 position = Vector3(-101.36, 0.95, 124.7)
@@ -4136,7 +4141,7 @@ position = Vector3(-109.26, 5, 142.61)
 script = ExtResource("box")
 size = Vector3(11, 0.4, 9.94)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House41" type="StaticBody3D" parent="Houses"]
 position = Vector3(-92.22, 3.98, -94.64)
@@ -4150,7 +4155,7 @@ position = Vector3(-92.22, 8.17, -94.64)
 script = ExtResource("box")
 size = Vector3(10.62, 0.4, 8.92)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence18" type="StaticBody3D" parent="Cover"]
 position = Vector3(-85.31, 0.95, -94.64)
@@ -4171,7 +4176,7 @@ position = Vector3(-91.98, 5.18, -59.45)
 script = ExtResource("box")
 size = Vector3(12.57, 0.4, 10.42)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence19" type="StaticBody3D" parent="Cover"]
 position = Vector3(-84.1, 0.95, -59.45)
@@ -4192,7 +4197,7 @@ position = Vector3(-90.27, 5.86, -45.79)
 script = ExtResource("box")
 size = Vector3(13.76, 0.4, 9.43)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence20" type="StaticBody3D" parent="Cover"]
 position = Vector3(-81.79, 0.95, -45.79)
@@ -4213,7 +4218,7 @@ position = Vector3(-91.69, 6.94, 5.35)
 script = ExtResource("box")
 size = Vector3(10.12, 0.4, 8.82)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence21" type="StaticBody3D" parent="Cover"]
 position = Vector3(-85.03, 0.95, 5.35)
@@ -4234,7 +4239,7 @@ position = Vector3(-90.48, 6.28, 22.33)
 script = ExtResource("box")
 size = Vector3(10.4, 0.4, 8.87)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence22" type="StaticBody3D" parent="Cover"]
 position = Vector3(-83.68, 0.95, 22.33)
@@ -4255,7 +4260,7 @@ position = Vector3(-92.29, 7.66, 41.67)
 script = ExtResource("box")
 size = Vector3(9.87, 0.4, 11.34)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House47" type="StaticBody3D" parent="Houses"]
 position = Vector3(-93.54, 2.52, 74.13)
@@ -4269,7 +4274,7 @@ position = Vector3(-93.54, 5.24, 74.13)
 script = ExtResource("box")
 size = Vector3(12.23, 0.4, 9.91)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House48" type="StaticBody3D" parent="Houses"]
 position = Vector3(-91.32, 2.43, 125.08)
@@ -4283,7 +4288,7 @@ position = Vector3(-91.32, 5.06, 125.08)
 script = ExtResource("box")
 size = Vector3(10.39, 0.4, 10.36)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence23" type="StaticBody3D" parent="Cover"]
 position = Vector3(-84.52, 0.95, 125.08)
@@ -4304,7 +4309,7 @@ position = Vector3(-92.87, 7.34, 143.45)
 script = ExtResource("box")
 size = Vector3(11.93, 0.4, 10.02)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence24" type="StaticBody3D" parent="Cover"]
 position = Vector3(-85.3, 0.95, 143.45)
@@ -4415,7 +4420,7 @@ position = Vector3(-73.22, 7.46, -44.83)
 script = ExtResource("box")
 size = Vector3(10.37, 0.4, 9.39)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House51" type="StaticBody3D" parent="Houses"]
 position = Vector3(-74.5, 2.61, -28.16)
@@ -4429,7 +4434,7 @@ position = Vector3(-74.5, 5.43, -28.16)
 script = ExtResource("box")
 size = Vector3(11.44, 0.4, 9.08)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence25" type="StaticBody3D" parent="Cover"]
 position = Vector3(-67.18, 0.95, -28.16)
@@ -4450,7 +4455,7 @@ position = Vector3(-73.93, 7.56, 7.76)
 script = ExtResource("box")
 size = Vector3(13.48, 0.4, 9.67)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence26" type="StaticBody3D" parent="Cover"]
 position = Vector3(-65.59, 0.95, 7.76)
@@ -4471,7 +4476,7 @@ position = Vector3(-72.2, 6.28, 22.69)
 script = ExtResource("box")
 size = Vector3(11.2, 0.4, 8.91)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House54" type="StaticBody3D" parent="Houses"]
 position = Vector3(-71.1, 3.77, 40.5)
@@ -4485,7 +4490,7 @@ position = Vector3(-71.1, 7.73, 40.5)
 script = ExtResource("box")
 size = Vector3(11.76, 0.4, 10.74)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="ShedWall41" type="StaticBody3D" parent="Cover"]
 position = Vector3(-55.26, 1.2, -44.36)
@@ -4544,7 +4549,7 @@ position = Vector3(-53.43, 7.48, -25.96)
 script = ExtResource("box")
 size = Vector3(10.26, 0.4, 11.61)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence27" type="StaticBody3D" parent="Cover"]
 position = Vector3(-46.7, 0.95, -25.96)
@@ -4565,7 +4570,7 @@ position = Vector3(-55.06, 7.42, 6.95)
 script = ExtResource("box")
 size = Vector3(10.7, 0.4, 10.14)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence28" type="StaticBody3D" parent="Cover"]
 position = Vector3(-48.11, 0.95, 6.95)
@@ -4586,7 +4591,7 @@ position = Vector3(-52.57, 6.61, 24.34)
 script = ExtResource("box")
 size = Vector3(9.86, 0.4, 10.03)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House58" type="StaticBody3D" parent="Houses"]
 position = Vector3(-52.29, 3.61, 41.36)
@@ -4600,7 +4605,7 @@ position = Vector3(-52.29, 7.42, 41.36)
 script = ExtResource("box")
 size = Vector3(11.32, 0.4, 9.52)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House59" type="StaticBody3D" parent="Houses"]
 position = Vector3(-55.45, 2.74, 75.46)
@@ -4614,7 +4619,7 @@ position = Vector3(-55.45, 5.68, 75.46)
 script = ExtResource("box")
 size = Vector3(9.87, 0.4, 8.94)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House60" type="StaticBody3D" parent="Houses"]
 position = Vector3(-54.12, 2.41, 92.81)
@@ -4628,7 +4633,7 @@ position = Vector3(-54.12, 5.02, 92.81)
 script = ExtResource("box")
 size = Vector3(11.44, 0.4, 8.8)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House61" type="StaticBody3D" parent="Houses"]
 position = Vector3(-52.17, 3.66, 125.03)
@@ -4642,7 +4647,7 @@ position = Vector3(-52.17, 7.52, 125.03)
 script = ExtResource("box")
 size = Vector3(9.96, 0.4, 9.54)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House62" type="StaticBody3D" parent="Houses"]
 position = Vector3(-55.74, 2.64, 143.4)
@@ -4656,7 +4661,7 @@ position = Vector3(-55.74, 5.47, 143.4)
 script = ExtResource("box")
 size = Vector3(12.18, 0.4, 9.5)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence29" type="StaticBody3D" parent="Cover"]
 position = Vector3(-48.05, 0.95, 143.4)
@@ -4677,7 +4682,7 @@ position = Vector3(-35.11, 6.8, -146.84)
 script = ExtResource("box")
 size = Vector3(12.41, 0.4, 10.55)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House64" type="StaticBody3D" parent="Houses"]
 position = Vector3(-34.78, 3.17, -130.28)
@@ -4691,7 +4696,7 @@ position = Vector3(-34.78, 6.54, -130.28)
 script = ExtResource("box")
 size = Vector3(12.04, 0.4, 11.59)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence30" type="StaticBody3D" parent="Cover"]
 position = Vector3(-27.16, 0.95, -130.28)
@@ -4712,7 +4717,7 @@ position = Vector3(-34.6, 6.95, -112.94)
 script = ExtResource("box")
 size = Vector3(12.4, 0.4, 10.22)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House66" type="StaticBody3D" parent="Houses"]
 position = Vector3(-33.7, 3.4, -62.53)
@@ -4726,7 +4731,7 @@ position = Vector3(-33.7, 6.99, -62.53)
 script = ExtResource("box")
 size = Vector3(12.52, 0.4, 10.86)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence31" type="StaticBody3D" parent="Cover"]
 position = Vector3(-25.84, 0.95, -62.53)
@@ -4747,7 +4752,7 @@ position = Vector3(-36.89, 7.45, 75.54)
 script = ExtResource("box")
 size = Vector3(12.06, 0.4, 9.59)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence32" type="StaticBody3D" parent="Cover"]
 position = Vector3(-29.26, 0.95, 75.54)
@@ -4768,7 +4773,7 @@ position = Vector3(-36.37, 4.94, 92.29)
 script = ExtResource("box")
 size = Vector3(9.98, 0.4, 10.29)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence33" type="StaticBody3D" parent="Cover"]
 position = Vector3(-29.78, 0.95, 92.29)
@@ -4789,7 +4794,7 @@ position = Vector3(-35.73, 5.45, 126.18)
 script = ExtResource("box")
 size = Vector3(12.85, 0.4, 11.18)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House70" type="StaticBody3D" parent="Houses"]
 position = Vector3(-36.34, 3.99, 144.77)
@@ -4803,7 +4808,7 @@ position = Vector3(-36.34, 8.19, 144.77)
 script = ExtResource("box")
 size = Vector3(10.46, 0.4, 9.98)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House71" type="StaticBody3D" parent="Houses"]
 position = Vector3(-14.72, 3.33, -144.34)
@@ -4817,7 +4822,7 @@ position = Vector3(-14.72, 6.87, -144.34)
 script = ExtResource("box")
 size = Vector3(11.67, 0.4, 9.21)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence34" type="StaticBody3D" parent="Cover"]
 position = Vector3(-7.29, 0.95, -144.34)
@@ -4838,7 +4843,7 @@ position = Vector3(-16.59, 6.76, -129.75)
 script = ExtResource("box")
 size = Vector3(11.29, 0.4, 8.95)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="ShedWall46" type="StaticBody3D" parent="Cover"]
 position = Vector3(-17.76, 1.2, -111.7)
@@ -4942,7 +4947,7 @@ position = Vector3(-14.98, 7.61, -44.96)
 script = ExtResource("box")
 size = Vector3(12.14, 0.4, 9.98)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House74" type="StaticBody3D" parent="Houses"]
 position = Vector3(-16.9, 2.27, 40.14)
@@ -4956,7 +4961,7 @@ position = Vector3(-16.9, 4.74, 40.14)
 script = ExtResource("box")
 size = Vector3(13.72, 0.4, 11.75)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House75" type="StaticBody3D" parent="Houses"]
 position = Vector3(-14.62, 3.36, 59.9)
@@ -4970,7 +4975,7 @@ position = Vector3(-14.62, 6.92, 59.9)
 script = ExtResource("box")
 size = Vector3(12.5, 0.4, 11.15)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence35" type="StaticBody3D" parent="Cover"]
 position = Vector3(-6.77, 0.95, 59.9)
@@ -4991,7 +4996,7 @@ position = Vector3(-15.34, 5.88, 75.22)
 script = ExtResource("box")
 size = Vector3(10.81, 0.4, 10.03)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House77" type="StaticBody3D" parent="Houses"]
 position = Vector3(-14.2, 3.56, 90.59)
@@ -5005,7 +5010,7 @@ position = Vector3(-14.2, 7.31, 90.59)
 script = ExtResource("box")
 size = Vector3(13.02, 0.4, 10)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House78" type="StaticBody3D" parent="Houses"]
 position = Vector3(-14.31, 2.81, 125.59)
@@ -5019,7 +5024,7 @@ position = Vector3(-14.31, 5.83, 125.59)
 script = ExtResource("box")
 size = Vector3(9.88, 0.4, 9.85)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House79" type="StaticBody3D" parent="Houses"]
 position = Vector3(-14.01, 3.24, 142.03)
@@ -5033,7 +5038,7 @@ position = Vector3(-14.01, 6.68, 142.03)
 script = ExtResource("box")
 size = Vector3(12.72, 0.4, 11.01)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House80" type="StaticBody3D" parent="Houses"]
 position = Vector3(2.57, 3.47, -145.36)
@@ -5047,7 +5052,7 @@ position = Vector3(2.57, 7.13, -145.36)
 script = ExtResource("box")
 size = Vector3(12.15, 0.4, 11.51)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence36" type="StaticBody3D" parent="Cover"]
 position = Vector3(10.24, 0.95, -145.36)
@@ -5068,7 +5073,7 @@ position = Vector3(4.71, 4.86, -110.28)
 script = ExtResource("box")
 size = Vector3(13.28, 0.4, 9)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House82" type="StaticBody3D" parent="Houses"]
 position = Vector3(2.94, 2.63, -42.21)
@@ -5082,7 +5087,7 @@ position = Vector3(2.94, 5.46, -42.21)
 script = ExtResource("box")
 size = Vector3(10.01, 0.4, 9.09)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House83" type="StaticBody3D" parent="Houses"]
 position = Vector3(1.07, 3.93, 42.46)
@@ -5096,7 +5101,7 @@ position = Vector3(1.07, 8.07, 42.46)
 script = ExtResource("box")
 size = Vector3(11.11, 0.4, 9.28)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House84" type="StaticBody3D" parent="Houses"]
 position = Vector3(4.87, 2.31, 59.75)
@@ -5110,7 +5115,7 @@ position = Vector3(4.87, 4.82, 59.75)
 script = ExtResource("box")
 size = Vector3(12.2, 0.4, 10.59)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House85" type="StaticBody3D" parent="Houses"]
 position = Vector3(4.98, 3.74, 74)
@@ -5124,7 +5129,7 @@ position = Vector3(4.98, 7.68, 74)
 script = ExtResource("box")
 size = Vector3(13.03, 0.4, 9.2)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House86" type="StaticBody3D" parent="Houses"]
 position = Vector3(1.71, 3.91, 91.63)
@@ -5138,7 +5143,7 @@ position = Vector3(1.71, 8.02, 91.63)
 script = ExtResource("box")
 size = Vector3(11.98, 0.4, 9.46)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House87" type="StaticBody3D" parent="Houses"]
 position = Vector3(21.16, 3.74, -145.58)
@@ -5152,7 +5157,7 @@ position = Vector3(21.16, 7.69, -145.58)
 script = ExtResource("box")
 size = Vector3(10.92, 0.4, 10.19)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House88" type="StaticBody3D" parent="Houses"]
 position = Vector3(21.68, 2.83, -127.64)
@@ -5166,7 +5171,7 @@ position = Vector3(21.68, 5.86, -127.64)
 script = ExtResource("box")
 size = Vector3(9.9, 0.4, 10.33)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House89" type="StaticBody3D" parent="Houses"]
 position = Vector3(23.47, 2.83, -113.21)
@@ -5180,7 +5185,7 @@ position = Vector3(23.47, 5.86, -113.21)
 script = ExtResource("box")
 size = Vector3(12.93, 0.4, 10.45)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence37" type="StaticBody3D" parent="Cover"]
 position = Vector3(31.54, 0.95, -113.21)
@@ -5336,7 +5341,7 @@ position = Vector3(23.5, 7.89, 75.33)
 script = ExtResource("box")
 size = Vector3(11.53, 0.4, 10.49)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House91" type="StaticBody3D" parent="Houses"]
 position = Vector3(20.98, 3.38, 92.13)
@@ -5350,7 +5355,7 @@ position = Vector3(20.98, 6.96, 92.13)
 script = ExtResource("box")
 size = Vector3(13.07, 0.4, 8.86)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House92" type="StaticBody3D" parent="Houses"]
 position = Vector3(42.48, 3.85, -144.5)
@@ -5364,7 +5369,7 @@ position = Vector3(42.48, 7.89, -144.5)
 script = ExtResource("box")
 size = Vector3(11.09, 0.4, 11.26)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence38" type="StaticBody3D" parent="Cover"]
 position = Vector3(49.63, 0.95, -144.5)
@@ -5385,7 +5390,7 @@ position = Vector3(41.71, 6.95, -127.25)
 script = ExtResource("box")
 size = Vector3(10.17, 0.4, 11.2)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence39" type="StaticBody3D" parent="Cover"]
 position = Vector3(48.39, 0.95, -127.25)
@@ -5406,7 +5411,7 @@ position = Vector3(42.21, 5.05, -43.01)
 script = ExtResource("box")
 size = Vector3(10.25, 0.4, 11.28)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence40" type="StaticBody3D" parent="Cover"]
 position = Vector3(48.93, 0.95, -43.01)
@@ -5427,7 +5432,7 @@ position = Vector3(41.52, 8.17, -10.97)
 script = ExtResource("box")
 size = Vector3(10.8, 0.4, 10.07)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House96" type="StaticBody3D" parent="Houses"]
 position = Vector3(41.49, 3.13, 25.42)
@@ -5441,7 +5446,7 @@ position = Vector3(41.49, 6.45, 25.42)
 script = ExtResource("box")
 size = Vector3(11.76, 0.4, 11.25)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence41" type="StaticBody3D" parent="Cover"]
 position = Vector3(48.97, 0.95, 25.42)
@@ -5462,7 +5467,7 @@ position = Vector3(41.8, 4.94, 75.51)
 script = ExtResource("box")
 size = Vector3(12.68, 0.4, 9.63)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House98" type="StaticBody3D" parent="Houses"]
 position = Vector3(42.47, 3.32, 93.72)
@@ -5476,7 +5481,7 @@ position = Vector3(42.47, 6.84, 93.72)
 script = ExtResource("box")
 size = Vector3(12.44, 0.4, 11.14)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House99" type="StaticBody3D" parent="Houses"]
 position = Vector3(59.84, 2.26, -147.04)
@@ -5490,7 +5495,7 @@ position = Vector3(59.84, 4.73, -147.04)
 script = ExtResource("box")
 size = Vector3(13.62, 0.4, 10.56)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House100" type="StaticBody3D" parent="Houses"]
 position = Vector3(61.83, 3.3, -128.8)
@@ -5504,7 +5509,7 @@ position = Vector3(61.83, 6.81, -128.8)
 script = ExtResource("box")
 size = Vector3(12.14, 0.4, 11.61)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House101" type="StaticBody3D" parent="Houses"]
 position = Vector3(60.25, 3.96, -112.48)
@@ -5518,7 +5523,7 @@ position = Vector3(60.25, 8.13, -112.48)
 script = ExtResource("box")
 size = Vector3(12.72, 0.4, 10.83)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House102" type="StaticBody3D" parent="Houses"]
 position = Vector3(59.59, 2.93, -42.71)
@@ -5532,7 +5537,7 @@ position = Vector3(59.59, 6.05, -42.71)
 script = ExtResource("box")
 size = Vector3(10.44, 0.4, 9.09)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence42" type="StaticBody3D" parent="Cover"]
 position = Vector3(66.41, 0.95, -42.71)
@@ -5553,7 +5558,7 @@ position = Vector3(58.93, 4.87, -27.81)
 script = ExtResource("box")
 size = Vector3(10.5, 0.4, 9.62)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House104" type="StaticBody3D" parent="Houses"]
 position = Vector3(59.43, 3.81, 24.06)
@@ -5567,7 +5572,7 @@ position = Vector3(59.43, 7.83, 24.06)
 script = ExtResource("box")
 size = Vector3(10.99, 0.4, 10.98)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House105" type="StaticBody3D" parent="Houses"]
 position = Vector3(58.23, 3.81, 42.89)
@@ -5581,7 +5586,7 @@ position = Vector3(58.23, 7.83, 42.89)
 script = ExtResource("box")
 size = Vector3(11.87, 0.4, 10.57)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House106" type="StaticBody3D" parent="Houses"]
 position = Vector3(59.12, 3.54, 76.24)
@@ -5595,7 +5600,7 @@ position = Vector3(59.12, 7.29, 76.24)
 script = ExtResource("box")
 size = Vector3(11.45, 0.4, 9.96)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House107" type="StaticBody3D" parent="Houses"]
 position = Vector3(58.13, 2.71, 92.46)
@@ -5609,7 +5614,7 @@ position = Vector3(58.13, 5.63, 92.46)
 script = ExtResource("box")
 size = Vector3(11.83, 0.4, 11.76)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House108" type="StaticBody3D" parent="Houses"]
 position = Vector3(59.86, 2.96, 127.25)
@@ -5623,7 +5628,7 @@ position = Vector3(59.86, 6.13, 127.25)
 script = ExtResource("box")
 size = Vector3(13.69, 0.4, 11.58)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence43" type="StaticBody3D" parent="Cover"]
 position = Vector3(68.3, 0.95, 127.25)
@@ -5644,7 +5649,7 @@ position = Vector3(61.74, 6.98, 142.02)
 script = ExtResource("box")
 size = Vector3(10.72, 0.4, 10.19)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence44" type="StaticBody3D" parent="Cover"]
 position = Vector3(68.7, 0.95, 142.02)
@@ -5665,7 +5670,7 @@ position = Vector3(79.52, 7.76, -45.81)
 script = ExtResource("box")
 size = Vector3(9.97, 0.4, 11.14)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House111" type="StaticBody3D" parent="Houses"]
 position = Vector3(79.46, 2.4, -25.88)
@@ -5679,7 +5684,7 @@ position = Vector3(79.46, 5, -25.88)
 script = ExtResource("box")
 size = Vector3(11.97, 0.4, 9.89)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence45" type="StaticBody3D" parent="Cover"]
 position = Vector3(87.04, 0.95, -25.88)
@@ -5700,7 +5705,7 @@ position = Vector3(79.41, 7.27, 23.89)
 script = ExtResource("box")
 size = Vector3(13.09, 0.4, 10.68)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence46" type="StaticBody3D" parent="Cover"]
 position = Vector3(87.55, 0.95, 23.89)
@@ -5721,7 +5726,7 @@ position = Vector3(79.17, 7.89, 39.27)
 script = ExtResource("box")
 size = Vector3(11.56, 0.4, 9.16)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House114" type="StaticBody3D" parent="Houses"]
 position = Vector3(77.41, 2.31, 93.79)
@@ -5735,7 +5740,7 @@ position = Vector3(77.41, 4.82, 93.79)
 script = ExtResource("box")
 size = Vector3(13.64, 0.4, 10.97)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House115" type="StaticBody3D" parent="Houses"]
 position = Vector3(98.8, 3.35, -96.41)
@@ -5749,7 +5754,7 @@ position = Vector3(98.8, 6.89, -96.41)
 script = ExtResource("box")
 size = Vector3(11.4, 0.4, 10.99)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House116" type="StaticBody3D" parent="Houses"]
 position = Vector3(97.09, 3.12, -44.27)
@@ -5763,7 +5768,7 @@ position = Vector3(97.09, 6.44, -44.27)
 script = ExtResource("box")
 size = Vector3(9.82, 0.4, 9.07)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence47" type="StaticBody3D" parent="Cover"]
 position = Vector3(103.6, 0.95, -44.27)
@@ -5784,7 +5789,7 @@ position = Vector3(96.32, 7.34, -28.78)
 script = ExtResource("box")
 size = Vector3(10.9, 0.4, 11.48)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence48" type="StaticBody3D" parent="Cover"]
 position = Vector3(103.37, 0.95, -28.78)
@@ -5805,7 +5810,7 @@ position = Vector3(99.94, 4.79, -11.11)
 script = ExtResource("box")
 size = Vector3(13.7, 0.4, 10.92)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence49" type="StaticBody3D" parent="Cover"]
 position = Vector3(108.39, 0.95, -11.11)
@@ -5826,7 +5831,7 @@ position = Vector3(96.89, 5.23, 24.83)
 script = ExtResource("box")
 size = Vector3(12.95, 0.4, 10.15)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House120" type="StaticBody3D" parent="Houses"]
 position = Vector3(97.38, 3.85, 40.64)
@@ -5840,7 +5845,7 @@ position = Vector3(97.38, 7.9, 40.64)
 script = ExtResource("box")
 size = Vector3(11.97, 0.4, 11.1)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence50" type="StaticBody3D" parent="Cover"]
 position = Vector3(104.97, 0.95, 40.64)
@@ -5861,7 +5866,7 @@ position = Vector3(117.28, 6.01, -146.58)
 script = ExtResource("box")
 size = Vector3(12.59, 0.4, 9.88)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence51" type="StaticBody3D" parent="Cover"]
 position = Vector3(125.17, 0.95, -146.58)
@@ -5882,7 +5887,7 @@ position = Vector3(116.41, 5.59, -93.89)
 script = ExtResource("box")
 size = Vector3(10.62, 0.4, 10.31)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence52" type="StaticBody3D" parent="Cover"]
 position = Vector3(123.32, 0.95, -93.89)
@@ -5903,7 +5908,7 @@ position = Vector3(115.12, 5.54, 75.15)
 script = ExtResource("box")
 size = Vector3(10.69, 0.4, 10.72)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence53" type="StaticBody3D" parent="Cover"]
 position = Vector3(122.07, 0.95, 75.15)
@@ -5924,7 +5929,7 @@ position = Vector3(115.15, 7.42, 125.44)
 script = ExtResource("box")
 size = Vector3(11.48, 0.4, 10.57)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House125" type="StaticBody3D" parent="Houses"]
 position = Vector3(118.91, 3.37, 144.89)
@@ -5938,7 +5943,7 @@ position = Vector3(118.91, 6.95, 144.89)
 script = ExtResource("box")
 size = Vector3(11.28, 0.4, 11.59)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence54" type="StaticBody3D" parent="Cover"]
 position = Vector3(126.15, 0.95, 144.89)
@@ -5959,7 +5964,7 @@ position = Vector3(135.96, 6.87, -145.13)
 script = ExtResource("box")
 size = Vector3(10.41, 0.4, 10.15)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House127" type="StaticBody3D" parent="Houses"]
 position = Vector3(137.13, 3.44, -129.54)
@@ -5973,7 +5978,7 @@ position = Vector3(137.13, 7.08, -129.54)
 script = ExtResource("box")
 size = Vector3(11.55, 0.4, 10.25)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House128" type="StaticBody3D" parent="Houses"]
 position = Vector3(137.24, 2.77, -112.14)
@@ -5987,7 +5992,7 @@ position = Vector3(137.24, 5.74, -112.14)
 script = ExtResource("box")
 size = Vector3(13.73, 0.4, 9.66)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence55" type="StaticBody3D" parent="Cover"]
 position = Vector3(145.71, 0.95, -112.14)
@@ -6008,7 +6013,7 @@ position = Vector3(135.62, 5.77, -94.83)
 script = ExtResource("box")
 size = Vector3(12.5, 0.4, 9.79)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence56" type="StaticBody3D" parent="Cover"]
 position = Vector3(143.48, 0.95, -94.83)
@@ -6029,7 +6034,7 @@ position = Vector3(136.55, 7.65, -61.91)
 script = ExtResource("box")
 size = Vector3(10.04, 0.4, 10.62)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House131" type="StaticBody3D" parent="Houses"]
 position = Vector3(137.31, 2.51, 58.94)
@@ -6043,7 +6048,7 @@ position = Vector3(137.31, 5.22, 58.94)
 script = ExtResource("box")
 size = Vector3(10.97, 0.4, 9.11)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence57" type="StaticBody3D" parent="Cover"]
 position = Vector3(144.4, 0.95, 58.94)
@@ -6064,7 +6069,7 @@ position = Vector3(134.75, 4.89, 126.67)
 script = ExtResource("box")
 size = Vector3(11.19, 0.4, 11.58)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House133" type="StaticBody3D" parent="Houses"]
 position = Vector3(134.75, 2.63, 142.78)
@@ -6078,7 +6083,7 @@ position = Vector3(134.75, 5.46, 142.78)
 script = ExtResource("box")
 size = Vector3(12.66, 0.4, 10.4)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House134" type="StaticBody3D" parent="Houses"]
 position = Vector3(153.19, 3.63, -146.79)
@@ -6092,7 +6097,7 @@ position = Vector3(153.19, 7.46, -146.79)
 script = ExtResource("box")
 size = Vector3(11.25, 0.4, 9.67)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence58" type="StaticBody3D" parent="Cover"]
 position = Vector3(160.42, 0.95, -146.79)
@@ -6113,7 +6118,7 @@ position = Vector3(154.56, 5.9, -128.82)
 script = ExtResource("box")
 size = Vector3(13.61, 0.4, 8.98)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House136" type="StaticBody3D" parent="Houses"]
 position = Vector3(154.07, 2.71, -113.34)
@@ -6127,7 +6132,7 @@ position = Vector3(154.07, 5.62, -113.34)
 script = ExtResource("box")
 size = Vector3(11.64, 0.4, 10.47)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence59" type="StaticBody3D" parent="Cover"]
 position = Vector3(161.49, 0.95, -113.34)
@@ -6148,7 +6153,7 @@ position = Vector3(156.69, 8.04, -96.66)
 script = ExtResource("box")
 size = Vector3(11.15, 0.4, 10.09)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence60" type="StaticBody3D" parent="Cover"]
 position = Vector3(163.86, 0.95, -96.66)
@@ -6169,7 +6174,7 @@ position = Vector3(156.2, 5.57, -62.1)
 script = ExtResource("box")
 size = Vector3(13.56, 0.4, 9.68)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House139" type="StaticBody3D" parent="Houses"]
 position = Vector3(154.68, 2.28, 41.25)
@@ -6183,7 +6188,7 @@ position = Vector3(154.68, 4.75, 41.25)
 script = ExtResource("box")
 size = Vector3(13.52, 0.4, 9.89)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House140" type="StaticBody3D" parent="Houses"]
 position = Vector3(156.96, 3.55, 56.6)
@@ -6197,7 +6202,7 @@ position = Vector3(156.96, 7.3, 56.6)
 script = ExtResource("box")
 size = Vector3(11.7, 0.4, 9.27)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence61" type="StaticBody3D" parent="Cover"]
 position = Vector3(164.41, 0.95, 56.6)
@@ -6218,7 +6223,7 @@ position = Vector3(155.44, 5.55, 76.57)
 script = ExtResource("box")
 size = Vector3(12.57, 0.4, 11.68)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House142" type="StaticBody3D" parent="Houses"]
 position = Vector3(154.95, 2.93, 91.86)
@@ -6232,7 +6237,7 @@ position = Vector3(154.95, 6.06, 91.86)
 script = ExtResource("box")
 size = Vector3(12.52, 0.4, 9.09)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence62" type="StaticBody3D" parent="Cover"]
 position = Vector3(162.81, 0.95, 91.86)
@@ -6253,7 +6258,7 @@ position = Vector3(154.46, 5.24, 107.69)
 script = ExtResource("box")
 size = Vector3(10.47, 0.4, 9.62)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House144" type="StaticBody3D" parent="Houses"]
 position = Vector3(153.26, 2.79, 127.9)
@@ -6267,7 +6272,7 @@ position = Vector3(153.26, 5.77, 127.9)
 script = ExtResource("box")
 size = Vector3(12.96, 0.4, 11.52)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="House145" type="StaticBody3D" parent="Houses"]
 position = Vector3(155.89, 2.4, 144.51)
@@ -6281,7 +6286,7 @@ position = Vector3(155.89, 5, 144.51)
 script = ExtResource("box")
 size = Vector3(10.8, 0.4, 8.92)
 color = Color(0.86, 0.88, 0.92, 1)
-look = "roof"
+look = "none"
 
 [node name="Fence63" type="StaticBody3D" parent="Cover"]
 position = Vector3(162.89, 0.95, 144.51)

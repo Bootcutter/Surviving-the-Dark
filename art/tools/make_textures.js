@@ -1,4 +1,5 @@
-// Writes art/textures/*.png: a seamless picture and bump map for each surface.
+// Writes art/textures/*.png: a seamless picture and bump map for each surface
+// that the downloaded packs lack.
 // Run: node art/tools/make_textures.js
 const fs = require('fs');
 const path = require('path');
@@ -35,35 +36,12 @@ const grey = (x) => [x, x, x];
 // Each returns [colour, height]. Colours are light, because every object
 // multiplies them with its own colour.
 const surfaces = {
-  snow: (u, v) => {
-    const soft = layers(u, v, 4, 4, 1), fine = noise(u, v, 128, 128, 7);
-    return [mix([0.86, 0.91, 1], [1, 1, 1], step(0.3, 0.65, soft)).map((c) => c - fine * 0.03), soft * 5 + fine * 0.25];
-  },
-  asphalt: (u, v) => {
-    const grain = noise(u, v, 200, 200, 3), wear = layers(u, v, 5, 5, 4), snow = step(0.52, 0.66, layers(u, v, 4, 4, 9, 5));
-    const crack = step(0.01, 0.003, Math.abs(layers(u, v, 3, 3, 12) - 0.5)) * (1 - snow) * step(0.48, 0.6, layers(u, v, 4, 4, 15));
-    const road = grey(0.27 + grain * 0.09 + wear * 0.1 - crack * 0.12);
-    return [mix(road, [0.8, 0.84, 0.9], snow * 0.85), grain * 0.5 + snow * 1.6 - crack * 1.5];
-  },
   brick: (u, v) => {
     const row = Math.floor(v * 16), shift = row % 2 ? 0.5 : 0, col = u * 8 + shift;
     const x = mod(col, 1), y = mod(v * 16, 1), id = hash(mod(Math.floor(col), 8), row, 21);
     const edge = Math.min(Math.min(x, 1 - x) * 2, Math.min(y, 1 - y));
     const face = step(0.05, 0.16, edge), rough = layers(u, v, 16, 16, 22);
     return [mix(grey(0.72 + rough * 0.12), [0.78 + id * 0.24, 0.74 + id * 0.22, 0.72 + id * 0.22], face).map((c) => clamp(c - rough * 0.08 + 0.04)), face * 2.6 + rough * 0.8];
-  },
-  wood: (u, v) => {
-    const row = Math.floor(v * 8), y = mod(v * 8, 1), id = hash(row, 0, 31);
-    const grain = layers(mod(u + id, 1), v, 3, 64, 32), gap = step(0.03, 0.09, Math.min(y, 1 - y));
-    return [mix([0.35, 0.33, 0.32], [1, 0.97, 0.94].map((c) => c * (0.74 + id * 0.14 + grain * 0.18)), gap), gap * 2.4 + grain * 1.2 + y * 0.6];
-  },
-  plaster: (u, v) => {
-    const blot = layers(u, v, 4, 4, 41), fine = layers(u, v, 48, 48, 42, 2);
-    return [grey(0.86 + blot * 0.14 - fine * 0.04), blot * 1.2 + fine * 0.7];
-  },
-  concrete: (u, v) => {
-    const blot = layers(u, v, 4, 4, 51), fine = noise(u, v, 128, 128, 52), crack = step(0.007, 0.002, Math.abs(layers(u, v, 2, 2, 53) - 0.5)) * step(0.5, 0.62, layers(u, v, 3, 3, 57));
-    return [grey(0.76 + blot * 0.24 - fine * 0.05 - crack * 0.14), blot * 1.2 + fine * 0.2 - crack * 0.6];
   },
   sheet: (u, v) => {
     const wave = Math.sin(u * 16 * Math.PI * 2), streak = step(0.55, 0.8, layers(u, v, 24, 3, 61));

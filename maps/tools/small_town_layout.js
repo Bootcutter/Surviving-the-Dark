@@ -12,28 +12,32 @@ const round = (n) => Math.round(n * 100) / 100;
 const vector = (a) => `Vector3(${a.map(round).join(', ')})`;
 
 const nodes = [];
+const fronts = []; // Furniture with a front: [node, place, size]
+const marks = [];
 const counts = {};
 const groups = ['Ground', 'Streets', 'Base', 'Places', 'Houses', 'Landmarks', 'Railway', 'Cover', 'Edges', 'Signs', 'Marks'];
 // What each kind of thing looks like: a surface or a model from look.gd.
 const looks = {
   Snow: 'snow', Drift: 'snow', Street: 'asphalt', Floor: 'concrete', Ceiling: 'plaster', Inner: 'plaster',
-  BaseWall: 'brick', SchoolWall: 'brick', MarketWall: 'sheet', WorkshopWall: 'sheet', PetrolWall: 'plaster',
+  BaseWall: 'stone', SchoolWall: 'brick', MarketWall: 'sheet', WorkshopWall: 'sheet', PetrolWall: 'plaster',
   PharmacyWall: 'plaster', PoliceWall: 'concrete', ShedWall: 'wood', Brickworks: 'brick', Bank: 'concrete', Bridge: 'wood',
-  House: 'house', Roof: 'roof', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
+  House: 'house', Roof: 'none', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
   TowerLeg: 'post', CanopyLeg: 'post', BellPost: 'post', WaterTank: 'tank', Silo: 'tank', Chimney: 'stack', Mast: 'mast',
   Shelf: 'shelf', LowShelf: 'shelf', TallShelf: 'shelf', BookShelf: 'shelf', Pantry: 'shelf', PartsRack: 'shelf', FuelRack: 'shelf', ColdRack: 'shelf',
   KitchenTable: 'table', LongTable: 'table', CanteenTable: 'table', Workbench: 'table', Desk: 'table', TeacherDesk: 'desk', OfficeDesk: 'desk', RadioDesk: 'radio',
   Counter: 'counter', Till: 'counter', Checkout: 'counter', Cupboard: 'cupboard',
-  Fridge: 'cabinet', Files: 'cabinet', Vending: 'cabinet', NurseCabinet: 'cabinet', MedicineCabinet: 'cabinet', Locker: 'cabinet', SchoolLockers: 'cabinet',
+  Fridge: 'fridge', Files: 'cabinet', Vending: 'cabinet', NurseCabinet: 'cabinet', MedicineCabinet: 'cabinet', Locker: 'cabinet', SchoolLockers: 'cabinet',
   Bunk: 'bunk', SickBed: 'bed', NurseBed: 'bed', LockerBench: 'bench', Crate: 'crate', CrisisCrate: 'crate', Pallet: 'crate',
   Stove: 'stove', Generator: 'generator', Bell: 'bell', Pump: 'pump', Bin: 'bin', Canopy: 'flat_roof',
 };
 function box(group, name, at, size, color, solid = true, look = looks[name] || (name.endsWith('Roof') ? 'flat_roof' : null)) {
   if (!look) throw Error('No look for ' + name);
   counts[name] = (counts[name] || 0) + 1;
+  if (['cupboard', 'counter', 'fridge', 'stove', 'desk', 'radio'].includes(look)) fronts.push([nodes.length, at, size]);
   nodes.push(`[node name="${name}${counts[name]}" type="StaticBody3D" parent="${group}"]\nposition = ${vector(at)}\nscript = ExtResource("box")\nsize = ${vector(size)}\ncolor = Color(${color.join(', ')}, 1)\nlook = "${look}"\n${solid ? '' : 'solid = false\n'}`);
 }
 function mark(name, at) {
+  marks.push(at);
   nodes.push(`[node name="${name}" type="Marker3D" parent="Marks"]\nposition = ${vector(at)}\n`);
 }
 function sign(text, at, size = 1) {
@@ -124,7 +128,7 @@ for (const line of streets) {
 const keep = (x, z, w, d, margin) => taken.push([x - w / 2 - margin, z - d / 2 - margin, x + w / 2 + margin, z + d / 2 + margin]);
 
 // The base: an old bus garage with 6 ways in. Its inside is WP-21.
-shell('Base', 'Base', 0, 0, 30, 24, 6, [0.45, 0.5, 0.56],
+shell('Base', 'Base', 0, 0, 30, 24, 6, [0.6, 0.61, 0.64],
   [['n', -8, 2], ['n', 8, 2], ['s', 0, 5], ['s', -11, 1.6], ['e', 3, 2], ['w', -3, 2]]);
 keep(0, 0, 50, 44, 0);
 sign('BASE', [0, 8, 0], 2);
@@ -373,6 +377,13 @@ for (let tries = 0; tries < 900 && trees.length < 110; tries++) {
 for (const z of [-161, 161]) box('Edges', 'Drift', [0, 3, z], [376, 6, 6], [0.93, 0.95, 1]);
 for (const x of [-181, 181]) box('Edges', 'Drift', [x, 3, 0], [6, 6, 328], [0.93, 0.95, 1]);
 [[-160, -140], [160, -145], [170, 60], [150, 150], [-150, 150], [-170, 0]].forEach(([x, z], i) => mark(`Attackers${i}`, [x, 0.1, z]));
+
+// Furniture faces the spot where someone uses it.
+for (const [i, at, size] of fronts) {
+  const near = marks.map((m) => [Math.hypot(m[0] - at[0], m[2] - at[2]), m]).sort((a, b) => a[0] - b[0])[0][1];
+  const side = size[0] >= size[2] ? near[2] - at[2] : near[0] - at[0];
+  if (side < 0) nodes[i] += 'flipped = true\n';
+}
 
 const scene = `[gd_scene format=3]
 
