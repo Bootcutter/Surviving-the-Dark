@@ -51,6 +51,33 @@ function shell(group, name, x, z, w, d, h, color, openings, roof = true) {
   if (roof) box(group, name + 'Roof', [x, h + 0.15, z], [w + 0.6, 0.3, d + 0.6], color.map((c) => round(c * 0.8)));
 }
 
+// One straight inside wall along x or z, with openings [middle, width].
+function inner(axis, fixed, from, to, openings, h = 3.2) {
+  const color = [0.62, 0.64, 0.66];
+  const piece = (a, b, low, high) => {
+    if (b - a < 0.05) return;
+    const mid = (a + b) / 2, y = (low + high) / 2;
+    box('Base', 'Inner', axis === 'x' ? [mid, y, fixed] : [fixed, y, mid],
+      axis === 'x' ? [b - a, high - low, 0.2] : [0.2, high - low, b - a], color);
+  };
+  let at = from;
+  for (const [middle, width] of openings) {
+    piece(at, middle - width / 2, 0, h);
+    piece(middle - width / 2, middle + width / 2, 2.2, h);
+    at = middle + width / 2;
+  }
+  piece(at, to, 0, h);
+}
+function door(axis, fixed, middle) {
+  counts.Door = (counts.Door || 0) + 1;
+  const at = axis === 'x' ? [middle - 0.7, 0, fixed] : [fixed, 0, middle - 0.7];
+  nodes.push(`[node name="Door${counts.Door}" type="AnimatableBody3D" parent="Base"]\nposition = ${vector(at)}\n${axis === 'x' ? 'rotation = Vector3(0, 1.570796, 0)\n' : ''}script = ExtResource("door")\nsize = Vector3(0.08, 2.15, 1.34)\n`);
+}
+function lamp(x, z, range = 9) {
+  counts.Lamp = (counts.Lamp || 0) + 1;
+  nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="Base"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.86, 0.66, 1)\nlight_energy = 1.4\nomni_range = ${range}\n`);
+}
+
 // Ground and streets
 box('Ground', 'Snow', [0, -0.5, 0], [380, 1, 340], [0.8, 0.83, 0.87]);
 const HALF = 4.5;
@@ -85,7 +112,64 @@ shell('Base', 'Base', 0, 0, 30, 24, 6, [0.45, 0.5, 0.56],
 keep(0, 0, 50, 44, 0);
 sign('BASE', [0, 8, 0], 2);
 [[-8, -12.8], [8, -12.8], [0, 12.8], [-11, 12.8], [15.8, 3], [-15.8, -3]].forEach(([x, z], i) => mark(`Gate${i}`, [x, 0.1, z]));
-for (let i = 0; i < 10; i++) mark(`Spawn${i}`, [-6 + (i % 5) * 3, 0.05, i < 5 ? 1 : 4]);
+for (let i = 0; i < 10; i++) mark(`Spawn${i}`, [-3 + (i % 5) * 1.9, 0.05, i < 5 ? 7.5 : 9.5]);
+box('Base', 'Floor', [0, 0.012, 0], [29.7, 0.024, 23.7], [0.5, 0.5, 0.5], false);
+
+// Inside: the old bus hall in the middle with rooms around it. No spot sees
+// more than a few of the entrances, and most rooms have two ways out.
+inner('x', -5, -14.85, -5, [[-10, 1.4]]); // Kitchen / west passage
+inner('x', -1, -14.85, -5, [[-13, 1.4]]); // West passage / sleeping area
+inner('x', 6, -14.85, -5, [[-7, 1.4]]); // Sleeping area / lockers
+inner('z', -5, -11.85, 11.85, [[-8.5, 1.4], [-2.2, 1.4], [3.4, 1.4], [9, 1.4]]);
+inner('x', -4, -5, 4, [[1.5, 1.4]]); // Stockroom / hall
+inner('z', 4, -11.85, -4, []); // Stockroom / generator
+inner('x', -5, 4, 14.85, [[11.5, 1.4]]); // Generator / east passage
+inner('z', 7, -5, 11.85, [[-3, 1.4], [1.9, 1.4], [9, 1.4]]);
+inner('x', -1, 7, 14.85, [[13.6, 1.4]]); // East passage / sick bay
+inner('x', 6, 7, 14.85, [[9, 1.4]]); // Sick bay / tool room
+door('z', -5, -8.5); door('x', -4, 1.5); door('z', -5, 9); door('x', -5, 11.5);
+
+const wood = [0.55, 0.42, 0.3], steel = [0.45, 0.48, 0.52], cloth = [0.45, 0.5, 0.42];
+const thing = (name, x, z, w, h, d, color) => box('Base', name, [x, h / 2, z], [w, h, d], color);
+// Stockroom: tall shelves hide what someone at the back is doing.
+for (const [i, z] of [-10.4, -8.4, -6.4].entries()) {
+  thing('Shelf', i === 1 ? 1 : -1.2, z, 5, 2.3, 0.5, wood);
+  mark(`JobStock${i}`, [i === 1 ? 1 : -1.2, 0.1, z + 0.8]);
+}
+// Kitchen
+thing('Counter', -14.2, -8.5, 0.8, 0.95, 5, steel); thing('Stove', -11, -11.3, 1.4, 1, 0.8, [0.3, 0.3, 0.32]);
+thing('KitchenTable', -11, -8, 2.2, 0.8, 1, wood); mark('JobCook', [-11, 0.1, -10.4]);
+// Generator room
+thing('Generator', 12.6, -9.6, 2.6, 1.5, 1.5, [0.7, 0.55, 0.2]); thing('FuelRack', 5, -8, 0.8, 1.6, 2.4, steel);
+mark('JobRefuel', [12.6, 0.1, -8.3]);
+// Sleeping area: bunks for players and guests
+for (let i = 0; i < 5; i++) for (const z of [0.6, 4.7]) {
+  if (z < 1 && i === 0) continue; // Keep the way in from the passage clear
+  if (z > 4 && i === 4) continue; // And the way to the lockers
+  thing('Bunk', -14 + i * 1.7, z, 0.95, 1.5, 2, cloth); 
+}
+mark('JobSleep', [-10, 0.1, 2.7]);
+// Lockers: one for each of 10 players
+for (let i = 0; i < 10; i++) {
+  const x = -14.4 + (i % 5) * 0.7 + (i < 5 ? 0 : 5), back = i < 5 ? 6.5 : 11.4;
+  thing('Locker', x, back, 0.62, 2, 0.6, [0.35, 0.45, 0.5]);
+  mark(`JobLocker${i}`, [x, 0.1, back + (i < 5 ? 0.8 : -0.8)]);
+}
+thing('LockerBench', -10.5, 9, 2.4, 0.45, 0.5, wood);
+// Sick bay
+for (const x of [10.6, 12.6]) thing('SickBed', x, 4.8, 1, 0.7, 2.1, [0.8, 0.82, 0.84]);
+thing('MedicineCabinet', 7.5, 4, 0.6, 1.9, 1.4, [0.8, 0.82, 0.84]); mark('JobTreat', [11.6, 0.1, 3.2]);
+// Tool room, for repairs
+thing('Workbench', 14.3, 9, 0.9, 0.95, 4, wood); mark('JobTools', [13.3, 0.1, 9]);
+// Hall: where people meet
+thing('LongTable', 1, 1, 4.5, 0.8, 1.2, wood); thing('CrisisCrate', 5.8, 5, 1.2, 1, 1.2, [0.62, 0.3, 0.24]);
+thing('BellPost', -3.6, -2.8, 0.2, 2.4, 0.2, steel); box('Base', 'Bell', [-3.3, 2.2, -2.8], [0.4, 0.45, 0.4], [0.8, 0.65, 0.25]);
+thing('RadioDesk', 5.9, -4.2, 1.6, 0.85, 0.8, wood);
+mark('JobCrate', [4.6, 0.1, 5]); mark('JobBell', [-3.2, 0.1, -1.9]); mark('JobRadio', [5.4, 0.1, -3.2]);
+// Each entrance has one fixed spot for a barricade.
+[[-8, -12], [8, -12], [0, 12], [-11, 12], [15, 3], [-15, -3]].forEach(([x, z], i) => mark(`JobBarricade${i}`, [x - Math.sign(x) * (Math.abs(x) === 15 ? 1 : 0), 0.1, z - Math.sign(z) * (Math.abs(z) === 12 ? 1 : 0)]));
+for (const [x, z] of [[-10, -8.5], [-0.5, -9.4], [9.5, -8.5], [-10, -3], [-10, 2.7], [-10, 9], [1, 0], [1, 7.5], [11, -3], [11, 2], [11, 9]]) lamp(x, z);
+for (const [text, x, z] of [['KITCHEN', -10, -8.5], ['STOCKROOM', 0, -5.5], ['GENERATOR', 9.5, -8.5], ['SLEEPING', -10, 2.7], ['LOCKERS', -10, 9], ['SICK BAY', 11, 2], ['TOOLS', 11, 9]]) sign(text, [x, 2.6, z], 0.28);
 
 // Places. Their insides are WP-22 and WP-23.
 const place = (name, x, z, w, d, h, color, openings, door) => {
@@ -183,6 +267,7 @@ for (const x of [-181, 181]) box('Edges', 'Drift', [x, 3, 0], [6, 6, 328], [0.9,
 const scene = `[gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/objects/grey_box.gd" id="box"]
+[ext_resource type="Script" path="res://world/objects/door.gd" id="door"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1

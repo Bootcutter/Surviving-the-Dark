@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**On hold (owner, 2026-12-29):** WP-04 stays in Review. The owner chose to continue with the town layout (WP-20); nothing else starts until the owner says so.
+**On hold (owner, 2026-12-29):** WP-04 stays in Review. The owner chose to continue with the town layout (WP-20) and then the base layout (WP-21); nothing else starts until the owner says so.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -40,9 +40,9 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 
 | ID | Milestone | Work | Depends on | Size | Accepted when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Review: waiting for the owner to walk through it |
-| WP-21 | M2 | **Base layout.** Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Waiting |
-| WP-22 | M2 | **First three places.** Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Waiting |
+| WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Done; accepted by the owner for now, 2026-12-29. Merges to `main` with WP-04, which it builds on |
+| WP-21 | M2 | [**Base layout.**](briefs/WP-21-base-layout.md) Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Review: waiting for the owner to walk through it |
+| WP-22 | M2 | **First three places.** Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Ready |
 | WP-23 | M4 | **Other three places.** Pharmacy, police station and workshop | WP-22 | M | As WP-22; the police station has locked rooms that need parts or two players | Waiting |
 | WP-24 | M2 | **Style guide.** One page on shapes, colours, light, materials and level of detail, with a few test images | None | S | The owner picks the visual style, which is still an open decision | Ready |
 | WP-25 | M2 | **Placeholder body and basic animations.** One simple jointed figure: walk, sprint, crouch, carry, search, repair, strike, fall, help up | WP-04 | M | From 15 m away, players can tell what someone is doing. The betrayal test needs this, because suspicion comes from what you saw | Waiting |
