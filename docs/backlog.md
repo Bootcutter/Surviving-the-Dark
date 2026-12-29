@@ -6,6 +6,8 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
+**On hold (owner, 2026-12-29):** WP-04 stays in Review and no new package starts until the owner says so.
+
 Take the first item marked Ready, unless the owner picks another.
 
 | ID | Milestone | Work | Depends on | Status |
@@ -17,7 +19,7 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Ready |
 | WP-07 | M2 | Data schemas and content validator | WP-06 | Waiting |
-| WP-08 | M2 | Grey-box base, 3 locations, item placement. **Changed:** build the small map, for about 4 players | WP-02 | Ready |
+| WP-08 | M2 | Put the small map together: item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Waiting |
 | WP-09 | M2 | Base jobs, warmth, food, night waves | WP-04, WP-06, WP-08 | Waiting |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
 | WP-11 | M3 | Betrayer actions and evidence | WP-10 | Waiting |
@@ -25,14 +27,44 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-13 | M4 | NPC movement, jobs, traits, witnessing, trust | WP-07, WP-09 | Waiting |
 | WP-14 | M4 | Morale, theft, desertion, riots | WP-13 | Waiting |
 | WP-15 | M4 | Event system and first 12 events | WP-07, WP-13 | Waiting |
-| WP-16 | M5 | Art direction, audio and tutorial | M3 passed, WP-15 | Waiting |
-| WP-17 | M6 | Remaining content and balance passes | WP-11, WP-14, WP-15, WP-16 | Waiting |
+| WP-16 | M5 | Vertical slice: bring the final look together, audio and tutorial. **Changed:** the art work moved to WP-24 and WP-26 to WP-35 | M3 passed, WP-15, WP-26 to WP-32, WP-34, WP-35 | Waiting |
+| WP-17 | M6 | Remaining content and balance passes | WP-11, WP-14, WP-15, WP-16, WP-23, WP-33 | Waiting |
 | WP-18 | M7 | Reconnect, settings, accessibility, release build | WP-10, WP-12 | Waiting |
 | WP-19 | After the small map is fun | Medium and large maps (owner's decision, 2026-12-29) | WP-08, M3 passed | Waiting |
 
+## World and art
+
+Added at the owner's request on 2026-12-29. The plan allows no final art before the betrayal test (M3) passes, so this work comes in two parts. Everything is original: our own places, characters and look.
+
+### Before the betrayal test: plain shapes that play well
+
+| ID | Milestone | Work | Depends on | Size | Accepted when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| WP-20 | M2 | **Town layout.** Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Ready |
+| WP-21 | M2 | **Base layout.** Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Waiting |
+| WP-22 | M2 | **First three places.** Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Waiting |
+| WP-23 | M4 | **Other three places.** Pharmacy, police station and workshop | WP-22 | M | As WP-22; the police station has locked rooms that need parts or two players | Waiting |
+| WP-24 | M2 | **Style guide.** One page on shapes, colours, light, materials and level of detail, with a few test images | None | S | The owner picks the visual style, which is still an open decision | Ready |
+| WP-25 | M2 | **Placeholder body and basic animations.** One simple jointed figure: walk, sprint, crouch, carry, search, repair, strike, fall, help up | WP-04 | M | From 15 m away, players can tell what someone is doing. The betrayal test needs this, because suspicion comes from what you saw | Waiting |
+
+### After the betrayal test: the final look
+
+| ID | Milestone | Work | Depends on | Size | Accepted when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| WP-26 | M5 | **Player characters.** 6 original survivors | M3 passed, WP-24, WP-25 | L | Each can be told apart by outline alone, in the dark and in snow | Waiting |
+| WP-27 | M5 | **NPC characters.** A mix of bodies, faces and clothes for up to 8 at once | M3 passed, WP-13, WP-24 | M | No two in a match look the same; looks do not give away a hidden trait | Waiting |
+| WP-28 | M5 | **Attacker looks.** 3 types, after the owner decides what the threat is | M3 passed, WP-24 | M | Players can tell the types apart at night; 40 at once meet the frame rate target | Waiting |
+| WP-29 | M5 | **Final animations.** Players, NPC jobs, early trait clues, sabotage, attackers | WP-25 to WP-28 | L | Repairing and sabotaging look alike from afar but differ up close | Waiting |
+| WP-30 | M5 | **Textures and materials.** One shared set: snow, ice, brick, wood, metal, cloth | M3 passed, WP-24 | M | Everything uses the shared set; memory use fits the minimum PC | Waiting |
+| WP-31 | M5 | **Building kit.** Walls, roofs, doors, windows and barricades that snap together | WP-30 | L | The base and every place can be built from it without changing their layout | Waiting |
+| WP-32 | M5 | **Final look for the base and 2 places** | WP-21, WP-22, WP-31, WP-34 | L | The owner approves; walk times and sight lines are unchanged | Waiting |
+| WP-33 | M6 | **Final look for the other 4 places and the streets** | WP-23, WP-32 | L | Same as WP-32 | Waiting |
+| WP-34 | M5 | **Items and props.** Food, fuel, medicine, parts, weapons, furniture and clutter | WP-30 | M | Large items can be recognised in someone's hands from across the street | Waiting |
+| WP-35 | M5 | **Weather and light.** Snowfall, wind, footprints, day turning to night, firelight | M3 passed, WP-09, WP-24 | M | Dusk is a clear warning; players still see enough to play at night | Waiting |
+
 ## Proposed
 
-Not approved yet. Nothing here is built until the owner accepts it; it then gets a WP number and a place above.
+Not approved yet. **On hold** at the owner's request, 2026-12-29. Nothing here is built until the owner accepts it; it then gets a WP number and a place above.
 
 | Proposal | Why | From |
 | --- | --- | --- |
