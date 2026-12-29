@@ -31,6 +31,7 @@ var helpable := ""  ## Name of a downed player close enough to help
 var health := 100
 var seconds_left := 0
 var help_progress := 0
+var can_search := false
 var hits := 0
 var notice := ""
 var corrections := 0
@@ -51,6 +52,7 @@ var _item_ticks: Array[int] = []
 var _item_paths: Array[MotionPath] = []
 var _item_holders: Array[int] = []
 var _notice_ticks := 0
+var _search_reach := 0.0
 var _offset := Vector3.ZERO  # Hides corrections by fading them out
 var _eye_before := Vector3.ZERO
 var _eye_now := Vector3.ZERO
@@ -86,6 +88,10 @@ func _physics_process(delta: float) -> void:
 		_send_commands()
 	look_target = body.find_target()
 	_find_helpable()
+	can_search = (
+		look_target == null and body.mode == Player.Mode.UP and not body.is_carrying
+		and level.find_search(body.global_position, _search_reach) >= 0
+	)
 	_offset *= exp(-12.0 * delta)
 	_eye_before = _eye_now
 	_eye_now = body.eye_position() + _offset
@@ -247,11 +253,15 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 			var id := buffer.get_u8()
 			if id < level.boards.size():
 				level.boards[id].show_planks(buffer.get_u8())
+		Wire.SEARCHED:
+			var id := buffer.get_u16()
+			if id < level.searches.size():
+				level.searches[id].searched = true
 		Wire.INVENTORY:
 			_read_inventory(buffer)
 		Wire.NOTICE:
 			notice = buffer.get_utf8_string()
-			_notice_ticks = 90
+			_notice_ticks = 150
 		Wire.SNAPSHOT:
 			_read_snapshot(buffer)
 
@@ -265,12 +275,18 @@ func _read_welcome(buffer: StreamPeerBuffer) -> void:
 		return
 	slot = new_slot
 	level = Level.new(map)
+	_search_reach = MatchRules.load_data("loot")["search_reach"]
+	var kinds: Array = MatchRules.load_data("items").keys()
+	var supplies := PackedStringArray()
+	for i in buffer.get_u16():
+		supplies.append(kinds[mini(buffer.get_u8(), kinds.size() - 1)])
+	add_child(level.root)
+	level.add_supplies(supplies, false)
 	for item in level.items:
 		item.simulated = false
 		_item_ticks.append(0)
 		_item_paths.append(MotionPath.new())
 		_item_holders.append(Wire.NOBODY)
-	add_child(level.root)
 	body = (load("res://world/player/player.tscn") as PackedScene).instantiate()
 	body.position = level.spawns[slot % level.spawns.size()]
 	add_child(body)

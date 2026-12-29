@@ -39,6 +39,10 @@ func _process(delta: float) -> void:
 		text = client.look_target.prompt(player)
 		if not text.is_empty() and not text.begins_with("["):
 			text = "[E] " + text
+	if text.is_empty() and client.can_search:
+		text = "[Hold E] Search"
+		if client.help_progress > 0:
+			text = "Searching  %d%%" % client.help_progress
 	if not client.helpable.is_empty():
 		text = "[Hold E] Help %s up" % client.helpable
 		if client.help_progress > 0:

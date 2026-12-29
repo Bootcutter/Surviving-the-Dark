@@ -1,0 +1,10 @@
+{
+  "tin": {"label": "food tin", "gives": "food", "amount": 1, "large": false, "size": [0.18, 0.22, 0.18], "color": [0.85, 0.7, 0.3], "look": "tin"},
+  "food_crate": {"label": "crate of food (4)", "gives": "food", "amount": 4, "large": true, "size": [0.6, 0.45, 0.45], "color": [0.7, 0.6, 0.45], "look": "crate"},
+  "fuel_bottle": {"label": "bottle of fuel", "gives": "fuel", "amount": 1, "large": false, "size": [0.14, 0.28, 0.14], "color": [0.62, 0.22, 0.16], "look": "tin"},
+  "fuel_can": {"label": "fuel can (3)", "gives": "fuel", "amount": 3, "large": true, "size": [0.42, 0.55, 0.22], "color": [0.55, 0.16, 0.12], "look": "jerrycan"},
+  "medicine": {"label": "medicine", "gives": "medicine", "amount": 1, "large": false, "size": [0.24, 0.14, 0.18], "color": [0.85, 0.85, 0.82], "look": "first_aid"},
+  "parts": {"label": "spare parts", "gives": "parts", "amount": 1, "large": false, "size": [0.26, 0.18, 0.2], "color": [0.5, 0.5, 0.5], "look": "carton"},
+  "parts_crate": {"label": "box of parts (4)", "gives": "parts", "amount": 4, "large": true, "size": [0.55, 0.45, 0.45], "color": [0.5, 0.5, 0.5], "look": "carton"},
+  "weapon": {"label": "crowbar", "gives": "weapons", "amount": 1, "large": false, "size": [0.62, 0.05, 0.12], "color": [0.4, 0.4, 0.42], "look": "crowbar"}
+}

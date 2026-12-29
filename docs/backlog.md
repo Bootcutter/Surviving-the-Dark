@@ -19,7 +19,7 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Done; no screen for it yet, that comes with WP-09 |
 | WP-07 | M2 | Data schemas and content validator | WP-06 | Ready |
-| WP-08 | M2 | Put the small map together: item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Ready |
+| WP-08 | M2 | [Put the small map together:](briefs/WP-08-supplies.md) item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Review: waiting for the owner to try it |
 | WP-09 | M2 | Base jobs, warmth, food, night waves. **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Waiting |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
 | WP-11 | M3 | Betrayer actions and evidence | WP-10 | Waiting |

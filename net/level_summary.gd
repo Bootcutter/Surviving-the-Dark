@@ -16,6 +16,8 @@ static func make(level: Level, players: Dictionary) -> Dictionary:
 		result["door %d" % door.net_id] = [door.rotation.y]
 	for boards in level.boards:
 		result["boards %d" % boards.net_id] = boards.planks
+	for i in level.searches.size():
+		result["search %d" % i] = int(level.searches[i].searched)
 	return result
 
 

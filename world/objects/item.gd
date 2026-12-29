@@ -10,6 +10,9 @@ enum Place { WORLD, HELD, HIDDEN }
 @export var large := false
 @export var size := Vector3(0.2, 0.2, 0.2)
 @export var color := Color(0.8, 0.6, 0.3)
+@export var look := ""  ## A model from look.gd, or empty to pick one by size
+@export var gives := ""  ## The kind of supply this counts as in the stockroom
+@export var amount := 1
 
 
 ## False on clients, where the host decides where items are.
@@ -18,9 +21,23 @@ var place := Place.WORLD
 var net_id := 0
 
 
+static func create(spec: Dictionary) -> Item:
+	var item := Item.new()
+	item.label = spec["label"]
+	item.gives = spec["gives"]
+	item.amount = int(spec["amount"])
+	item.large = spec["large"]
+	item.size = Vector3(spec["size"][0], spec["size"][1], spec["size"][2])
+	item.color = Color(spec["color"][0], spec["color"][1], spec["color"][2])
+	item.look = spec["look"]
+	return item
+
+
 func _ready() -> void:
-	BoxParts.build(self, size, color, Vector3.ZERO, ("barrel" if size.y > size.x else "crate") if large else "tin", 0, true)
-	_set_solid(true)
+	if look.is_empty():
+		look = ("barrel" if size.y > size.x else "crate") if large else "tin"
+	BoxParts.build(self, size, color, Vector3.ZERO, look, 0, true)
+	_set_solid(place == Place.WORLD)
 	if Engine.is_editor_hint() or not simulated:
 		freeze = true
 	if not simulated:

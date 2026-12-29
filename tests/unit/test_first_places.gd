@@ -2,8 +2,6 @@ extends "res://tests/support/town_case.gd"
 ## Checks the insides of the first three places against their rows in the plan.
 
 const PLACES := ["Petrol", "School", "Market"]
-## Assumed until searching exists (WP-08): holding the key at one spot.
-const SECONDS_PER_SEARCH := 8.0
 
 
 ## Average share of a place's search spots that can be seen from one of them.
@@ -19,11 +17,12 @@ func _openness(place: String) -> float:
 
 func test_each_place_takes_two_to_three_minutes_to_search() -> void:
 	await _open()
+	var search_seconds: float = MatchRules.load_data("loot")["search_seconds"]
 	var tuning: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/player.json"))
 	for place: String in PLACES:
 		var left := _marks("Search" + place)
 		var here := _mark("Place" + place)
-		var seconds := left.size() * SECONDS_PER_SEARCH
+		var seconds := left.size() * search_seconds
 		var count := left.size()
 		while not left.is_empty():
 			var nearest := 0

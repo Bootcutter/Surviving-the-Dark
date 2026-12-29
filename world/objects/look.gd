@@ -436,6 +436,29 @@ func _tin(size: Vector3, color: Color, _variant: int) -> void:
 		_tube("metal", STEEL, Vector3(0, y * size.y, 0), radius * 1.04, size.y * 0.08, Basis.IDENTITY, -1.0, 14)
 
 
+func _carton(size: Vector3, _color: Color, _variant: int) -> void:
+	_fit("cardboard_box_01", Vector3.ZERO, size)
+
+
+func _first_aid(size: Vector3, color: Color, _variant: int) -> void:
+	_box("metal", color, Vector3.ZERO, size)
+	for arm: Vector2 in [Vector2(0.45, 0.14), Vector2(0.14, 0.45)]:
+		_box("cloth", Color(0.7, 0.1, 0.08), Vector3(0, size.y / 2.0, 0), Vector3(size.z * arm.x, 0.012, size.z * arm.y))
+	_box("metal", DARK, Vector3(0, 0, size.z / 2.0), Vector3(size.x * 0.3, 0.03, 0.02))
+
+
+func _jerrycan(size: Vector3, color: Color, _variant: int) -> void:
+	var body := size.y * 0.84
+	_box("metal", color, Vector3(0, body / 2.0 - size.y / 2.0, 0), Vector3(size.x, body, size.z))
+	for side: float in [-1.0, 1.0]:
+		for turn: float in [-0.7, 0.7]:
+			_box("metal", color * 0.8, Vector3(0, -size.y * 0.08, side * size.z / 2.0), Vector3(size.x * 0.8, 0.03, 0.015), Basis(Vector3.BACK, turn))
+	_box("metal", color * 0.8, Vector3(-size.x * 0.1, size.y * 0.47, 0), Vector3(size.x * 0.5, size.y * 0.06, 0.03))
+	for x: float in [-0.32, 0.12]:
+		_box("metal", color * 0.8, Vector3(x * size.x, size.y * 0.4, 0), Vector3(0.03, size.y * 0.14, 0.03))
+	_tube("metal", DARK, Vector3(size.x * 0.36, size.y * 0.42, 0), 0.03, size.y * 0.16)
+
+
 func _panel_door(size: Vector3, color: Color, _variant: int) -> void:
 	_box("wood", color * 1.3, Vector3.ZERO, size)
 	for y: float in [-0.24, 0.24]:

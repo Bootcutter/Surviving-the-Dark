@@ -33,7 +33,7 @@ Double-click `play.cmd`, then host a game or join one by address. To try both si
 - **Over the internet:** the host's router must forward UDP port 24842 to the host's computer, and friends join with the host's public address. Everyone needs the same version.
 - **Server without a player:** `tools\godot\<console exe> --headless --path . -- --server`
 
-Choose "Small town" to walk the town layout, or "Test room" to try carrying and fighting. The test room keeps 4 attackers alive, and in the town 6 keep coming for the base; `play.cmd --attackers=0` turns them off. The base's boards are tuned in `data/base.json`, movement in `data/player.json`, fighting in `data/combat.json` and `data/attackers.json`; restart the game after changing them.
+Choose "Small town" to walk the town layout, or "Test room" to try carrying and fighting. The test room keeps 4 attackers alive, and in the town 6 keep coming for the base; `play.cmd --attackers=0` turns them off. The base's boards are tuned in `data/base.json`, what can be found in town in `data/loot.json`, movement in `data/player.json`, fighting in `data/combat.json` and `data/attackers.json`; restart the game after changing them.
 
 ## Build and test
 

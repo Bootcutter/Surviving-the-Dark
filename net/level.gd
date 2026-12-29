@@ -3,10 +3,18 @@ extends RefCounted
 ## Finds the shared things in a map. Host and clients load the same map, so the
 ## order in the scene gives each thing the same number everywhere.
 
+class SearchSpot:
+	var place := ""  # Such as Market
+	var at := Vector3.ZERO
+	var searched := false
+
+
 var root: Node3D
 var items: Array[Item] = []
 var doors: Array[Door] = []
 var boards: Array[Boards] = []
+var searches: Array[SearchSpot] = []
+var stockroom := Rect2()  ## On the ground, x and z
 var spawns: Array[Vector3] = []
 var attacker_spawns: Array[Vector3] = []
 var raid_goals: Array[Vector3] = []  ## Just inside each boarded opening
@@ -16,7 +24,42 @@ var cell_size := 0.1  ## Detail of the walkable map; large maps need a coarser o
 func _init(map: String) -> void:
 	root = (load(map) as PackedScene).instantiate()
 	cell_size = root.get_meta("walk_cell_size", 0.1)
+	stockroom = root.get_meta("stockroom", Rect2())
 	_collect(root)
+
+
+## Adds supplies to the map. Nobody sees them until they are found. Host and
+## clients must add the same kinds in the same order.
+func add_supplies(kinds: PackedStringArray, simulated: bool) -> void:
+	var specs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	for kind in kinds:
+		var item := Item.create(specs[kind])
+		item.simulated = simulated
+		item.net_id = items.size()
+		items.append(item)
+		root.add_child(item)
+		item.pick_up(false)
+
+
+## The search spot next to someone, if it was not searched yet.
+func find_search(place: Vector3, reach: float) -> int:
+	var best := -1
+	for i in searches.size():
+		var distance := searches[i].at.distance_to(place)
+		if distance < reach and not searches[i].searched:
+			best = i
+			reach = distance
+	return best
+
+
+## What lies in the stockroom right now. Only the host may use this between counts.
+func supplies_in_stockroom() -> Dictionary[String, int]:
+	var result: Dictionary[String, int] = {}
+	for item in items:
+		var spot := Vector2(item.global_position.x, item.global_position.z)
+		if item.place == Item.Place.WORLD and not item.gives.is_empty() and stockroom.has_point(spot):
+			result[item.gives] = result.get(item.gives, 0) + item.amount
+	return result
 
 
 func _collect(node: Node) -> void:
@@ -35,5 +78,10 @@ func _collect(node: Node) -> void:
 		attacker_spawns.append(node.position)
 	elif node is Marker3D and node.name.begins_with("JobBarricade"):
 		raid_goals.append(node.position)
+	elif node is Marker3D and node.name.begins_with("Search"):
+		var spot := SearchSpot.new()
+		spot.place = node.name.trim_prefix("Search").rstrip("0123456789")
+		spot.at = node.position
+		searches.append(spot)
 	for child in node.get_children():
 		_collect(child)
