@@ -5,9 +5,11 @@ extends Node3D
 
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.1
+const HEAD_SIZE := 0.7  ## The pack has cartoon heads
 const PEOPLE := "res://art/kenney/people/"
 
 static var _shared_moves: AnimationLibrary
+static var _shared_body: ArrayMesh
 
 var slot := 0
 var path := MotionPath.new()
@@ -41,7 +43,7 @@ static func create(player_slot: int, player_name: String) -> Puppet:
 	puppet.name = "Puppet%d" % player_slot
 	puppet.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	puppet.add_child(puppet._model)
-	puppet._dress(Color.from_hsv(fmod(player_slot * 0.382, 1.0), 0.42, 0.66))
+	puppet._dress(Color.from_hsv(fmod(player_slot * 0.382, 1.0), 0.4, 0.4))
 	puppet._name = Label3D.new()
 	puppet._name.text = player_name
 	puppet._name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -64,18 +66,62 @@ func _dress(shirt: Color) -> void:
 	while above != person:
 		place = above.transform * place
 		above = above.get_parent() as Node3D
-	var top := (person.transform * place * _bones.get_bone_global_rest(_bones.find_bone("Head_end"))).origin.y
+	var chin := _bones.get_bone_global_rest(_bones.find_bone("Head")).origin
+	var crown := _bones.get_bone_global_rest(_bones.find_bone("Head_end")).origin
+	var top := (person.transform * place * chin.lerp(crown, HEAD_SIZE)).y
 	person.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * STAND_HEIGHT / top), Vector3.ZERO) * person.transform
 	var clothes := ShaderMaterial.new()
 	clothes.shader = load("res://world/player/clothes.gdshader")
 	clothes.set_shader_parameter("skin", load(PEOPLE + ("survivorMaleB.png" if slot % 2 else "survivorFemaleA.png")))
 	clothes.set_shader_parameter("shirt", shirt)
 	for mesh: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+		if _shared_body == null:
+			_shared_body = _mark_head(mesh)
+		mesh.mesh = _shared_body
 		mesh.material_override = clothes
 	_moves.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_moves.add_animation_library("", _library())
 	person.add_child(_moves)
 	_moves.play("idle")
+
+
+## Stores in the vertex colour how much a point belongs to the head (red) and how
+## high on the head it is (green), so the shader can dress everything else.
+static func _mark_head(source: MeshInstance3D) -> ArrayMesh:
+	var bones := source.get_node(source.skeleton) as Skeleton3D
+	var head: Array[int] = []
+	for bind in source.skin.get_bind_count():
+		var bone_name := String(source.skin.get_bind_name(bind))
+		if bone_name.is_empty():
+			bone_name = bones.get_bone_name(source.skin.get_bind_bone(bind))
+		if bone_name.begins_with("Head"):
+			head.append(bind)
+	var result := ArrayMesh.new()
+	for surface in source.mesh.get_surface_count():
+		var arrays := source.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var owners: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var each := owners.size() / points.size()
+		var share := PackedFloat32Array()
+		var lowest := INF
+		var highest := -INF
+		for i in points.size():
+			var sum := 0.0
+			for k in each:
+				if owners[i * each + k] in head:
+					sum += weights[i * each + k]
+			share.append(sum)
+			if sum > 0.9:
+				lowest = minf(lowest, points[i].y)
+				highest = maxf(highest, points[i].y)
+		var colors := PackedColorArray()
+		for i in points.size():
+			colors.append(Color(share[i], clampf(inverse_lerp(lowest, highest, points[i].y), 0.0, 1.0), 0))
+		arrays[Mesh.ARRAY_COLOR] = colors
+		var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if each == 8 else 0
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	return result
 
 
 static func _library() -> AnimationLibrary:
@@ -124,6 +170,7 @@ func _pose(delta: float, carrying: bool) -> void:
 	else:
 		_moves.play("idle", 0.2)
 	_moves.advance(delta)
+	_bones.set_bone_pose_scale(_bones.find_bone("Head"), Vector3.ONE * HEAD_SIZE)
 	var low := inverse_lerp(STAND_HEIGHT, CROUCH_HEIGHT, _height)
 	_figure.position.y = -0.42 * low
 	if low > 0.0:

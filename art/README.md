@@ -18,6 +18,8 @@ All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): no permis
 
 Only the files we use are here. To change them, unpack the packs into one folder, one subfolder each, and run `tools/make_from_packs.gd` as its header says. Add a row here for every new pack, and check that its licence allows sharing the files.
 
+Since WP-38 the houses, cars, trees and most furniture are our own again, because the packs looked too cartoonish. Their files stay until the realistic models are in.
+
 ## Our own
 
 - `textures`: brick, sheet, metal, tile and cloth, from `tools/make_textures.js`.

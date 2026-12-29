@@ -15,15 +15,17 @@ const SURFACES := {
 const SNOW := Color(0.93, 0.95, 1.0)
 const DARK := Color(0.16, 0.17, 0.2)
 const STEEL := Color(0.6, 0.63, 0.67)
+const WOOD := Color(0.62, 0.46, 0.32)
+const GOODS: Array[Color] = [
+	Color(0.7, 0.3, 0.25), Color(0.35, 0.5, 0.62), Color(0.75, 0.65, 0.35), Color(0.45, 0.55, 0.38), Color(0.72, 0.68, 0.6),
+]
 const KENNEY := "res://art/kenney/"
-const HOUSES: Array[String] = ["a", "h", "c", "j", "e", "i", "o"]
 
 static var _materials: Dictionary[String, StandardMaterial3D] = {}
 static var _meshes: Dictionary[String, ArrayMesh] = {}
 static var _cube: Array = []  # One box, stretched for every part that is a box
 
 static var _models: Dictionary[String, Array] = {}
-static var _town: Array[StandardMaterial3D] = []
 
 var _parts: Dictionary[Material, Array] = {}
 var _frame := Transform3D.IDENTITY
@@ -32,12 +34,17 @@ var _flipped := false
 var _repaint: Material  # Replaces the material of the next model
 
 
+## Everything is a little greyer and dirtier than the colour it was given.
+static func grim(color: Color) -> Color:
+	return Color.from_hsv(color.h, color.s * 0.62, color.v * 0.8, color.a)
+
+
 ## Things that move carry their texture along; the rest share one world grid.
 static func material(surface: String, color: Color, moves := false) -> StandardMaterial3D:
 	var key := "%s %s %s" % [surface, color.to_html(), moves]
 	if not _materials.has(key):
 		var result := StandardMaterial3D.new()
-		result.albedo_color = color
+		result.albedo_color = grim(color)
 		if surface == "glass":
 			result.roughness = 0.12
 			result.metallic = 0.3
@@ -199,92 +206,176 @@ func _row(file: String, size: Vector3, double := false) -> void:
 
 ## The model already holds the roof, so it stands taller than its box.
 func _house(size: Vector3, color: Color, variant: int) -> void:
-	if _town.is_empty():
-		for i in 4:
-			var paint := StandardMaterial3D.new()
-			paint.albedo_texture = load(KENNEY + "houses/town%d.png" % i)
-			paint.roughness = 0.9
-			_town.append(paint)
-	# The four parts of town have blue, green, sand and red houses.
-	var tone := 0 if color.b > color.r else 1 if color.g > color.r else 2 if color.g / color.r > 0.8 else 3
-	_repaint = _town[tone]
-	var tall := size.y + 1.6
-	_fit("houses/building-type-" + HOUSES[variant % HOUSES.size()], Vector3(0, 0.8, 0), Vector3(size.x, tall, size.z), 2 if variant % 2 else 0)
-	_repaint = null
+	var h := size / 2.0
+	variant %= 3
+	_box(["wood", "brick", "plaster"][variant], color, Vector3.ZERO, size)
+	_box("snow", SNOW, Vector3(0, -h.y + 0.12, 0), Vector3(size.x + 0.5, 0.24, size.z + 0.5))
+	var floors := 2 if size.y > 6.0 else 1
+	for side in 4:
+		_frame = Transform3D(Basis(Vector3.UP, side * PI / 2.0), Vector3.ZERO)
+		var width := size.x if side % 2 == 0 else size.z
+		var out := h.z if side % 2 == 0 else h.x
+		for level in floors:
+			var y := -h.y + 1.7 + level * 2.9
+			for i in 3:
+				var x := (i - 1) * width * 0.31
+				if i == 1 and level == 0 and side == variant:
+					_box("wood", Color(0.85, 0.85, 0.82), Vector3(x, -h.y + 1.1, out), Vector3(1.2, 2.2, 0.12))
+					_box("wood", Color(0.4, 0.28, 0.2), Vector3(x, -h.y + 1.05, out + 0.03), Vector3(0.98, 2.1, 0.12))
+					_box("concrete", STEEL, Vector3(x, -h.y + 0.15, out + 0.1), Vector3(1.6, 0.3, 0.36))
+					continue
+				_box("wood", Color(0.88, 0.88, 0.85), Vector3(x, y, out), Vector3(1.4, 1.5, 0.12))
+				_box("glass", Color(0.13, 0.17, 0.22), Vector3(x, y, out + 0.02), Vector3(1.16, 1.26, 0.12))
+				_box("snow", SNOW, Vector3(x, y - 0.75, out + 0.08), Vector3(1.5, 0.1, 0.24))
+				if (i * 5 + side * 3 + level + variant) % 4 == 0:  # Boarded up
+					for board in 3:
+						_box("wood", WOOD, Vector3(x, y - 0.42 + board * 0.42, out + 0.1), Vector3(1.6, 0.24, 0.05), Basis(Vector3.BACK, 0.12 * (board - 1)))
+				else:
+					_box("wood", Color(0.88, 0.88, 0.85), Vector3(x, y, out + 0.05), Vector3(0.07, 1.26, 0.1))
 
 
 ## Drawn by the house below it.
-func _none(_size: Vector3, _color: Color, _variant: int) -> void:
-	pass
-
-
-func _fence(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("survival/fence-fortified", size)
+func _fence(size: Vector3, color: Color, _variant: int) -> void:
+	var s := _lengthwise(size)
+	var count := roundi(s.x / 0.25)
+	for i in count:
+		var tall := s.y - (0.12 if i % 3 == 1 else 0.0)
+		_box("wood", color * (1.15 if i % 2 else 1.4), Vector3((i + 0.5) / count * s.x - s.x / 2.0, (tall - s.y) / 2.0, 0), Vector3(0.24, tall, 0.05))
+	for y: float in [-0.55, 0.55]:
+		_box("wood", color, Vector3(0, y, 0), Vector3(s.x, 0.1, s.z))
 
 
 func _pine(size: Vector3, _color: Color, variant: int) -> void:
-	var file: String = "winter/tree-snow-" + ["a", "b", "c"][variant % 3]
-	var own: Vector3 = (_model(file)[1] as AABB).size
-	var tall := size.y + (variant % 4) * 0.7
-	_fit(file, Vector3(0, (tall - size.y) / 2.0, 0), own * tall / own.y, variant % 4)
+	var foot := -size.y / 2.0
+	_tube("wood", Color(0.42, 0.32, 0.26), Vector3(0, foot + 1.2, 0), size.x / 2.0, 2.4, Basis.IDENTITY, -1.0, 8)
+	var tall := size.y + variant % 3 * 0.9
+	for i in 4:
+		var radius := 2.0 - i * 0.42
+		var y := foot + 1.9 + i * (tall - 2.4) / 4.0
+		_tube("cloth", Color(0.2, 0.33, 0.27), Vector3(0, y + 0.8, 0), radius, 1.9, Basis.IDENTITY, 0.12, 9)
+		_tube("snow", SNOW, Vector3(0, y + 1.22, 0), radius * 0.68, 1.26, Basis.IDENTITY, 0.08, 9)
 
 
-func _car(size: Vector3, _color: Color, variant: int) -> void:
-	_fit("cars/hatchback-sports" if variant % 2 else "cars/sedan-sports", Vector3.ZERO, _lengthwise(size), 1 if variant % 3 else 3)
+func _car(size: Vector3, color: Color, variant: int) -> void:
+	var s := _lengthwise(size)
+	var foot := -s.y / 2.0
+	_box("metal", color, Vector3(0, foot + 0.6, 0), Vector3(s.x, 0.52, s.z))
+	_box("metal", color, Vector3(-0.15, foot + 1.38, 0), Vector3(1.9, 0.1, s.z * 0.8))
+	_box("glass", Color(0.12, 0.15, 0.2), Vector3(-0.15, foot + 1.1, 0), Vector3(2.0, 0.52, s.z * 0.82))
+	for end: float in [-1.0, 1.0]:  # Sloping windscreens
+		_box("glass", Color(0.12, 0.15, 0.2), Vector3(-0.15 + end * 1.1, foot + 1.07, 0), Vector3(0.08, 0.72, s.z * 0.78), Basis(Vector3.BACK, end * 0.75))
+	for x: float in [-1.32, 1.32]:
+		for z: float in [-1.0, 1.0]:
+			var lie := Basis(Vector3.RIGHT, PI / 2.0)
+			_tube("cloth", DARK, Vector3(x, foot + 0.33, z * (s.z / 2.0 - 0.1)), 0.33, 0.24, lie)
+			_tube("metal", STEEL, Vector3(x, foot + 0.33, z * (s.z / 2.0 + 0.01)), 0.18, 0.06, lie)
+	for end: float in [-1.0, 1.0]:
+		_box("metal", DARK, Vector3(end * s.x / 2.0, foot + 0.42, 0), Vector3(0.14, 0.16, s.z * 0.96))
+		for z: float in [-0.62, 0.62]:
+			_box("glass", Color(0.9, 0.88, 0.75) if end > 0.0 else Color(0.6, 0.1, 0.08), Vector3(end * s.x / 2.0, foot + 0.68, z), Vector3(0.06, 0.15, 0.3))
+	_box("snow", SNOW, Vector3(-0.15, foot + 1.5, 0), Vector3(1.94, 0.18, s.z * 0.82))
+	_box("snow", SNOW, Vector3(1.55 if variant % 2 else -1.6, foot + 0.9, 0), Vector3(1.0, 0.12, s.z * 0.92))
 
 
 ## Two rows back to back, so nobody can look through.
-func _shelf(size: Vector3, _color: Color, variant: int) -> void:
-	_row("furniture/bookcaseOpen", size, true)
-	var s := Vector3(maxf(size.x, size.z), size.y, minf(size.x, size.z))
-	_box("wood", Color(0.62, 0.5, 0.4), Vector3.ZERO, Vector3(s.x, s.y, 0.05))
-	for end: float in [-0.5, 0.5]:
-		_box("wood", Color(0.62, 0.5, 0.4), Vector3(end * (s.x - 0.04), 0, 0), Vector3(0.04, s.y, s.z))
-	for i in 1 + variant % 3:
-		var x := fposmod(variant * 0.37 + i * 0.41, 1.0) * (s.x - 0.8) - (s.x - 0.8) / 2.0
-		_fit("furniture/cardboardBoxClosed", Vector3(x, s.y / 2.0 + 0.17, 0), Vector3(0.5, 0.34, minf(0.45, s.z)))
+func _shelf(size: Vector3, color: Color, variant: int) -> void:
+	var s := _lengthwise(size)
+	var foot := -s.y / 2.0
+	_box("wood", color * 0.75, Vector3.ZERO, Vector3(s.x, s.y, 0.04))
+	var bays := maxi(1, roundi(s.x / 1.6))
+	for i in bays + 1:
+		_box("metal", STEEL, Vector3((float(i) / bays - 0.5) * (s.x - 0.06), 0, 0), Vector3(0.06, s.y, s.z))
+	var levels := maxi(2, roundi(s.y / 0.55))
+	var dice := RandomNumberGenerator.new()
+	dice.seed = variant * 97 + int(s.x * 10.0)
+	for level in levels + 1:
+		var y := foot + 0.08 + level * (s.y - 0.1) / levels
+		_box("wood", color, Vector3(0, y, 0), Vector3(s.x, 0.04, s.z))
+		if level == levels:
+			break
+		for i in int(s.x / 0.42):  # Mostly picked clean
+			for side: float in [-1.0, 1.0]:
+				if dice.randf() > 0.3:
+					continue
+				var tall := dice.randf_range(0.14, 0.32)
+				var at := Vector3((i + 0.6) * 0.42 - s.x / 2.0, y + 0.02 + tall / 2.0, side * s.z * 0.26)
+				var tint := GOODS[dice.randi() % GOODS.size()]
+				if dice.randf() < 0.4:
+					_tube("metal", tint, at, minf(0.08, s.z * 0.2), tall, Basis.IDENTITY, -1.0, 8)
+				else:
+					_box("cloth", tint, at, Vector3(0.28, tall, s.z * 0.4))
 
 
-func _table(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("furniture/table", size)
+func _table(size: Vector3, color: Color, _variant: int) -> void:
+	var h := size / 2.0
+	_box("wood", color, Vector3(0, h.y - 0.04, 0), Vector3(size.x, 0.08, size.z))
+	_box("wood", color * 0.8, Vector3(0, h.y - 0.14, 0), Vector3(size.x - 0.16, 0.12, size.z - 0.16))
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			_box("wood", color * 0.8, Vector3(x * (h.x - 0.09), -0.04, z * (h.z - 0.09)), Vector3(0.09, size.y - 0.08, 0.09))
 
 
-func _desk(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("furniture/desk", size)
+func _desk(size: Vector3, color: Color, variant: int) -> void:
+	_table(size, color, variant)
+	_box("wood", color * 0.9, Vector3(size.x / 2.0 - 0.3, -0.05, 0), Vector3(0.42, size.y - 0.2, size.z - 0.14))
 
 
-func _counter(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("furniture/kitchenCabinet", size)
+func _counter(size: Vector3, color: Color, _variant: int) -> void:
+	var s := _lengthwise(size)
+	_box("wood", color * 1.1, Vector3(0, -0.04, 0), Vector3(s.x - 0.08, s.y - 0.08, s.z - 0.1))
+	_box("metal", STEEL, Vector3(0, s.y / 2.0 - 0.03, 0), Vector3(s.x, 0.06, s.z))
+	_doors(s - Vector3(0.08, 0.16, 0.1), color, 0.8)
 
 
-func _cupboard(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("furniture/bookcaseClosedDoors", size)
+func _cupboard(size: Vector3, color: Color, _variant: int) -> void:
+	var s := _lengthwise(size)
+	_box("wood", color, Vector3.ZERO, s)
+	_doors(s, color, 0.8)
 
 
 func _fridge(size: Vector3, _color: Color, _variant: int) -> void:
 	_row("furniture/kitchenFridge", size)
 
 
-func _bunk(size: Vector3, _color: Color, variant: int) -> void:
-	_fit("furniture/bedBunk", Vector3.ZERO, _lengthwise(size), 1 if variant % 2 else 3)
+func _bunk(size: Vector3, color: Color, variant: int) -> void:
+	var s := _lengthwise(size)
+	var h := s / 2.0
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			_box("metal", STEEL * 0.8, Vector3(x * (h.x - 0.03), 0, z * (h.z - 0.03)), Vector3(0.06, s.y, 0.06))
+	for y: float in [-h.y + 0.35, h.y - 0.3]:
+		_bedding(s, y, color if variant else Color(0.5, 0.42, 0.45))
 
 
 func _bed(size: Vector3, _color: Color, _variant: int) -> void:
-	_fit("furniture/bedSingle", Vector3.ZERO, _lengthwise(size), 1)
+	var s := _lengthwise(size)
+	for x: float in [-1.0, 1.0]:
+		_box("metal", STEEL, Vector3(x * (s.x / 2.0 - 0.03), 0.08, 0), Vector3(0.05, s.y + 0.16, s.z))
+	_bedding(s, s.y / 2.0 - 0.12, Color(0.75, 0.82, 0.85))
 
 
 func _barrel(size: Vector3, _color: Color, _variant: int) -> void:
 	_fit("survival/barrel", Vector3.ZERO, size)
 
 
-func _stove(size: Vector3, _color: Color, _variant: int) -> void:
-	_row("furniture/kitchenStove", size)
-	_tube("metal", DARK, Vector3(size.x / 2.0 - 0.2, size.y / 2.0 + 1.2, -size.z / 2.0 + 0.15), 0.09, 2.4)
+func _stove(size: Vector3, color: Color, _variant: int) -> void:
+	var h := size / 2.0
+	_box("metal", color, Vector3.ZERO, size)
+	_box("metal", DARK, Vector3(0, -0.05, h.z + 0.01), Vector3(size.x * 0.6, size.y * 0.5, 0.05))
+	for x: float in [-0.35, 0.35]:
+		_tube("metal", DARK, Vector3(x, h.y + 0.02, 0.05), 0.2, 0.05)
+	_tube("metal", DARK, Vector3(h.x - 0.2, h.y + 1.2, -h.z + 0.15), 0.09, 2.4)
 
 
 func _radio(size: Vector3, color: Color, variant: int) -> void:
 	_desk(size, color, variant)
-	_fit("furniture/radio", Vector3(-0.2, size.y / 2.0 + 0.2, 0), Vector3(0.6, 0.4, 0.24), 2 if _flipped else 0)
+	var y := size.y / 2.0
+	_box("metal", Color(0.32, 0.38, 0.34), Vector3(-0.2, y + 0.2, 0), Vector3(0.7, 0.4, 0.4))
+	_box("glass", Color(0.85, 0.7, 0.35), Vector3(-0.3, y + 0.27, 0.2), Vector3(0.3, 0.12, 0.03))
+	for x: float in [-0.35, -0.2, -0.05]:
+		_tube("metal", DARK, Vector3(x, y + 0.1, 0.21), 0.04, 0.04, Basis(Vector3.RIGHT, PI / 2.0))
+	_tube("metal", STEEL, Vector3(0.1, y + 0.75, -0.1), 0.01, 0.8, Basis(Vector3.BACK, -0.15), -1.0, 6)
+	_box("metal", DARK, Vector3(0.4, y + 0.06, 0.1), Vector3(0.1, 0.12, 0.1))
 
 
 # Our own buildings and landmarks
@@ -412,3 +503,30 @@ func _crate(size: Vector3, color: Color, _variant: int) -> void:
 			_box("wood", color * 0.72, Vector3(a * (h.x - beam / 2.0), 0, b * (h.z - beam / 2.0)), Vector3(beam, size.y, beam))
 			_box("wood", color * 0.72, Vector3(0, a * (h.y - beam / 2.0), b * (h.z - beam / 2.0)), Vector3(size.x, beam, beam))
 			_box("wood", color * 0.72, Vector3(b * (h.x - beam / 2.0), a * (h.y - beam / 2.0), 0), Vector3(beam, beam, size.z))
+
+
+func _roof(size: Vector3, _color: Color, variant: int) -> void:
+	var s := _lengthwise(size)
+	var rise := s.z * 0.27
+	_box("wood", Color(0.5, 0.42, 0.36), Vector3.ZERO, Vector3(s.x - 0.3, s.y, s.z - 0.3))
+	var gable := PrismMesh.new()
+	gable.size = Vector3(s.z - 0.8, rise - 0.1, s.x - 0.8)
+	_add("wood", Color(0.62, 0.55, 0.48), gable, Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0, s.y / 2.0 + rise / 2.0 - 0.05, 0)))
+	var tilt := atan2(rise, s.z / 2.0)
+	var slope := Vector2(rise, s.z / 2.0).length() + 0.12
+	for side: float in [-1.0, 1.0]:
+		var turn := Basis(Vector3.RIGHT, side * tilt)
+		var middle := Vector3(0, s.y / 2.0 + rise / 2.0, side * s.z / 4.0)
+		_box("wood", Color(0.34, 0.27, 0.25), middle, Vector3(s.x, 0.14, slope), turn)
+		_box("snow", SNOW, middle + turn * Vector3(0, 0.15, 0), Vector3(s.x - 0.06, 0.2, slope - 0.04), turn)
+	if variant != 0:
+		var at := Vector3(s.x * 0.28, rise * 0.9 + 0.2, s.z * 0.12)
+		_box("brick", Color(0.6, 0.36, 0.3), at, Vector3(0.8, 1.8, 0.8))
+		_box("snow", SNOW, at + Vector3(0, 0.95, 0), Vector3(0.9, 0.14, 0.9))
+
+
+func _bedding(s: Vector3, y: float, color: Color) -> void:
+	_box("metal", STEEL * 0.8, Vector3(0, y - 0.1, 0), Vector3(s.x, 0.06, s.z))
+	_box("cloth", Color(0.85, 0.83, 0.78), Vector3(0, y, 0), Vector3(s.x - 0.08, 0.16, s.z - 0.06))
+	_box("cloth", color, Vector3(0.22, y + 0.04, 0), Vector3(s.x * 0.68, 0.14, s.z - 0.02))
+	_box("cloth", Color(0.92, 0.91, 0.88), Vector3(-s.x / 2.0 + 0.3, y + 0.12, 0), Vector3(0.34, 0.1, s.z * 0.62))

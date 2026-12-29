@@ -21,7 +21,7 @@ const looks = {
   Snow: 'snow', Drift: 'snow', Street: 'asphalt', Floor: 'concrete', Ceiling: 'plaster', Inner: 'plaster',
   BaseWall: 'stone', SchoolWall: 'brick', MarketWall: 'sheet', WorkshopWall: 'sheet', PetrolWall: 'plaster',
   PharmacyWall: 'plaster', PoliceWall: 'concrete', ShedWall: 'wood', Brickworks: 'brick', Bank: 'concrete', Bridge: 'wood',
-  House: 'house', Roof: 'none', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
+  House: 'house', Roof: 'roof', Fence: 'fence', Tree: 'pine', Car: 'car', StuckCar: 'car',
   TowerLeg: 'post', CanopyLeg: 'post', BellPost: 'post', WaterTank: 'tank', Silo: 'tank', Chimney: 'stack', Mast: 'mast',
   Shelf: 'shelf', LowShelf: 'shelf', TallShelf: 'shelf', BookShelf: 'shelf', Pantry: 'shelf', PartsRack: 'shelf', FuelRack: 'shelf', ColdRack: 'shelf',
   KitchenTable: 'table', LongTable: 'table', CanteenTable: 'table', Workbench: 'table', Desk: 'table', TeacherDesk: 'desk', OfficeDesk: 'desk', RadioDesk: 'radio',
@@ -96,7 +96,7 @@ function door(axis, fixed, middle, group = 'Base') {
 }
 function lamp(x, z, range = 9, group = 'Base') {
   counts.Lamp = (counts.Lamp || 0) + 1;
-  nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="${group}"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.86, 0.66, 1)\nlight_energy = 1.4\nomni_range = ${range}\n`);
+  nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="${group}"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.68, 0.38, 1)\nlight_energy = 1.9\nomni_range = ${range}\n`);
 }
 
 // Ground and streets
@@ -389,17 +389,23 @@ const scene = `[gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/objects/grey_box.gd" id="box"]
 [ext_resource type="Script" path="res://world/objects/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/snowfall.gd" id="snowfall"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
-background_color = Color(0.68, 0.74, 0.8, 1)
+background_color = Color(0.27, 0.31, 0.36, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.82, 0.9, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.5, 0.6, 0.74, 1)
+ambient_light_energy = 0.42
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.68, 0.74, 0.8, 1)
-fog_density = 0.0025
+fog_light_color = Color(0.27, 0.31, 0.36, 1)
+fog_density = 0.009
+glow_enabled = true
+glow_intensity = 0.5
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.8
 ssao_enabled = true
 ssao_radius = 1.2
 ssao_intensity = 1.6
@@ -412,8 +418,12 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.75, 0.6, 0)
-light_color = Color(1, 0.93, 0.84, 1)
+light_color = Color(0.66, 0.76, 0.92, 1)
+light_energy = 0.45
 shadow_enabled = true
+
+[node name="Snowfall" type="GPUParticles3D" parent="."]
+script = ExtResource("snowfall")
 
 ${groups.map((g) => `[node name="${g}" type="Node3D" parent="."]\n`).join('\n')}
 ${nodes.join('\n')}`;

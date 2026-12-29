@@ -20,6 +20,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Licensed asset packs are fine for buildings, props and textures; characters are made for this game (2026-12-29) | Adjusted to our style guide. Nothing is bought without asking the owner |
 | Basic textures and models come before the first three places (2026-12-29) | WP-36, a simple first pass made by our own scripts. The plan's rule on final art stands |
 | Use free libraries for models and textures (2026-12-29) | WP-37, asked for by the owner after seeing WP-36. Only packs whose licence allows public redistribution |
+| The look is dark, serious survival, not cartoonish or humorous (2026-12-29) | Said after seeing WP-37. Dusk, fog, snow, worn surfaces, normal body proportions. Replaces "stylised, low detail" as the direction for WP-24 |
 
 ## Open
 
@@ -28,7 +29,7 @@ Work continues on the recommendation until the owner decides.
 | Question | Current recommendation |
 | --- | --- |
 | Engine | Godot 4, with a pass/fail test in M1; Unreal 5 if it fails |
-| Visual style | Stylised, low detail |
+| How realistic | Grim and believable, but not photorealistic, which keeps Godot suitable. Photorealism would point to Unreal |
 | Importance of guns | Rare and simple; mostly melee |
 | Medium and large maps | Only the small map is in the first version until the small one is fun; sizes and player ranges to be set then |
 | Threat | "Infected" is a placeholder |
