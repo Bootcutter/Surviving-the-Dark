@@ -56,7 +56,7 @@ Taking someone in has to be a real gamble: often worth it, never safe. These are
 | Morale | +4 when a stranger is rescued, as in the plan |
 | A goal | One group goal is to shelter five strangers, and some secret goals need people too |
 
-**What a person costs you:** 1 food a day, one of 8 beds, and the risk that they are bitten, lazy, a thief or hunted by someone.
+**What a person costs you:** 1 food every night, or half on rations, one of 8 beds, and the risk that they are bitten, lazy, a thief or hunted by someone.
 
 **What turning someone away costs you**
 
@@ -64,10 +64,16 @@ Taking someone in has to be a real gamble: often worth it, never safe. These are
 | --- | --- | --- |
 | Someone at home sees or hears it | −3 | Strangers who hear of it trust you less |
 | You gave them food or a coat first | 0 | They may repay it |
-| The colony has no food for tonight | −1 | People understand, but do not like it |
+| The colony has no food for tonight, or is on rations | −1 | People understand, but do not like it |
 | Nobody knows | 0 | It can still come out: see The other version |
 
 So a refusal costs less than an unfed person (−5), and a hungry colony has a good reason to say no. A full base with full shelves does not.
+
+**Rations** (the owner's idea, 2026-12-30; the thread that builds the rules owns the details). Everyone who eats in the base needs 1 food a night. On rations, 1 food feeds two, at a smaller loss of morale than starving. For the events this means:
+
+- Each person you take in brings rations closer, which is the main reason to hesitate at the door.
+- Letting in a guest while people are on rations makes NPCs grumble, and *Under the mattress* becomes more likely.
+- Rations while the shelves are full look suspicious. Someone may be setting food aside.
 
 **Good or bad?** About 40% are real helpers, 35% freeloaders and 25% trouble. The signs let a careful player do better than that. How you treat people matters as well: a well-treated freeloader starts to work more, and a hungry helper may stop.
 
