@@ -4,7 +4,7 @@ A real-time, first-person 3D co-op survival game for 2-10 players. The group def
 
 This is an original game. The board game Dead of Winter inspired its mood only: names, setting, characters, text, rules and art are our own.
 
-**Status:** M0 Foundations. The Godot 4.8 project opens, tests and builds, but there is no gameplay yet. The engine is confirmed or replaced at the end of M1.
+**Status:** M0 Foundations. You can walk around a grey test room, carry items and use a door. There is no multiplayer or survival gameplay yet. The engine is confirmed or replaced at the end of M1.
 
 ## Where things are
 
@@ -24,6 +24,10 @@ This is an original game. The board game Dead of Winter inspired its mood only: 
 1. Download Godot 4.8 (standard version) from [godotengine.org](https://godotengine.org/download/windows).
 2. Unzip both `.exe` files into `tools/godot/` in this folder. Git ignores that folder.
 3. To open the project, start Godot, choose Import and pick `project.godot`.
+
+## Play
+
+Double-click `play.cmd`. Movement speeds, reach and stamina are in `data/player.json`; restart the game after changing them.
 
 ## Build and test
 

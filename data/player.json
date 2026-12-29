@@ -1,0 +1,21 @@
+{
+  "walk_speed": 3.5,
+  "sprint_speed": 5.6,
+  "crouch_speed": 1.7,
+  "carry_speed": 2.8,
+  "acceleration": 28.0,
+  "stand_height": 1.8,
+  "crouch_height": 1.1,
+  "stand_eye_height": 1.65,
+  "crouch_eye_height": 0.95,
+  "crouch_change_speed": 5.0,
+  "stamina_max": 100.0,
+  "stamina_drain_per_second": 14.0,
+  "stamina_recovery_per_second": 20.0,
+  "stamina_recovery_delay": 0.8,
+  "stamina_needed_to_start_sprint": 15.0,
+  "reach": 2.2,
+  "drop_distance": 1.1,
+  "pocket_slots": 4,
+  "mouse_sensitivity": 0.0022
+}

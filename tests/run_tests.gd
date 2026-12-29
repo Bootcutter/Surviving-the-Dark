@@ -7,7 +7,11 @@ const UNIT_DIR := "res://tests/unit"
 
 
 func _initialize() -> void:
-	quit(_run())
+	_start.call_deferred()
+
+
+func _start() -> void:
+	quit(await _run())
 
 
 func _run() -> int:
@@ -27,7 +31,8 @@ func _run() -> int:
 				continue
 			total += 1
 			var test: RefCounted = script.new()
-			test.call(test_name)
+			test.set("tree", self)
+			await test.call(test_name)
 			var failures: Array[String] = test.get("failures")
 			if failures.is_empty():
 				print("ok   %s %s" % [file, test_name])

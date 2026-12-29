@@ -18,4 +18,6 @@
 
 **Tests to add:** movement states, and pick up, carry and drop.
 
-**Handover notes:**
+**Handover notes:** Run `play.cmd`. The player only reads `PlayerCommands`, so WP-03 can send commands from the network. The tests in `tests/unit/test_player.gd` play the room the same way. Choices the plan doesn't cover: no jumping, doors can be opened while carrying, and carrying has its own slower walking speed.
+
+**Known gaps:** no gamepad or key rebinding, no sounds, and the owner has not yet approved the feel.

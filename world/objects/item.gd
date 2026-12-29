@@ -1,0 +1,49 @@
+@tool
+class_name Item
+extends RigidBody3D
+## Something a player can take. Small items go in a hidden pocket; a large one
+## is held in both hands where everyone can see it.
+
+@export var label := "Item"
+@export var large := false
+@export var size := Vector3(0.2, 0.2, 0.2)
+@export var color := Color(0.8, 0.6, 0.3)
+
+
+func _ready() -> void:
+	BoxParts.build(self, size, color)
+	_set_solid(true)
+	if Engine.is_editor_hint():
+		freeze = true
+
+
+func prompt(_player: Player) -> String:
+	return ("Carry %s" if large else "Take %s") % label
+
+
+func interact(player: Player) -> void:
+	player.take(self)
+
+
+func pick_up(shown: bool) -> void:
+	freeze = true
+	visible = shown
+	_set_solid(false)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+func put_down(spot: Transform3D) -> void:
+	global_transform = spot
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	reset_physics_interpolation()
+	visible = true
+	_set_solid(true)
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	freeze = false
+
+
+func _set_solid(solid: bool) -> void:
+	var own_layer := Player.LAYER_LARGE_ITEM if large else Player.LAYER_SMALL_ITEM
+	collision_layer = own_layer if solid else 0
+	collision_mask = 13 if solid else 0  # World, large and small items
