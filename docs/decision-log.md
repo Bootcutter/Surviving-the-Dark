@@ -15,6 +15,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Colony morale matters | NPC acts should mostly result from player actions |
 | Small, medium and large maps, starting with small (2026-12-29) | The small map is designed for about 4 players. The plan describes one town |
 | Repository: github.com/Bootcutter/Surviving-the-Dark (2026-12-29) | Public |
+| Work runs from a backlog based on the production plan (2026-12-29) | See [backlog](backlog.md). New and changed features go there first |
 
 ## Open
 
@@ -31,7 +32,3 @@ Work continues on the recommendation until the owner decides.
 | Solo mode | Practice only, no betrayer |
 | Hosting | Player-hosted, plus a separate server for large groups |
 | Game name | "Surviving the Dark", from the repository name, is used as the working title |
-
-## Ideas
-
-None yet.

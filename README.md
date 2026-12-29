@@ -10,7 +10,7 @@ This is an original game. The board game Dead of Winter inspired its mood only: 
 
 | Folder | Contents |
 | --- | --- |
-| [docs/](docs/) | [Production plan](docs/production-plan.md), [decision log](docs/decision-log.md), work package briefs, data schemas |
+| [docs/](docs/) | [Production plan](docs/production-plan.md), [backlog](docs/backlog.md), [decision log](docs/decision-log.md), work package briefs, data schemas |
 | [rules/](rules/) | Roles, stock, morale, trust, events, win logic |
 | [world/](world/) | Player, combat, attackers, NPC bodies, interaction |
 | [net/](net/) | Host, join, sync, voice, reconnect |
@@ -47,5 +47,4 @@ Making a standalone `.exe` also needs Godot's export templates, a separate 1.35 
 
 ## Next steps
 
-1. Review the open decisions in the [decision log](docs/decision-log.md).
-2. [WP-02: first-person movement](docs/briefs/WP-02-first-person-movement.md). [WP-06: rules core](docs/briefs/WP-06-rules-core.md) can run alongside it.
+See the [backlog](docs/backlog.md).

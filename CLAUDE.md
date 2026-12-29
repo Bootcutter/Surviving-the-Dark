@@ -1,8 +1,9 @@
 # Instructions for agents
 
-Read `docs/production-plan.md` and `docs/decision-log.md` before starting. The plan is the source of truth for scope, mechanics and acceptance criteria; a newer entry in the decision log overrides it.
+Read `docs/backlog.md`, `docs/production-plan.md` and `docs/decision-log.md` before starting. The plan is the baseline for scope, mechanics, milestones and acceptance criteria; a newer entry in the decision log overrides it. The backlog says what to work on next and how; follow its "How we work" section.
 
-- Work only on the assigned brief in `docs/briefs/`. Log other ideas in the decision log under Ideas.
+- Build only what is in the backlog. Put new or changed features there before writing code, and other ideas under Proposed.
+- Update the package's status in the backlog when you start, hand over and finish.
 - Follow "Architecture rules" and "Rules for every agent" in the plan. Changing an architecture rule needs the owner's approval.
 - Keep balance numbers and content in `data/`, never in code.
 - `rules/` must run and be tested without a 3D scene.
