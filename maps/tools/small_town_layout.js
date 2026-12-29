@@ -26,7 +26,8 @@ function sign(text, at, size = 1) {
   nodes.push(`[node name="Sign${counts.Sign}" type="Label3D" parent="Signs"]\nposition = ${vector(at)}\npixel_size = ${0.012 * size}\nbillboard = 2\nmodulate = Color(1, 0.95, 0.8, 1)\noutline_size = 14\nfont_size = 64\ntext = "${text}"\n`);
 }
 
-// A hollow building. Openings: [side n/s/e/w, offset along the wall, width].
+// A hollow building. Openings: [side n/s/e/w, offset along the wall, width,
+// height of the sill for a window].
 function shell(group, name, x, z, w, d, h, color, openings, roof = true) {
   const thick = 0.3, top = 2.6;
   const wall = (side) => {
@@ -40,8 +41,9 @@ function shell(group, name, x, z, w, d, h, color, openings, roof = true) {
         alongX ? [to - from, high - low, thick] : [thick, high - low, to - from], color);
     };
     let from = -length / 2;
-    for (const [, at, width] of openings.filter((o) => o[0] === side).sort((a, b) => a[1] - b[1])) {
+    for (const [, at, width, sill = 0] of openings.filter((o) => o[0] === side).sort((a, b) => a[1] - b[1])) {
       piece(from, at - width / 2, 0, h);
+      piece(at - width / 2, at + width / 2, 0, sill);
       piece(at - width / 2, at + width / 2, Math.min(top, h), h);
       from = at + width / 2;
     }
@@ -52,12 +54,12 @@ function shell(group, name, x, z, w, d, h, color, openings, roof = true) {
 }
 
 // One straight inside wall along x or z, with openings [middle, width].
-function inner(axis, fixed, from, to, openings, h = 3.2) {
+function inner(axis, fixed, from, to, openings, h = 3.2, group = 'Base') {
   const color = [0.62, 0.64, 0.66];
   const piece = (a, b, low, high) => {
     if (b - a < 0.05) return;
     const mid = (a + b) / 2, y = (low + high) / 2;
-    box('Base', 'Inner', axis === 'x' ? [mid, y, fixed] : [fixed, y, mid],
+    box(group, 'Inner', axis === 'x' ? [mid, y, fixed] : [fixed, y, mid],
       axis === 'x' ? [b - a, high - low, 0.2] : [0.2, high - low, b - a], color);
   };
   let at = from;
@@ -68,14 +70,14 @@ function inner(axis, fixed, from, to, openings, h = 3.2) {
   }
   piece(at, to, 0, h);
 }
-function door(axis, fixed, middle) {
+function door(axis, fixed, middle, group = 'Base') {
   counts.Door = (counts.Door || 0) + 1;
   const at = axis === 'x' ? [middle - 0.7, 0, fixed] : [fixed, 0, middle - 0.7];
-  nodes.push(`[node name="Door${counts.Door}" type="AnimatableBody3D" parent="Base"]\nposition = ${vector(at)}\n${axis === 'x' ? 'rotation = Vector3(0, 1.570796, 0)\n' : ''}script = ExtResource("door")\nsize = Vector3(0.08, 2.15, 1.34)\n`);
+  nodes.push(`[node name="Door${counts.Door}" type="AnimatableBody3D" parent="${group}"]\nposition = ${vector(at)}\n${axis === 'x' ? 'rotation = Vector3(0, 1.570796, 0)\n' : ''}script = ExtResource("door")\nsize = Vector3(0.08, 2.15, 1.34)\n`);
 }
-function lamp(x, z, range = 9) {
+function lamp(x, z, range = 9, group = 'Base') {
   counts.Lamp = (counts.Lamp || 0) + 1;
-  nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="Base"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.86, 0.66, 1)\nlight_energy = 1.4\nomni_range = ${range}\n`);
+  nodes.push(`[node name="Lamp${counts.Lamp}" type="OmniLight3D" parent="${group}"]\nposition = ${vector([x, 2.9, z])}\nlight_color = Color(1, 0.86, 0.66, 1)\nlight_energy = 1.4\nomni_range = ${range}\n`);
 }
 
 // Ground and streets
@@ -171,24 +173,104 @@ mark('JobCrate', [4.6, 0.1, 5]); mark('JobBell', [-3.2, 0.1, -1.9]); mark('JobRa
 for (const [x, z] of [[-10, -8.5], [-0.5, -9.4], [9.5, -8.5], [-10, -3], [-10, 2.7], [-10, 9], [1, 0], [1, 7.5], [11, -3], [11, 2], [11, 9]]) lamp(x, z);
 for (const [text, x, z] of [['KITCHEN', -10, -8.5], ['STOCKROOM', 0, -5.5], ['GENERATOR', 9.5, -8.5], ['SLEEPING', -10, 2.7], ['LOCKERS', -10, 9], ['SICK BAY', 11, 2], ['TOOLS', 11, 9]]) sign(text, [x, 2.6, z], 0.28);
 
-// Places. Their insides are WP-22 and WP-23.
+// Places. The insides of the first three are below; the others are WP-23.
 const place = (name, x, z, w, d, h, color, openings, door) => {
   shell('Places', name, x, z, w, d, h, color, openings);
   keep(x, z, w, d, 5);
   mark(`Place${name}`, [door[0], 0.1, door[1]]);
 };
-place('Petrol', 150, 24, 14, 10, 4, [0.72, 0.36, 0.28], [['n', 0, 2.4], ['s', 4, 1.4]], [150, 17.8]);
+place('Petrol', 150, 24, 14, 10, 4, [0.72, 0.36, 0.28], [['n', 0, 2.4], ['s', 4, 1.4], ['n', -4.6, 3.4, 0.9], ['n', 4.6, 3.4, 0.9], ['e', -2, 3.5, 0.9], ['w', -2, 3.5, 0.9]], [150, 17.8]);
 box('Places', 'Canopy', [150, 5.2, 11], [18, 0.5, 9], [0.8, 0.42, 0.32]);
 for (const x of [143, 157]) box('Places', 'CanopyLeg', [x, 2.5, 11], [0.5, 5, 0.5], [0.6, 0.6, 0.6]);
 for (const x of [147, 153]) box('Places', 'Pump', [x, 0.8, 11], [0.7, 1.6, 1.1], [0.85, 0.75, 0.3]);
 keep(150, 11, 20, 12, 3);
-place('School', -88, -128, 40, 30, 8, [0.68, 0.5, 0.42], [['e', 0, 3], ['w', 8, 1.6], ['s', -12, 1.6]], [-66.8, -128]);
-place('Market', -140, -52, 36, 26, 6, [0.42, 0.58, 0.44], [['s', 0, 5], ['n', 12, 1.6], ['w', 0, 3]], [-140, -37.8]);
+place('School', -88, -128, 40, 30, 8, [0.68, 0.5, 0.42], [['e', 0, 3], ['w', 8, 1.6], ['s', -12, 1.6], ['n', -13.5, 5, 1], ['n', -0.5, 5, 1], ['s', 16, 4, 1]], [-66.8, -128]);
+place('Market', -140, -52, 36, 26, 6, [0.42, 0.58, 0.44], [['s', 0, 5], ['n', 12, 1.6], ['w', 0, 3], ['s', -10, 8, 0.9], ['s', 10, 8, 0.9]], [-140, -37.8]);
 place('Pharmacy', -94, 96, 14, 12, 4, [0.4, 0.62, 0.66], [['e', 0, 1.6]], [-85.8, 96]);
 place('Police', 98, -125, 24, 20, 7, [0.34, 0.42, 0.62], [['w', 0, 2.4], ['n', 6, 1.4]], [84.8, -125]);
 place('Workshop', 112, 98, 28, 22, 6, [0.62, 0.52, 0.32], [['w', 0, 4], ['e', -6, 1.6]], [96.8, 98]);
 sign('PETROL', [150, 7.5, 11], 1.5); sign('SCHOOL', [-68, 10, -128], 1.5); sign('MARKET', [-140, 8, -39], 1.5);
 sign('PHARMACY', [-87, 6, 96], 1.5); sign('POLICE', [86, 9, -125], 1.5); sign('WORKSHOP', [98, 8, 98], 1.5);
+
+// Insides. Search* marks are where things can be found, Lurk* marks are where
+// attackers may wait, and Shelter* marks are where a stranger may hide.
+function fit(name, h) {
+  let spots = 0, lurkers = 0;
+  return {
+    wall: (axis, fixed, from, to, openings) => inner(axis, fixed, from, to, openings, h, 'Places'),
+    door: (axis, fixed, middle) => door(axis, fixed, middle, 'Places'),
+    thing: (part, x, z, w, high, d, color) => box('Places', part, [x, high / 2, z], [w, high, d], color),
+    search: (list) => list.forEach(([x, z]) => mark(`Search${name}${spots++}`, [x, 0.1, z])),
+    lurk: (list) => list.forEach(([x, z]) => mark(`Lurk${name}${lurkers++}`, [x, 0.1, z])),
+    lamps: (list) => list.forEach(([x, z]) => lamp(x, z, 10, 'Places')),
+    floor: (x, z, w, d) => box('Places', 'Floor', [x, 0.012, z], [w, 0.024, d], [0.5, 0.5, 0.5], false),
+  };
+}
+const grey = [0.8, 0.82, 0.84];
+
+// Petrol station: big windows and low shelves, so you see out and are seen.
+{
+  const p = fit('Petrol', 4);
+  p.floor(150, 24, 13.7, 9.7);
+  p.wall('x', 25.5, 143.15, 156.85, [[146, 1.4]]); // Shop / back rooms
+  p.wall('z', 151, 25.5, 28.85, [[27.2, 1.4]]); // Office / store
+  p.door('x', 25.5, 146);
+  for (const x of [152.5, 155]) p.thing('LowShelf', x, 22.6, 0.5, 1.2, 3.2, wood);
+  p.thing('Till', 145.5, 22.4, 0.8, 1, 3, steel); p.thing('Fridge', 148.5, 25, 2, 2, 0.6, grey);
+  p.thing('OfficeDesk', 144.2, 28.2, 1.6, 0.8, 0.8, wood); p.thing('Files', 148.5, 28.5, 1.4, 1.9, 0.5, steel);
+  p.thing('PartsRack', 156.4, 27.2, 0.6, 2, 2.5, steel); p.thing('Crate', 152, 28.2, 1.2, 1, 1, wood);
+  p.thing('StuckCar', 144.5, 14.5, 4.3, 1.5, 1.8, [0.35, 0.4, 0.5]); p.thing('Bin', 147, 30.3, 1.6, 1.1, 1, steel);
+  p.search([[151.6, 22], [153.75, 22.6], [156, 22.6], [144.4, 22.4], [148.5, 24.1], [144.2, 27.2], [148.5, 27.6],
+    [155.5, 27.4], [152, 27.1], [147, 12.2], [153, 12.2], [144.5, 13], [147, 31.5]]);
+  p.lurk([[150, 21], [147, 27], [150, 14], [155, 32]]);
+  p.lamps([[150, 22], [147, 27.2], [154, 27.2]]);
+}
+
+// School: a corridor with rooms on both sides. You rarely see past a doorway.
+{
+  const p = fit('School', 3.2);
+  p.floor(-88, -128, 39.7, 29.7);
+  box('Places', 'Ceiling', [-88, 3.3, -128], [39.7, 0.2, 29.7], [0.6, 0.6, 0.6]);
+  p.wall('x', -130, -107.85, -68.15, [[-101, 1.4], [-88, 1.4], [-74, 1.4]]); // Classrooms and library / corridor
+  p.wall('x', -126, -107.85, -68.15, [[-98, 2.4], [-87, 1.4], [-79, 1.4], [-72, 1.4]]); // Corridor / canteen, kitchen, nurse, office
+  p.wall('z', -95, -142.85, -130, [[-141, 1.4]]); p.wall('z', -82, -142.85, -130, [[-133, 1.4]]);
+  p.wall('z', -92, -126, -113.15, [[-118, 1.4]]); p.wall('z', -82, -126, -113.15, []);
+  p.wall('z', -76, -126, -113.15, [[-116, 1.4]]);
+  for (const x of [-101, -88, -74]) p.door('x', -130, x);
+  p.door('x', -126, -87); p.door('x', -126, -79);
+  for (const left of [-104.5, -91.5]) for (let i = 0; i < 3; i++) for (const z of [-139.5, -137, -134.5]) p.thing('Desk', left + i * 3, z, 1.2, 0.75, 0.6, wood);
+  p.thing('Cupboard', -107.4, -136.5, 0.7, 2, 2, wood); p.thing('TeacherDesk', -98, -141.8, 1.8, 0.8, 0.8, wood);
+  p.thing('Cupboard', -88.5, -142.4, 2.4, 2, 0.7, wood); p.thing('TeacherDesk', -93.5, -133, 1.8, 0.8, 0.8, wood);
+  for (const z of [-140, -137.2, -134.4]) p.thing('BookShelf', -75.5, z, 8, 2.2, 0.5, wood);
+  p.thing('SchoolLockers', -94.5, -129.6, 5, 1.9, 0.5, steel);
+  p.thing('Vending', -107.4, -124.8, 0.8, 1.9, 1.2, [0.7, 0.3, 0.28]);
+  for (const [x, z] of [[-104.5, -122.6], [-104.5, -117], [-96.5, -122.6], [-96.5, -115.5]]) p.thing('CanteenTable', x, z, 3, 0.8, 1, wood);
+  p.thing('Counter', -87, -113.7, 7, 0.95, 0.8, steel); p.thing('Fridge', -82.7, -118, 0.9, 2, 1.6, grey); p.thing('Pantry', -87, -120, 4, 2.2, 0.6, wood);
+  p.thing('NurseBed', -80.9, -115, 1, 0.7, 2.1, grey); p.thing('NurseCabinet', -81.5, -121, 0.6, 1.9, 1.6, grey);
+  p.thing('OfficeDesk', -71.5, -118, 2, 0.8, 0.9, wood); p.thing('Files', -68.6, -122, 0.6, 1.9, 2, steel);
+  p.search([[-106.4, -136.5], [-98, -140.8], [-88.5, -141.4], [-93.5, -132], [-77, -138.6], [-73, -135.8], [-75, -141.4],
+    [-94.5, -128.6], [-106.3, -124.8], [-88.5, -114.7], [-83.8, -118], [-87, -121], [-80.5, -121], [-71.5, -116.9], [-69.6, -122]]);
+  p.lurk([[-101, -119.5], [-85, -136]]);
+  mark('ShelterSchool', [-69.8, 0.1, -141.4]);
+  p.lamps([[-101.5, -136.5], [-88.5, -136.5], [-75, -136], [-101, -128], [-88, -128], [-75, -128], [-100, -119.5], [-87, -117], [-79, -119], [-72, -119.5]]);
+}
+
+// Market: tall shelves in a big hall, and a cold store with one way out.
+{
+  const p = fit('Market', 3.2);
+  p.floor(-140, -52, 35.7, 25.7);
+  p.wall('x', -58, -157.85, -122.15, [[-150, 1.4], [-134, 1.4]]); // Cold store and loading room / hall
+  p.wall('z', -141, -64.85, -58, []); // Cold store / loading room
+  p.door('x', -58, -150); p.door('x', -58, -134);
+  for (const x of [-153, -148.5, -144, -136, -131.5, -127]) for (const z of [-52.4, -46.4]) p.thing('TallShelf', x, z, 0.7, 2, 4.6, wood);
+  for (const x of [-146, -134]) p.thing('Checkout', x, -41.5, 1, 1, 2, steel);
+  p.thing('ColdRack', -154, -64.3, 5, 2.2, 0.7, grey); p.thing('ColdRack', -145, -64.3, 4, 2.2, 0.7, grey); p.thing('ColdRack', -157.4, -60.5, 0.7, 2.2, 2, grey);
+  p.thing('Pallet', -137, -62, 1.6, 1.4, 1.6, wood); p.thing('Pallet', -124, -60.5, 1.6, 1.4, 1.4, wood);
+  p.search([[-152, -52], [-152, -46], [-147.5, -52], [-143, -46], [-135, -52], [-135, -46], [-130.5, -46], [-126, -52],
+    [-144.9, -41.5], [-132.9, -41.5], [-154, -63.3], [-145, -63.3], [-156.4, -60.5], [-137, -60.6], [-125.5, -60.5]]);
+  p.lurk([[-150.7, -49], [-146.2, -46], [-140, -50], [-133.8, -49], [-129.3, -53], [-125, -44], [-148, -61], [-130, -62]]);
+  p.lamps([[-151, -49], [-140, -49], [-129, -49], [-150, -61.5], [-132, -61.5]]);
+}
 
 // A disused railway bank cuts off the north. Four ways through.
 const gaps = [[-150, 4], [-60, 14], [8, 3], [75, 14]];

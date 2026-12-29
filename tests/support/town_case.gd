@@ -50,3 +50,11 @@ func _route(from: Vector3, to: Vector3) -> float:
 
 func _clear(from: Vector3, to: Vector3) -> bool:
 	return Combat.is_clear(world.find_world_3d(), from, to)
+
+
+## True if nothing solid is at this point.
+func _is_free(spot: Vector3) -> bool:
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = spot
+	query.collision_mask = 1
+	return world.find_world_3d().direct_space_state.intersect_point(query, 1).is_empty()

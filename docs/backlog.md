@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**On hold (owner, 2026-12-29):** WP-04 stays in Review. The owner chose to continue with the town layout (WP-20) and then the base layout (WP-21); nothing else starts until the owner says so.
+**Now (owner, 2026-12-29):** the fighting, town and base are accepted for now. Basic textures and models (WP-36) come first, then the first three places (WP-22). The proposals below still wait for the owner.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -15,7 +15,7 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-01 | M0 | [Project setup, tests, automatic check](briefs/WP-01-project-setup.md) | None | Done |
 | WP-02 | M1 | [First-person movement and interaction](briefs/WP-02-first-person-movement.md) | WP-01 | Done; feel approved by the owner 2026-12-29 |
 | WP-03 | M1 | [Hosting, joining and sync](briefs/WP-03-hosting-and-sync.md) | WP-02 | Done; accepted by the owner 2026-12-29 |
-| WP-04 | M1 | [One attacker type, melee, damage, revive](briefs/WP-04-first-attacker.md) | WP-03 | Review: waiting for the owner to judge how fighting feels |
+| WP-04 | M1 | [One attacker type, melee, damage, revive](briefs/WP-04-first-attacker.md) | WP-03 | Done; accepted by the owner for now, 2026-12-29 |
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Ready |
 | WP-07 | M2 | Data schemas and content validator | WP-06 | Waiting |
@@ -40,9 +40,9 @@ Added at the owner's request on 2026-12-29. The plan allows no final art before 
 
 | ID | Milestone | Work | Depends on | Size | Accepted when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Done; accepted by the owner for now, 2026-12-29. Merges to `main` with WP-04, which it builds on |
-| WP-21 | M2 | [**Base layout.**](briefs/WP-21-base-layout.md) Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Review: waiting for the owner to walk through it |
-| WP-22 | M2 | **First three places.** Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Ready |
+| WP-20 | M2 | [**Town layout.**](briefs/WP-20-town-layout.md) Streets, blocks, landmarks, shortcuts and hiding places for the small map, in plain shapes | WP-02 | M | Every place is a 30-60 second walk from the base; players can find their way without a map; some spots cannot be seen from the base | Done; accepted by the owner for now, 2026-12-29 |
+| WP-21 | M2 | [**Base layout.**](briefs/WP-21-base-layout.md) Stockroom, kitchen, sleeping area, sick bay, generator, lockers, meeting bell and 6 entrances | WP-20 | M | One player cannot watch every entrance or the whole stockroom; every base job in the plan has its spot | Done; accepted by the owner for now, 2026-12-29 |
+| WP-22 | M2 | [**First three places.**](briefs/WP-22-first-places.md) Petrol station, school and market, each with its own layout and risk | WP-20 | M | Each can be searched in 2-3 minutes and matches its row in the plan | Paused: built on its branch, continues after WP-36 |
 | WP-23 | M4 | **Other three places.** Pharmacy, police station and workshop | WP-22 | M | As WP-22; the police station has locked rooms that need parts or two players | Waiting |
 | WP-24 | M2 | **Style guide.** One page on shapes, colours, light, materials and level of detail, with a few test images | None | S | The owner picks the visual style, which is still an open decision | Ready |
 | WP-25 | M2 | **Placeholder body and basic animations.** One simple jointed figure: walk, sprint, crouch, carry, search, repair, strike, fall, help up | WP-04 | M | From 15 m away, players can tell what someone is doing. The betrayal test needs this, because suspicion comes from what you saw | Waiting |

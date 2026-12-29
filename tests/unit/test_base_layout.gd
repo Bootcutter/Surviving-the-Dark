@@ -14,13 +14,6 @@ func _open_doors() -> void:
 	await wait_ticks(3)
 
 
-func _is_free(spot: Vector3) -> bool:
-	var query := PhysicsPointQueryParameters3D.new()
-	query.position = spot
-	query.collision_mask = 1
-	return world.find_world_3d().direct_space_state.intersect_point(query, 1).is_empty()
-
-
 func _standing_spots() -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	for x in range(-29, 30):
