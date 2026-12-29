@@ -207,14 +207,14 @@ func test_shelter_goal() -> void:
 func test_scaling() -> void:
 	var rules := MatchRules.load_data("match")
 	# Players: urgent jobs, a demand of 6, attackers on nights 1 and 5, openings.
-	var expected := {4: [3, 6, 9, 21, 2], 7: [5, 11, 16, 37, 3], 10: [6, 15, 23, 53, 4]}
+	var expected := {4: [3, 6, 15, 35, 2], 7: [5, 11, 27, 62, 3], 10: [6, 15, 38, 88, 4]}
 	for players: int in expected:
 		var scaling := Scaling.new(rules, players)
 		check_equal(
 			[scaling.urgent_jobs(), scaling.amount(6), scaling.attackers(1), scaling.attackers(5), scaling.openings_attacked()],
 			expected[players], "%d players" % players
 		)
-	check_equal(Scaling.new(rules, 4).attackers(1, 3), 12, "noise adds attackers")
+	check_equal(Scaling.new(rules, 4).attackers(1, 3), 18, "noise adds attackers")
 	check_equal(Scaling.new(rules, 10).waves(53), [40, 13] as Array[int], "never more than 40 at once")
 	check_equal(MatchRules.new(7, "stockpile", 1).goal_needs, {"food": 35, "fuel": 18}, "goals scale")
 
@@ -234,9 +234,9 @@ func test_demands_shrink_when_players_leave() -> void:
 func test_noise_lasts_a_day() -> void:
 	var rules := _match()
 	rules.make_noise(4)
-	check_equal(rules.attackers_tonight(), 13, "noise brings more")
+	check_equal(rules.attackers_tonight(), 19, "noise brings more")
 	rules.advance(DAY)
-	check_equal(rules.attackers_tonight(), 12, "the second night, quiet again")
+	check_equal(rules.attackers_tonight(), 20, "the second night, quiet again")
 
 
 func test_every_crisis_and_goal_is_usable() -> void:
@@ -245,3 +245,17 @@ func test_every_crisis_and_goal_is_usable() -> void:
 			check(kind in Stock.KINDS, "%s needs %s" % [id, kind])
 	for id: String in MatchRules.load_data("group_goals"):
 		check(MatchRules.new(4, id, 1).goal["type"] in ["deliver", "stockpile", "shelter"], id)
+
+
+func test_nights_bring_more_of_the_dangerous_kinds() -> void:
+	var scaling := Scaling.new(MatchRules.load_data("match"), 4)
+	var before := [0, 0]
+	for day in range(1, 6):
+		var total := scaling.attackers(day)
+		var kinds := scaling.kinds_of(total, day)
+		var now := [kinds.count("runner"), kinds.count("brute")]
+		print("     night %d: %d attackers, %d runners, %d brutes" % [day, total, now[0], now[1]])
+		check_equal(kinds.size(), total, "everyone is some kind")
+		check(now[0] > before[0] and now[1] >= before[1] and now[1] > 0, "more each night")
+		check(kinds.count("walker") > total / 2, "most are walkers")
+		before = now

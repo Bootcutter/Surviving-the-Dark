@@ -6,7 +6,7 @@ What we work on, in order. The [production plan](production-plan.md) is the base
 
 ## Work packages
 
-**Now (owner, 2026-12-30):** the first playable match (WP-08, WP-09, WP-39) is in `main` as a base to evaluate. What confused the owner in the first playtest comes before roles: WP-40, then WP-41 and WP-42. The proposals below still wait for the owner.
+**Now (owner, 2026-12-30):** the first playable match (WP-08, WP-09, WP-39) is in `main` as a base to evaluate. What the owner found too easy or confusing in the first playtest comes before roles: WP-43, then WP-40, WP-41, WP-42 and WP-44. The proposals below still wait for the owner.
 
 Take the first item marked Ready, unless the owner picks another.
 
@@ -18,18 +18,20 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-04 | M1 | [One attacker type, melee, damage, revive](briefs/WP-04-first-attacker.md) | WP-03 | Done; accepted by the owner for now, 2026-12-29 |
 | WP-05 | M1 | Automated test clients for load and stability | WP-03 | Partly built in WP-03; the 60-minute run is left |
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Done; no screen for it yet, that comes with WP-09 |
-| WP-07 | M2 | Data schemas and content validator | WP-06 | Ready |
+| WP-07 | M2 | Data schemas and content validator. **Changed:** the event schema must allow actions in the world as triggers, such as handing something over, leading someone out or ignoring them for a while, and not only a list of choices | WP-06 | Ready |
 | WP-08 | M2 | [Put the small map together:](briefs/WP-08-supplies.md) item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Done; accepted by the owner as a base to evaluate, 2026-12-30 |
 | WP-09 | M2 | [Base jobs, warmth, food, night waves.](briefs/WP-09-day-and-night.md) **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Done; accepted by the owner as a base to evaluate, 2026-12-30. Difficulty is not judged yet |
-| WP-40 | M2 | [Clear supplies in the base.](briefs/WP-40-clear-supplies.md) A marked shelf for each kind of supply instead of the floor, a board by the crate with the crisis of the day, a board with the stock, and an inventory screen where you drag things into the crate | WP-09 | In progress |
+| WP-40 | M2 | [Clear supplies in the base.](briefs/WP-40-clear-supplies.md) A marked shelf for each kind of supply instead of the floor, a board by the crate with the crisis of the day, a board with the stock, and an inventory screen where you drag things into the crate | WP-09 | Ready |
 | WP-41 | M2 | [Spoiled food.](briefs/WP-41-spoiled-food.md) Some food in town is spoiled. It feeds nobody, makes people sick, lowers morale and ruins the crate. Only someone who looks at it in their own inventory can tell | WP-40 | Ready |
 | WP-42 | M2 | Worn gear and slung weapons. Slots for a warm coat, a helmet and a weapon on a sling, all visible to others. Coats slow the cold, helmets soften hits, and a rare, loud rifle can be slung or fired | WP-40 | Ready |
+| WP-43 | M2 | [Tougher zombies and bigger nights.](briefs/WP-43-tougher-nights.md) Runners are fast and frail, brutes slow and sturdy, and more zombies come each night. Only basic looks; the final ones are WP-28 | WP-09 | Review: waiting for the owner to play a night |
+| WP-44 | M2 | Work for those who stay home. Enough useful work by day for 1 or 2 people in a group of 4: reinforce boards beyond their normal strength, improve weapons and worn gear at the workbench, improve the generator so fuel lasts longer, and nurse people who are sick. Cooking, refuelling, treating wounds and boarding up exist already. Staying home stays a choice, and being home alone gives a betrayer an opening | WP-40, WP-41, WP-42 | Waiting |
 | WP-10 | M3 | Roles, secret goals, lockers, end screen | WP-06, WP-07, WP-09 | Waiting |
 | WP-11 | M3 | Betrayer actions and evidence. **Changed:** loosened boards still look whole but break sooner, and leave tool marks for whoever inspects them | WP-10 | Waiting |
 | WP-12 | M3 | Proximity voice, meeting bell, exile vote | WP-03, WP-10 | Waiting |
-| WP-13 | M4 | NPC movement, jobs, traits, witnessing, trust. The owner confirmed on 2026-12-30: NPCs must be kept happy and partly follow their own will | WP-07, WP-09 | Waiting |
+| WP-13 | M4 | NPC movement, jobs, traits, witnessing, trust. The owner confirmed on 2026-12-30: NPCs must be kept happy and partly follow their own will. The proposed events would also need NPCs who can be examined, led, held still and infected | WP-07, WP-09 | Waiting |
 | WP-14 | M4 | Morale, theft, desertion, riots | WP-13 | Waiting |
-| WP-15 | M4 | Event system and first 12 events | WP-07, WP-13 | Waiting |
+| WP-15 | M4 | Event system and first 12 events. **Changed (owner, 2026-12-29):** events happen in the 3D world as much as possible, and are answered by what players do, not in popups. A first list of events is proposed in [pull request 1](https://github.com/Bootcutter/Surviving-the-Dark/pull/1); the list, its suggested order ("The bite" first) and its details are not approved yet | WP-07, WP-13 | Waiting |
 | WP-16 | M5 | Vertical slice: bring the final look together, audio and tutorial. **Changed:** the art work moved to WP-24 and WP-26 to WP-35 | M3 passed, WP-15, WP-26 to WP-32, WP-34, WP-35 | Waiting |
 | WP-17 | M6 | Remaining content and balance passes | WP-11, WP-14, WP-15, WP-16, WP-23, WP-33 | Waiting |
 | WP-18 | M7 | Reconnect, settings, accessibility, release build | WP-10, WP-12 | Waiting |
@@ -75,6 +77,7 @@ Not approved yet. The proposals from 2026-12-29 are **on hold** at the owner's r
 
 | Proposal | Why | From |
 | --- | --- | --- |
+| Zombie bites and infection | The owner wants someone at home to examine NPCs for bites. That needs a new mechanic: a bitten person hides it or does not know, gets worse, and may turn inside the base unless found and treated. It fits "kindness is a gamble" and gives a betrayer something to stay silent about, but it adds a new way to lose. Suggested: NPCs only at first, one check of 5 seconds, medicine cures it early. Suggested place: with or after WP-13. "The bite" in [pull request 1](https://github.com/Bootcutter/Surviving-the-Dark/pull/1) works it out further | Owner, 2026-12-30 |
 | Take over an NPC after death | The owner's idea, worded as "perhaps". Today the dead wait for dawn and return as a new survivor. Instead they could at once take over an NPC in the base, who can do less: for example, fewer pockets, no weapons and no votes. It cuts waiting, and makes every death cost the colony a helper. It changes the plan's rule for dead players and needs WP-13. Suggested: keep the same role and goal, and fall back to waiting for dawn when no NPC is left. Suggested place: after WP-13 | Owner, 2026-12-30 |
 | Shareable Windows build | Friends need the project folder and Godot today, which makes playtests hard to arrange. Suggested place: before M1 closes | Claude, 2026-12-29 |
 | Inner doors that zombies can break | Zombies stop at a closed wooden door inside the base, so hiding behind one is safe for now. Suggested place: WP-09 | Claude, 2026-12-29 |

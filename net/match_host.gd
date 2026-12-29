@@ -14,8 +14,8 @@ var state: Dictionary = {"running": false, "over": false}  ## What everyone may 
 var _night: Dictionary = MatchRules.load_data("night")
 var _warmth: Dictionary = MatchRules.load_data("warmth")
 var _effects: Dictionary = MatchRules.load_data("effects")
-var _incoming: Array[int] = []  # The opening each attacker on its way heads for
-var _waves: Array = []  # [seconds from now, openings]
+var _incoming: Array = []  # [opening, kind] of each attacker on its way
+var _waves: Array = []  # [seconds from now, attackers as above]
 var _spawn_wait := 0.0
 var _next_raider := 0
 var _crated := 0
@@ -166,11 +166,12 @@ func _apply_effects() -> void:
 
 ## Attackers who wait in the town. Nobody sees them appear.
 func _fill_town() -> void:
+	var kinds := rules.scaling.kinds_of(20, rules.day)
 	for place in server.level.lurk_spots:
 		var is_near := func(other: Node3D) -> bool: return other.global_position.distance_to(place) < 25.0
 		var bodies := server.members.values().map(func(member: GameServer.Member) -> Node3D: return member.body)
 		if not bodies.any(is_near) and not server.attackers.any(func(other: Attacker) -> bool: return other.global_position.distance_to(place) < 6.0):
-			server.add_attacker(place)
+			server.add_attacker(place, kinds[_random.randi_range(0, kinds.size() - 1)])
 
 
 func _plan_night() -> void:
@@ -186,11 +187,17 @@ func _plan_night() -> void:
 	openings = openings.slice(0, rules.scaling.openings_attacked())
 	if openings.is_empty():
 		return
+	var kinds := rules.scaling.kinds_of(total, rules.day)
+	for i in range(kinds.size() - 1, 0, -1):
+		var other := _random.randi_range(0, i)
+		var kept := kinds[i]
+		kinds[i] = kinds[other]
+		kinds[other] = kept
 	var count := int(_night["waves"])
 	for wave in count:
-		var heads: Array[int] = []
+		var heads: Array = []
 		for i in range(total * wave / count, total * (wave + 1) / count):
-			heads.append(openings[i % openings.size()])
+			heads.append([openings[i % openings.size()], kinds[i]])
 		_waves.append([wave * float(_night["seconds_between_waves"]), heads])
 
 
@@ -204,8 +211,9 @@ func _send_attackers(delta: float) -> void:
 	var living := server.attackers.filter(func(attacker: Attacker) -> bool: return not attacker.is_dead()).size()
 	if not _incoming.is_empty() and _spawn_wait <= 0.0 and living < rules.most_attackers():
 		_spawn_wait = _night["seconds_between_attackers"]
-		var opening: int = _incoming.pop_front()
-		var attacker := server.add_attacker(_arrival(opening))
+		var next_one: Array = _incoming.pop_front()
+		var opening: int = next_one[0]
+		var attacker := server.add_attacker(_arrival(opening), next_one[1])
 		attacker.is_raider = true
 		attacker.raid(server.level.raid_goals[opening])
 	# One at a time, because planning a way takes a moment.

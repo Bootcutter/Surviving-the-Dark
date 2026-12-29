@@ -397,7 +397,7 @@ func _read_snapshot(buffer: StreamPeerBuffer) -> void:
 		var turn := Basis(Vector3.UP, buffer.get_8() / 127.0 * PI)
 		var bits := buffer.get_u8()
 		if not attackers.has(id):
-			attackers[id] = AttackerPuppet.new()
+			attackers[id] = AttackerPuppet.new(bits >> 5)
 			add_child(attackers[id])
 		attackers[id].last_seen = tick
 		attackers[id].path.add(tick, Transform3D(turn, place), bits)

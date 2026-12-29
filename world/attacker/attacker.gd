@@ -1,11 +1,13 @@
 class_name Attacker
 extends CharacterBody3D
 ## One attacker, run by the host: wanders, notices players, walks to them and
-## swings. Tears down boards on its way. Slow alone, dangerous in groups.
+## swings. Tears down boards on its way. Walkers are slow alone but dangerous in
+## groups; runners are fast and frail, brutes slow and hard to stop.
 
 enum State { WANDER, CHASE, WINDUP, RECOVER, STAGGERED, DEAD }
 
 const LAYER := 32
+const KINDS: Array[String] = ["walker", "runner", "brute"]  ## In the order clients know them
 const THINK_EVERY := 15  ## Ticks between decisions; spread over the group
 const DEAD_TICKS := 90
 const HISTORY := 40
@@ -13,6 +15,7 @@ const HISTORY := 40
 static var _specs: Dictionary = {}
 
 var id := 0
+var kind := 0  ## Index in KINDS
 var state := State.WANDER
 var health := 0.0
 var yaw := 0.0
@@ -39,12 +42,13 @@ var _random := RandomNumberGenerator.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
-static func create(new_id: int, kind := "walker") -> Attacker:
+static func create(new_id: int, kind_name := "walker") -> Attacker:
 	if _specs.is_empty():
 		_specs = JSON.parse_string(FileAccess.get_file_as_string("res://data/attackers.json"))
 	var attacker := Attacker.new()
 	attacker.id = new_id
-	attacker.spec = _specs[kind]
+	attacker.kind = KINDS.find(kind_name)
+	attacker.spec = _specs[kind_name]
 	attacker.health = attacker.spec["health"]
 	attacker.collision_layer = LAYER
 	attacker.collision_mask = 1 | Boards.LAYER_SOLID
@@ -126,7 +130,8 @@ func hurt(damage: float, push: Vector3, stagger: float, by: Node3D) -> void:
 		return
 	health -= damage
 	hurt_count = (hurt_count + 1) % 4
-	_push = push
+	_push = push * float(spec["push_factor"])
+	stagger -= float(spec["poise"])
 	if by is Player:
 		_target = by
 		_unseen = 0.0

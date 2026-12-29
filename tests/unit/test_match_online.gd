@@ -176,12 +176,12 @@ func _skip_to(phase: MatchRules.Phase) -> void:
 
 
 func test_a_night_brings_every_attacker_in_waves() -> void:
-	for players: int in {4: 9, 7: 16, 10: 23}:
+	for players: int in {4: 15, 7: 27, 10: 38}:
 		await _start(players)
 		rig.server.start_match()
 		await _skip_to(MatchRules.Phase.DUSK)
 		game.rules._crate.assign(game.rules.crisis_needs)
-		var wanted: int = {4: 9, 7: 16, 10: 23}[players]
+		var wanted: int = {4: 15, 7: 27, 10: 38}[players]
 		_clear_attackers()
 		for member: GameServer.Member in rig.server.members.values():
 			member.body.health = 100000.0

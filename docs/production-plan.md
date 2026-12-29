@@ -55,8 +55,8 @@ The match adjusts to the number of players at the start. Quantities elsewhere in
 | Betrayers, when present | 1 | 2 | 2 |
 | Urgent jobs at once | 3 | 5 | 6 |
 | Supplies, crisis demands and stockpile goals | ×1 | ×1.75 | ×2.5 |
-| Attackers on night 1, before noise | 9 | 16 | 23 |
-| Attackers on night 5, before noise | 21 | 37 | 53 |
+| Attackers on night 1, before noise | 15 | 27 | 38 |
+| Attackers on night 5, before noise | 35 | 62 | 88 |
 
 No more than 40 attackers are alive at once; the rest arrive in later waves. If players leave mid-match, demands shrink at the next dawn.
 
@@ -157,7 +157,7 @@ The five resources are food, fuel, medicine, parts and weapons. They are physica
 
 Building uses fixed spots only. Free-form construction would add a large amount of work without helping the suspicion.
 
-**Night attack.** Attackers = 6 + 3 × day number + noise made that day, for 4 players, scaled by player count. They come in waves at 2 of the base’s 6 boarded openings for small groups and up to 4 for large ones, so players must split up.
+**Night attack.** Attackers = 10 + 5 × day number + noise made that day, for 4 players, scaled by player count. Most are walkers. Runners are faster than a walking player but frail; brutes are slow, hard to stop and quick to tear down boards. Both become more common each day. (Raised by the owner, 2026-12-30.) They come in waves at 2 of the base’s 6 boarded openings for small groups and up to 4 for large ones, so players must split up.
 
 ### Town locations
 
@@ -176,7 +176,7 @@ Supplies are placed differently each match and do not return, so the group must 
 
 ### Events
 
-Events happen in the world as a sound, a light or a person, and players answer by acting instead of choosing from a menu. Two or three start each day, chosen from those that match the current game state.
+Events happen in the world as a sound, a light or a person, and players answer by acting instead of choosing from a menu or popup. A proposed list of events is in [pull request 1](https://github.com/Bootcutter/Surviving-the-Dark/pull/1). Two or three start each day, chosen from those that match the current game state.
 
 | Event | Choices | Possible results |
 | --- | --- | --- |

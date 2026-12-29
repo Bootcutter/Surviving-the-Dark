@@ -375,8 +375,8 @@ func _run_attackers(delta: float) -> void:
 		_attacker_wait = 0.05 if _next_attacker <= attackers_wanted else attacker_return_seconds
 
 
-func add_attacker(place: Vector3) -> Attacker:
-	var attacker := Attacker.create(_next_attacker)
+func add_attacker(place: Vector3, kind := "walker") -> Attacker:
+	var attacker := Attacker.create(_next_attacker, kind)
 	_next_attacker = _next_attacker % 65535 + 1
 	attacker.position = place
 	attacker.boards = level.boards
@@ -722,7 +722,7 @@ func _send_snapshots() -> void:
 			buffer.put_u16(attacker.id)
 			Wire.put_rough(buffer, attacker.global_position)
 			buffer.put_8(roundi(wrapf(attacker.yaw, -PI, PI) / PI * 127.0))
-			buffer.put_u8(attacker.state | attacker.hurt_count << 3)
+			buffer.put_u8(attacker.state | attacker.hurt_count << 3 | attacker.kind << 5)
 		_transport.send(member.peer, buffer.data_array, false)
 
 

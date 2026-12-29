@@ -232,3 +232,29 @@ func test_everyone_sees_forty_attackers() -> void:
 				if gap > 1.5:
 					check(false, "attacker %d is shown %f m off" % [attacker.id, gap])
 	await _stop()
+
+
+func test_the_three_kinds_differ() -> void:
+	await _start(1)
+	var tuning := _body(0).tuning
+	var kinds: Dictionary[String, Attacker] = {}
+	for i in Attacker.KINDS.size():
+		kinds[Attacker.KINDS[i]] = rig.server.add_attacker(Vector3(-3 + i * 3, 0.05, -6), Attacker.KINDS[i])
+	var runner := kinds["runner"]
+	var brute := kinds["brute"]
+	check(runner.spec["chase_speed"] > tuning["walk_speed"], "a runner catches someone who walks")
+	check(runner.spec["chase_speed"] < tuning["sprint_speed"], "but not someone who sprints")
+	check(runner.health < kinds["walker"].health and brute.health > kinds["walker"].health * 3.0, "frail and sturdy")
+	check(brute.spec["board_damage"] >= kinds["walker"].spec["board_damage"] * 2.0, "a brute tears boards down fast")
+	for kind: String in ["light", "heavy"]:
+		for attacker: Attacker in kinds.values():
+			var strike: Dictionary = _body(0).combat["strikes"][kind]
+			attacker.state = Attacker.State.WINDUP
+			attacker._left = 1.0
+			attacker.hurt(1.0, Vector3.ZERO, strike["stagger"], null)
+			var is_stopped := attacker.state == Attacker.State.STAGGERED
+			check_equal(is_stopped, attacker != brute or kind == "heavy", "%s against %s" % [kind, Attacker.KINDS[attacker.kind]])
+	await wait_ticks(30)
+	for attacker: Attacker in kinds.values():
+		check_equal(rig.clients[0].attackers[attacker.id]._kind, attacker.kind, "clients see which kind it is")
+	await _stop()
