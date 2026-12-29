@@ -29,7 +29,10 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Spoiled food feeds nobody, can make people sick and lowers morale (2026-12-30) | WP-41. It can be dumped in the crate, on purpose or by mistake |
 | Some finds are worn or slung: warm clothes, a helmet, a rifle on a sling (2026-12-30) | WP-42. Adds worn slots to the plan's 4 pockets and one carried item |
 | The first match was too easy: some zombies must be faster, some sturdier, and more must come at night (2026-12-30) | WP-43. Raises the plan's numbers: from 6 + 3 × day to 10 + 5 × day, for 4 players |
-| Events happen in the 3D world as much as possible, not in popups, take cues from the board game's mood, and differ from the crises (2026-12-29) | WP-15. The originality rule stands. The first list of events is a proposal the owner has not seen yet |
+| Events happen in the 3D world as much as possible, not in popups, take cues from the board game's mood, and differ from the crises (2026-12-29) | WP-15. The originality rule stands |
+| Events come in chains: some need earlier ones and bring back the same people (2026-12-29) | WP-13 and WP-15 |
+| All 30 events in the [event list](events.md) stay, built in steps, but the other parts of the game come first (2026-12-29) | WP-15 is on hold until the owner brings events up again |
+| Food must be scarcer, at 1 per person in the base each night, with half rations as a way out (2026-12-29) | The rule of 1 per person existed, but there was too much food in town, so WP-43 cuts that. Half rations are WP-45 |
 | Someone may stay home by day, with enough useful work there (2026-12-30) | WP-44. Asked by the owner as a question; staying home is a choice, not a fixed role |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 

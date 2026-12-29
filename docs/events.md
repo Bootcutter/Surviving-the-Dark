@@ -180,7 +180,7 @@ Someone is calling for help in town.
 | --- | --- | --- |
 | **First** (4) | 8 The bite, then 2 Knocking after dark, 25 The one you sent away, 1 The voice | One complete chain, from the door to the consequence. It builds most of the shared actions |
 | **Early** (8) | 3, 13, 16, 17, 20, 22, 26, 30 | A second complete chain, events out in town, and accusations. With the first 4, these are the 12 events of WP-15 |
-| **Later** (18) | The rest | Added in WP-17, when the first 12 have been played |
+| **Later** (18) | The rest | Added in WP-17, once the other parts of the game are done |
 
 ### Strangers
 
@@ -236,7 +236,7 @@ Each of these needs an earlier choice and says which one it was, by what people 
 
 **Why these 12 come first.** They cover strangers, the base, the town and follow-ups, reuse the same few actions, contain two complete chains, and work with the three places we already have. "Keys on a dead man" can use a locked room at the market until the police station has an inside.
 
-**Five need no NPCs or strangers in their simplest form:** 17, 18, 19, 20 and 22. They could test the event system before WP-13 is finished.
+**Five need no NPCs or strangers in their simplest form:** 17, 18, 19, 20 and 22.
 
 ## Rules that keep it fair
 
@@ -264,4 +264,4 @@ These add to the event rules in the production plan.
 1. WP-13 provides NPCs who can walk, work, be examined and be led.
 2. Build "The bite" first, all the way through and online, and play it before the others.
 3. Complete the other three marked First, then the eight marked Early.
-4. Play them, then return to this list for the ones marked Later.
+4. The ones marked Later are added in WP-17, once the other parts of the game are done.

@@ -176,7 +176,7 @@ Supplies are placed differently each match and do not return, so the group must 
 
 ### Events
 
-Events happen in the world as a sound, a light or a person, and players answer by acting instead of choosing from a menu or popup. A proposed list of events is in [pull request 1](https://github.com/Bootcutter/Surviving-the-Dark/pull/1). Two or three start each day, chosen from those that match the current game state.
+Events happen in the world as a sound, a light or a person, and players answer by acting instead of choosing from a menu or popup. See the [event list](events.md). Two or three start each day, chosen from those that match the current game state.
 
 | Event | Choices | Possible results |
 | --- | --- | --- |
