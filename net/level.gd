@@ -13,6 +13,8 @@ var root: Node3D
 var items: Array[Item] = []
 var doors: Array[Door] = []
 var boards: Array[Boards] = []
+var racks: Array[Rack] = []
+var notice_boards: Array[NoticeBoard] = []
 var searches: Array[SearchSpot] = []
 var jobs: Dictionary[String, Vector3] = {}
 var lurk_spots: Array[Vector3] = []
@@ -88,6 +90,10 @@ func _collect(node: Node) -> void:
 	elif node is Boards:
 		node.net_id = boards.size()
 		boards.append(node)
+	elif node is Rack:
+		racks.append(node)
+	elif node is NoticeBoard:
+		notice_boards.append(node)
 	elif node is Marker3D and node.name.begins_with("Spawn"):
 		spawns.append(node.position)
 	elif node is Marker3D and node.name.begins_with("Attackers"):

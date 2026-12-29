@@ -30,6 +30,7 @@ const CAUSES := {
 	"crisis_solved": "crises were solved", "death": "people died",
 }
 
+var inventory: InventoryScreen
 var _match: Label
 var _tasks: Label
 var _banner: Label
@@ -52,6 +53,9 @@ func _ready() -> void:
 	_cold.modulate = Color(0.55, 0.75, 1.0)
 	_cold.show_percentage = false
 	add_child(_cold)
+	inventory = InventoryScreen.new()
+	inventory.client = client
+	add_child(inventory)
 	_leave.pressed.connect(func() -> void: leave_pressed.emit())
 	if hosting:
 		var addresses: Array[String] = []
@@ -80,12 +84,13 @@ func _add_label(anchor: Vector2, offset: Vector2, size: int) -> Label:
 
 func _process(delta: float) -> void:
 	var player := client.body
+	_open_or_close(player)
 	_show_match(delta)
 	_show_vitals(player, delta)
 	var text := client.notice
 	if text.is_empty() and is_instance_valid(client.look_target):
 		text = client.look_target.prompt(player)
-		if not text.is_empty() and not text.begins_with("["):
+		if not text.is_empty() and text[0] not in "[(":
 			text = "[E] " + text
 	if text.is_empty() and not client.job.is_empty():
 		var needs := Jobs.needs(client.job, client.match_state) if client.match_state["running"] else []
@@ -113,7 +118,26 @@ func _process(delta: float) -> void:
 	_stamina.value = player.stamina
 	_stamina.visible = player.stamina < _stamina.max_value
 	_players.text = "\n".join(client.names.values())
-	_leave.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	var is_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	_leave.visible = not inventory.visible and is_free
+	# The keys are shown until the match starts, and again while the mouse is free.
+	$Controls.visible = not inventory.visible and (is_free or not client.match_state["running"])
+	_tasks.offset_top = 150.0 if $Controls.visible else 60.0
+	for part: CanvasItem in [_tasks, _banner, _prompt, _pockets, _crosshair]:
+		part.modulate.a = 0.0 if inventory.visible else 1.0
+
+
+## Tab opens the inventory anywhere, and the use key opens it at the crate.
+func _open_or_close(player: Player) -> void:
+	var is_playing := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and player.mode == Player.Mode.UP
+	if inventory.visible:
+		if Input.is_action_just_pressed("inventory") or Input.is_action_just_pressed("interact"):
+			inventory.close()
+	elif is_playing and (
+		Input.is_action_just_pressed("inventory")
+		or client.job == "JobCrate" and Input.is_action_just_pressed("interact")
+	):
+		inventory.open()
 
 
 func _show_match(delta: float) -> void:
@@ -138,11 +162,11 @@ func _show_match(delta: float) -> void:
 	]
 	var lines: Array[String] = ["GOAL  %s: %s" % [state["goal"], _progress(state)]]
 	if state["phase"] != "night":
-		lines.append("CRISIS  %s\n%s\nPut %s in the crate before night. In it: %d" % [
-			state["crisis"], state["crisis_text"], _list(state["crisis_needs"]), int(state["crated"])
+		lines.append("CRISIS  %s\nPut %s in the crate before night. Things in it: %d" % [
+			state["crisis"], NoticeBoard.amounts(state["crisis_needs"]), int(state["crated"])
 		])
 	lines.append("TONIGHT  %d of %d meals cooked. %s" % [int(state["meals"]), int(state["mouths"]), _heat(state)])
-	lines.append("STOCK AT DAWN  %s" % _list(state["counted"]))
+	lines.append("STOCK AT DAWN  %s" % NoticeBoard.amounts(state["counted"]))
 	_tasks.text = "\n\n".join(lines)
 
 
@@ -159,7 +183,7 @@ func _show_end(state: Dictionary) -> void:
 
 func _progress(state: Dictionary) -> String:
 	if state["goal_type"] == "stockpile":
-		return "have %s in the stockroom at the end of a night" % _list(state["goal_needs"])
+		return "have %s in the stockroom at the end of a night" % NoticeBoard.amounts(state["goal_needs"])
 	var parts: Array[String] = []
 	var is_done := true
 	for kind: String in state["goal_needs"]:
@@ -175,13 +199,6 @@ func _heat(state: Dictionary) -> String:
 	if not state["heat"]:
 		return "The base cannot be heated"
 	return "Fuel lasts until dawn" if int(state["power_days"]) == 1 else "Fuel for %d days" % int(state["power_days"])
-
-
-func _list(amounts: Dictionary) -> String:
-	var parts: Array[String] = []
-	for kind: String in amounts:
-		parts.append("%d %s" % [int(amounts[kind]), kind])
-	return ", ".join(parts)
 
 
 func _show_vitals(player: Player, delta: float) -> void:

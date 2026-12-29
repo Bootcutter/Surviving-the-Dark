@@ -5,7 +5,7 @@
     "JobCook": {"seconds": 20.0, "needs": ["food"], "prompt": "Cook the food you have on you", "without": "Bring food here to cook it"},
     "JobRefuel": {"seconds": 3.0, "needs": ["fuel"], "prompt": "Refuel the generator", "without": "Bring fuel here for the generator"},
     "JobTreat": {"seconds": 8.0, "needs": ["medicine"], "prompt": "Treat whoever is hurt here", "without": "Bring medicine here to treat wounds"},
-    "JobCrate": {"seconds": 1.5, "needs": "crisis", "prompt": "Put supplies in the crisis crate", "without": "The crisis crate takes"},
+    "JobCrate": {"opens": true, "needs": "crisis", "prompt": "Open the crisis crate"},
     "JobRadio": {"seconds": 2.0, "needs": "goal", "prompt": "Repair the radio", "without": "The radio needs"}
   },
   "treat_reach": 2.5

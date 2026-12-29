@@ -2,7 +2,7 @@ class_name Wire
 extends RefCounted
 ## Message types and shared limits. The first byte of every message is its type.
 
-const VERSION := 6
+const VERSION := 7
 const DEFAULT_PORT := 24842
 const MAX_PLAYERS := 10
 const MAX_NAME := 20
@@ -13,10 +13,13 @@ const COMMANDS_EVERY := 2  ## Ticks between command messages: 30 a second
 const COMMANDS_PER_MESSAGE := 12  ## Repeats recent ticks, so losing a few is harmless
 
 enum {
-	HELLO, COMMANDS,  # Client to host
+	HELLO, COMMANDS, MOVE,  # Client to host
 	WELCOME, REFUSED, PLAYER_JOINED, PLAYER_LEFT, ITEM, DOOR, BOARDS, SEARCHED, SUPPLIES, MATCH, INVENTORY, NOTICE,  # Host to client
 	SNAPSHOT,
 }
+
+## Where a player wants to move something they have.
+enum Move { GROUND, CRATE }
 
 
 static func start(type: int) -> StreamPeerBuffer:

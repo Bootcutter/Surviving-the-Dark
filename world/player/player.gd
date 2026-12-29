@@ -165,9 +165,27 @@ func take(item: Item) -> bool:
 	return true
 
 
-## Puts down the carried item, or else the last one pocketed.
-func drop() -> bool:
-	var item: Item = carried
+## Everything the player has with them, what is in their hands first.
+func belongings() -> Array[Item]:
+	var result: Array[Item] = []
+	if carried != null:
+		result.append(carried)
+	result.append_array(pockets)
+	return result
+
+
+## Only the host calls this: puts something exactly there, such as on a shelf.
+func put_away(item: Item, place: Transform3D) -> void:
+	_let_go(item)
+	item.rest(place)
+	item_changed.emit(item)
+	inventory_changed.emit()
+
+
+## Puts down the given item, or the carried one, or else the last one pocketed.
+func drop(item: Item = null) -> bool:
+	if item == null:
+		item = carried
 	if item == null and not pockets.is_empty():
 		item = pockets.back()
 	if item == null:
@@ -193,11 +211,7 @@ func find_supply(kinds: Array) -> Item:
 ## Only the host calls this. The item is gone for good.
 func use_up(item: Item) -> void:
 	var was_shown := item == carried
-	if was_shown:
-		carried = null
-		is_carrying = false
-	else:
-		pockets.erase(item)
+	_let_go(item)
 	item.pick_up(false)
 	if was_shown:
 		item_changed.emit(item)
@@ -206,9 +220,7 @@ func use_up(item: Item) -> void:
 
 ## Leaves everything where the player stands, for when they leave the match.
 func drop_everything() -> void:
-	var items := pockets.duplicate()
-	if carried != null:
-		items.append(carried)
+	var items := belongings()
 	for i in items.size():
 		_release(items[i], global_position + Vector3.UP * (0.4 + 0.35 * i))
 
@@ -232,12 +244,16 @@ func find_target() -> Node:
 	return hit["collider"]
 
 
-func _release(item: Item, spot: Vector3) -> void:
+func _let_go(item: Item) -> void:
 	if item == carried:
 		carried = null
 		is_carrying = false
 	else:
 		pockets.erase(item)
+
+
+func _release(item: Item, spot: Vector3) -> void:
+	_let_go(item)
 	item.put_down(Transform3D(Basis(Vector3.UP, yaw), spot))
 	item_changed.emit(item)
 	inventory_changed.emit()

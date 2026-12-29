@@ -17,3 +17,11 @@
 - Others never learn what is in your pockets, or what you put in the crate from them.
 
 **Tests to add:** shelves, moving things, the crate with wrong items, messages from too far away, secrecy.
+
+**Handover notes:**
+
+- `world/objects/rack.gd` is a shelf for one kind; `world/objects/notice_board.gd` shows public match state on a wall; `ui/inventory_screen.gd` is opened with Tab, or with E at the crate.
+- Dragging sends a `MOVE` message, and the host checks everything: that you have the thing, are on your feet and stand at an open crate.
+- The keys are listed on screen until the match starts, and again while the mouse is free (Esc).
+- Places now differ more (4 players): market 28 food, petrol station fuel, parts and 2 weapons, school 8 medicine and only 4 food.
+- Known gaps: things have names but no pictures in the inventory. You stand still while it is open, and the game goes on around you.

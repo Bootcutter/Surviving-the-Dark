@@ -166,7 +166,7 @@ Every location is a 30–60 second walk from the base and small enough to search
 | Location | Mainly gives | Risk | Character |
 | --- | --- | --- | --- |
 | Petrol station | Fuel, some parts | Medium | Open sight lines; noise carries |
-| School | Food, medicine | Low | Many rooms; strangers often shelter here |
+| School | Medicine, some food, skill books | Low | Many rooms; strangers often shelter here |
 | Market | Food | High | Best food, most attackers |
 | Pharmacy | Medicine | Medium | Small; easy to be trapped |
 | Police station | Weapons | High | Locked rooms need parts or two players |

@@ -43,6 +43,8 @@ static func needs(job: String, state: Dictionary) -> Array:
 
 static func prompt(job: String, state: Dictionary, has_supply: bool) -> String:
 	var wanted := needs(job, state)
+	if spec(job).get("opens", false):
+		return "[E] " + str(spec(job)["prompt"])
 	if has_supply or wanted.is_empty():
 		return "[Hold E] " + str(spec(job)["prompt"])
 	var text: String = spec(job)["without"]

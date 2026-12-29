@@ -34,6 +34,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | All 30 events in the [event list](events.md) stay, built in steps, but the other parts of the game come first (2026-12-29) | WP-15 is on hold until the owner brings events up again |
 | Food must be scarcer, at 1 per person in the base each night, with half rations as a way out (2026-12-29) | The rule of 1 per person existed, but there was too much food in town, so WP-43 cuts that. Half rations are WP-45 |
 | Someone may stay home by day, with enough useful work there (2026-12-30) | WP-44. Asked by the owner as a question; staying home is a choice, not a fixed role |
+| Places must differ clearly in what they hold (2026-12-29) | Market: food. Petrol station: fuel and parts. School: medicine. Weapons mainly at the police station, once it is built (WP-23) |
+| Skills are found as books, mostly at the school, and read at the base (2026-12-29) | WP-46. Small bonuses, 2 for each player in a match |
+| Players choose from character cards with different skills, or take a random one (2026-12-29) | WP-10. The number of cards and the strengths and weaknesses are suggestions |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 
 ## Open

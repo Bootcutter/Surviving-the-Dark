@@ -64,7 +64,7 @@ func test_the_bell_starts_the_match() -> void:
 		check(client.match_state["running"], "everyone knows")
 		check_equal(client.match_state["phase"], "dawn", "it is dawn")
 		check_equal(client.level.items.size(), rig.server.level.items.size(), "the same supplies exist")
-	check_equal(rig.server.level.supplies_in_stockroom(), {"food": 3, "fuel": 2, "medicine": 1, "parts": 2} as Dictionary[String, int], "stock for two, on the floor")
+	check_equal(rig.server.level.supplies_in_stockroom(), {"food": 3, "fuel": 2, "medicine": 1, "parts": 2} as Dictionary[String, int], "stock for two")
 	check_equal(int(rig.clients[0].match_state["counted"]["food"]), 3, "and counted")
 	rig.add_client(ScriptedInput.new())
 	await wait_ticks(60)
@@ -104,12 +104,24 @@ func test_the_crate_and_the_radio() -> void:
 	game.rules.crisis_needs = {"parts": 1} as Dictionary[String, int]
 	game.tell_all()
 	await wait_ticks(20)
-	_give(0, "food")
-	await _work(0, "JobCrate", 1.5)
-	check_equal(_member(0).body.pockets.size(), 1, "the crate takes only what is needed")
-	_give(0, "parts")
-	await _work(0, "JobCrate", 1.5)
-	check_equal(int(rig.clients[1].match_state["crated"]), 1, "everyone sees that something went in")
+	var food := _give(0, "food")
+	var part := _give(0, "parts")
+	await wait_ticks(10)
+	rig.clients[0].move_item(part, Wire.Move.CRATE)
+	await wait_ticks(10)
+	check_equal(_member(0).body.pockets.size(), 2, "not from across the room")
+	_member(0).body.global_position = rig.server.level.jobs["JobCrate"]
+	await wait_ticks(20)
+	check_equal(rig.clients[0].job, "JobCrate", "the player stands at the crate")
+	rig.clients[1].move_item(part, Wire.Move.CRATE)
+	await wait_ticks(10)
+	check_equal(_member(0).body.pockets.size(), 2, "nobody can move what is in your pockets")
+	rig.clients[0].move_item(part, Wire.Move.CRATE)
+	rig.clients[0].move_item(food, Wire.Move.CRATE)
+	await wait_ticks(10)
+	check_equal(_member(0).body.pockets.size(), 0, "the crate takes anything")
+	check_equal(int(rig.clients[1].match_state["crated"]), 2, "everyone sees that something went in")
+	check_equal(NoticeBoard.lines_for("crisis", rig.clients[1].match_state).slice(2), ["Needs before dark: 1 part", "Things in the crate: 2"] as Array[String], "the board says so")
 	check(not JSON.stringify(rig.clients[1].match_state).contains("_crate"), "but not what")
 	game.rules.goal = MatchRules.load_data("group_goals")["radio_mast"]
 	game.rules.goal_needs = {"parts": 6} as Dictionary[String, int]
@@ -258,3 +270,82 @@ func test_a_match_can_be_won() -> void:
 	for client in rig.clients:
 		check_equal([client.match_state["won"], client.match_state["reason"]], [true, "goal"], "won for everyone")
 	await _stop()
+
+
+func test_shelves_hold_the_supplies() -> void:
+	await _start(2)
+	rig.server.start_match()
+	_clear_attackers()
+	await wait_ticks(20)
+	var level := rig.server.level
+	check_equal(level.racks.map(func(rack: Rack) -> String: return rack.kind), Stock.KINDS as Array, "one shelf for each kind")
+	for item in level.items:
+		if item.place == Item.Place.WORLD and not item.gives.is_empty():
+			check(item.freeze and item.global_position.y > 0.1, "%s stands on a shelf" % item.label)
+	var rack := level.racks[0]
+	var body := _member(0).body
+	var commands: PlayerCommands = rig.clients[0].source.commands
+	var before: int = level.supplies_in_stockroom()["food"]
+	var part := _give(0, "parts")
+	for i in 2:
+		_give(0, "food")
+	for item in level.items:  # A large one from town
+		if item.gives == "food" and item.large:
+			body.take(item)
+			break
+	body.global_position = rack.global_position + Vector3(0.4, 0.05, 1.0)
+	commands.yaw = 0.0
+	commands.pitch = -0.05
+	await wait_ticks(20)
+	check_equal(rig.clients[0].look_target, rig.clients[0].level.racks[0], "the player looks at the shelf")
+	check(rig.clients[0].look_target.prompt(rig.clients[0].body).begins_with("Put 3 things"), "and is told what goes there")
+	commands.interact = true
+	await wait_ticks(1)
+	commands.interact = false
+	await wait_ticks(30)
+	check_equal(body.belongings(), [part] as Array[Item], "all the food goes on the shelf, the part does not")
+	check_equal(level.supplies_in_stockroom()["food"], before + 4, "and counts")
+	for difference in LevelSummary.differences(rig.server.summary(), rig.clients[1].summary()):
+		check(false, difference)
+	# Everything can be seen from the front, and taken off again.
+	var on_shelf := level.items.filter(func(item: Item) -> bool: return item.place == Item.Place.WORLD and rack.accepts(item))
+	for item: Item in on_shelf:
+		var to := item.global_position - body.eye_position()
+		body.global_position.x = item.global_position.x
+		to.x = 0.0
+		commands.pitch = atan2(to.y, absf(to.z))
+		await wait_ticks(15)
+		check_equal(body.find_target(), item, "%s can be taken" % item.label)
+	rig.clients[0].move_item(part, Wire.Move.GROUND)
+	await wait_ticks(30)
+	check_equal(part.place, Item.Place.WORLD, "dragging to the ground puts it down")
+	await _stop()
+
+
+func test_a_shelf_can_hold_enough_for_ten() -> void:
+	var rack := Rack.new()
+	rack.size.x = 5.0
+	tree.root.add_child(rack)
+	var specs := MatchRules.load_data("items")
+	var items: Array[Item] = []
+	var amount := 0
+	for i in 60:
+		var item := Item.create(specs["food_crate" if i < 10 else "tin"])
+		tree.root.add_child(item)
+		var place: Variant = rack.reserve(item)
+		if place == null:
+			item.free()
+			break
+		item.rest(place)
+		items.append(item)
+		amount += item.amount
+	check(amount >= 50, "the stockpile goal for ten players fits, %d" % amount)
+	for i in items.size():
+		for j in i:
+			var gap := (items[i].global_position - items[j].global_position).abs()
+			var least := (items[i].size + items[j].size) / 2.0
+			check(gap.x > least.x - 0.001 or gap.y > least.y - 0.001, "nothing overlaps")
+	for item in items:
+		item.free()
+	rack.free()
+	await wait_ticks(1)

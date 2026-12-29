@@ -76,6 +76,12 @@ func put_down(spot: Transform3D) -> void:
 	freeze = false
 
 
+## Puts it down so that nothing moves it, as on a shelf.
+func rest(spot: Transform3D) -> void:
+	put_down(spot)
+	freeze = true
+
+
 func _set_solid(solid: bool) -> void:
 	var own_layer := Player.LAYER_LARGE_ITEM if large else Player.LAYER_SMALL_ITEM
 	collision_layer = own_layer if solid else 0

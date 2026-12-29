@@ -168,8 +168,10 @@ door('z', -5, -8.5); door('x', -4, 1.5); door('z', -5, 9); door('x', -5, 11.5);
 const wood = [0.55, 0.42, 0.3], steel = [0.45, 0.48, 0.52], cloth = [0.45, 0.5, 0.42];
 const thing = (name, x, z, w, h, d, color) => box('Base', name, [x, h / 2, z], [w, h, d], color);
 // Stockroom: tall shelves hide what someone at the back is doing.
+// One marked shelf for each kind of supply (WP-40).
+const rack = (kind, x, z, w) => nodes.push(`[node name="Rack_${kind}" type="StaticBody3D" parent="Base"]\nposition = ${vector([x, 0, z])}\nscript = ExtResource("rack")\nkind = "${kind}"\nsize = Vector3(${w}, 2.42, 0.5)\n`);
+rack('food', -1.2, -10.4, 5); rack('fuel', -0.25, -8.4, 2.5); rack('medicine', 2.25, -8.4, 2.5); rack('parts', -2.2, -6.4, 3); rack('weapons', 0.3, -6.4, 2);
 for (const [i, z] of [-10.4, -8.4, -6.4].entries()) {
-  thing('Shelf', i === 1 ? 1 : -1.2, z, 5, 2.3, 0.5, wood);
   mark(`JobStock${i}`, [i === 1 ? 1 : -1.2, 0.1, z + 0.8]);
 }
 // Kitchen
@@ -201,6 +203,8 @@ thing('Workbench', 14.3, 9, 0.9, 0.95, 4, wood); mark('JobTools', [13.3, 0.1, 9]
 thing('LongTable', 1, 1, 4.5, 0.8, 1.2, wood); thing('CrisisCrate', 5.8, 5, 1.2, 1, 1.2, [0.62, 0.3, 0.24]);
 thing('BellPost', -3.6, -2.8, 0.2, 2.4, 0.2, steel); box('Base', 'Bell', [-3.3, 2.2, -2.8], [0.4, 0.45, 0.4], [0.8, 0.65, 0.25]);
 thing('RadioDesk', 5.9, -4.2, 1.6, 0.85, 0.8, wood);
+const notice = (shows, at, turn) => nodes.push(`[node name="Notice_${shows}" type="Node3D" parent="Base"]\nposition = ${vector(at)}\nrotation = Vector3(0, ${turn}, 0)\nscript = ExtResource("notice")\nshows = "${shows}"\n`);
+notice('crisis', [6.86, 1.95, 5], -1.570796); notice('stock', [-1, 1.85, -3.86], 0);
 mark('JobCrate', [4.6, 0.1, 5]); mark('JobBell', [-3.2, 0.1, -1.9]); mark('JobRadio', [5.4, 0.1, -3.2]);
 // Where someone stands to board up each opening.
 [[-8, -12], [8, -12], [0, 12], [-11, 12], [15, 3], [-15, 1.4]].forEach(([x, z], i) => mark(`JobBarricade${i}`, [x - Math.sign(x) * (Math.abs(x) === 15 ? 1 : 0), 0.1, z - Math.sign(z) * (Math.abs(z) === 12 ? 1 : 0)]));
@@ -405,6 +409,8 @@ const scene = `[gd_scene format=3]
 [ext_resource type="Script" path="res://world/objects/grey_box.gd" id="box"]
 [ext_resource type="Script" path="res://world/objects/door.gd" id="door"]
 [ext_resource type="Script" path="res://world/objects/boards.gd" id="boards"]
+[ext_resource type="Script" path="res://world/objects/rack.gd" id="rack"]
+[ext_resource type="Script" path="res://world/objects/notice_board.gd" id="notice"]
 [ext_resource type="Script" path="res://world/snowfall.gd" id="snowfall"]
 
 [sub_resource type="Environment" id="environment"]

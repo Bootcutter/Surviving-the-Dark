@@ -100,17 +100,21 @@ func finish_job(job: String, member: GameServer.Member) -> String:
 			rules.refuel(item.amount)
 			body.use_up(item)
 			told = "The generator has fuel for %d days" % rules.power_days
-		"JobCrate":
-			for i in item.amount:
-				rules.put_in_crate(item.gives)
-			_crated += item.amount
-			body.use_up(item)
 		"JobRadio":
 			for i in item.amount:
 				rules.deliver(item.gives)
 			body.use_up(item)
 	tell_all()
 	return told
+
+
+## The crate takes anything, also what is no use to it.
+func put_in_crate(item: Item, body: Player) -> void:
+	for i in item.amount:
+		rules.put_in_crate(item.gives)
+	_crated += item.amount
+	body.use_up(item)
+	tell_all()
 
 
 ## Everything that everyone may know. Never put the true stock in here, or what

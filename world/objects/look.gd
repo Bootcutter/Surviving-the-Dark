@@ -296,6 +296,17 @@ func _shelf(size: Vector3, color: Color, variant: int) -> void:
 					_fit("cardboard_box_01", at, Vector3(0.36, tall, s.z * 0.44), 1)
 
 
+## Open at the front, for rack.gd, which puts real things on it.
+func _rack(size: Vector3, color: Color, _variant: int) -> void:
+	var foot := -size.y / 2.0
+	_box("wood", color * 0.75, Vector3(0, 0, 0.02 - size.z / 2.0), Vector3(size.x, size.y, 0.04))
+	for side: float in [-1.0, 1.0]:
+		_box("metal", STEEL, Vector3(side * (size.x - 0.05) / 2.0, 0, 0), Vector3(0.05, size.y, size.z))
+	for top in Rack.LEVELS:
+		_box("wood", color, Vector3(0, foot + top - 0.02, 0), Vector3(size.x, 0.04, size.z))
+	_box("wood", color, Vector3(0, -foot - 0.02, 0), Vector3(size.x, 0.04, size.z))
+
+
 func _table(size: Vector3, _color: Color, _variant: int) -> void:
 	_row("painted_wooden_table", size)
 

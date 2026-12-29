@@ -139,6 +139,14 @@ func use_camera() -> void:
 	_camera.current = true
 
 
+## Asks the host to move something this player has.
+func move_item(item: Item, to: Wire.Move) -> void:
+	var buffer := Wire.start(Wire.MOVE)
+	buffer.put_u16(item.net_id)
+	buffer.put_u8(to)
+	_transport.send(0, buffer.data_array, true)
+
+
 func summary() -> Dictionary:
 	var players := {slot: body.global_position}
 	for other: int in puppets:
@@ -333,6 +341,8 @@ func _read_match(buffer: StreamPeerBuffer) -> void:
 	if state is Dictionary and state.has("phase"):
 		match_state = state
 		phase_left = state["left"]
+		for board in level.notice_boards:
+			board.show_state(state)
 
 
 func _read_item(buffer: StreamPeerBuffer) -> void:

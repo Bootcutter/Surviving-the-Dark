@@ -59,7 +59,6 @@ var _item_places: Array[Transform3D] = []
 var _item_moved: Array[int] = []
 var _blockers: Array[Node] = []
 var _supplies := PackedStringArray()
-var _stock_slot := 0
 var _finds: Array = []  # Secret: the items at each search spot
 var _loot: Dictionary = {}
 var _unseen: Dictionary[int, bool] = {}  # Supplies that only their finder knows about
@@ -244,27 +243,18 @@ func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
 			_finds[all[i][1]].append(item.net_id)
 			_unseen[item.net_id] = true
 		else:
-			item.put_down(Transform3D(Basis.IDENTITY, _stockroom_place(item)))
+			_shelve(item)
 			_on_item_changed(item)
 
 
-## The next free place on the stockroom floor, in rows.
-func _stockroom_place(item: Item) -> Vector3:
-	var room := level.stockroom.grow(-0.6)
-	var query := PhysicsShapeQueryParameters3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.36, 0.3, 0.36)
-	query.shape = shape
-	query.collision_mask = Player.LAYER_WORLD | Player.LAYER_BODY
-	var space := level.root.get_world_3d().direct_space_state
-	while _stock_slot < 1000:
-		var across := int(room.size.x / 0.45)
-		var place := Vector3(room.position.x + _stock_slot % across * 0.45, 0.2, room.position.y + _stock_slot / across * 0.7)
-		_stock_slot += 1
-		query.transform = Transform3D(Basis.IDENTITY, place)
-		if room.has_point(Vector2(place.x, place.z)) and space.intersect_shape(query, 1).is_empty():
-			return Vector3(place.x, item.size.y / 2.0 + 0.05, place.z)
-	return level.jobs.get("JobCrate", Vector3.ZERO)
+## Puts something on the shelf for its kind.
+func _shelve(item: Item) -> void:
+	for rack in level.racks:
+		var place: Variant = rack.reserve(item) if rack.accepts(item) else null
+		if place != null:
+			item.rest(place)
+			return
+	item.put_down(Transform3D(Basis.IDENTITY, _free_place(item, level.jobs["JobBell"])))
 
 
 ## Holding the use key at a search or job spot. Letting go or walking off starts over.
@@ -296,6 +286,8 @@ func _find_task(member: Member) -> String:
 		return ""
 	var job := level.find_job(body.global_position)
 	if not job.is_empty() and Jobs.is_open(job, game.state):
+		if Jobs.spec(job).get("opens", false):
+			return ""
 		var needs := Jobs.needs(job, game.state) if game.is_running else []
 		return job if needs.is_empty() or body.find_supply(needs) != null else ""
 	if not game.is_running or body.is_carrying:
@@ -482,6 +474,8 @@ func _on_received(peer: int, bytes: PackedByteArray) -> void:
 		_read_hello(peer, bytes)
 	elif bytes[0] == Wire.COMMANDS and members.has(peer):
 		_read_commands(members[peer], bytes)
+	elif bytes[0] == Wire.MOVE and members.has(peer):
+		_read_move(members[peer], bytes)
 
 
 func _read_hello(peer: int, bytes: PackedByteArray) -> void:
@@ -516,6 +510,25 @@ func _read_commands(member: Member, bytes: PackedByteArray) -> void:
 			member.queue.append(commands)
 	while member.queue.size() > QUEUE_LIMIT:
 		member.queue.pop_front()
+
+
+## A player drags something out of their inventory.
+func _read_move(member: Member, bytes: PackedByteArray) -> void:
+	if bytes.size() != 4:
+		return
+	var buffer := Wire.open(bytes)
+	var id := buffer.get_u16()
+	var body := member.body
+	if id >= level.items.size() or body.mode != Player.Mode.UP or level.items[id] not in body.belongings():
+		return
+	match buffer.get_u8():
+		Wire.Move.GROUND:
+			body.drop(level.items[id])
+		Wire.Move.CRATE:
+			if level.find_job(body.global_position) == "JobCrate" and Jobs.is_open("JobCrate", game.state):
+				game.put_in_crate(level.items[id], body)
+			else:
+				_send_notice("The crate is out of reach or closed", member)
 
 
 func _refuse(peer: int, reason: String) -> void:
