@@ -203,7 +203,8 @@ thing('Workbench', 14.3, 9, 0.9, 0.95, 4, wood); mark('JobTools', [13.3, 0.1, 9]
 thing('LongTable', 1, 1, 4.5, 0.8, 1.2, wood); thing('CrisisCrate', 5.8, 5, 1.2, 1, 1.2, [0.62, 0.3, 0.24]);
 thing('BellPost', -3.6, -2.8, 0.2, 2.4, 0.2, steel); box('Base', 'Bell', [-3.3, 2.2, -2.8], [0.4, 0.45, 0.4], [0.8, 0.65, 0.25]);
 thing('RadioDesk', 5.9, -4.2, 1.6, 0.85, 0.8, wood);
-const notice = (shows, at, turn) => nodes.push(`[node name="Notice_${shows}" type="Node3D" parent="Base"]\nposition = ${vector(at)}\nrotation = Vector3(0, ${turn}, 0)\nscript = ExtResource("notice")\nshows = "${shows}"\n`);
+const notice = (shows, at, turn, w = 2.2, h = 1.35) => nodes.push(`[node name="Notice_${shows}" type="Node3D" parent="Base"]\nposition = ${vector(at)}\nrotation = Vector3(0, ${turn}, 0)\nscript = ExtResource("notice")\nshows = "${shows}"\nsize = Vector2(${w}, ${h})\n`);
+notice('mission', [-4.86, 1.8, 1.35], 1.570796, 2.5, 1.75); notice('rules', [-4.86, 1.8, -0.72], 1.570796, 1.45, 1.75);
 notice('crisis', [6.86, 1.95, 5], -1.570796); notice('stock', [-1, 1.85, -3.86], 0);
 mark('JobCrate', [4.6, 0.1, 5]); mark('JobBell', [-3.2, 0.1, -1.9]); mark('JobRadio', [5.4, 0.1, -3.2]);
 // Where someone stands to board up each opening.

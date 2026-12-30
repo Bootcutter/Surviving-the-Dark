@@ -1,0 +1,10 @@
+{
+  "title": "HOUSE RULES",
+  "lines": [
+    "We have {days} nights. Do what the mission asks before they are over.",
+    "Everyone eats {food_per_mouth} food a night. Someone has to cook it.",
+    "Fill the crisis crate before dark.",
+    "If morale reaches 0, or nobody is left standing, it is over.",
+    "Everyone here wants something. Not everyone will say what."
+  ]
+}

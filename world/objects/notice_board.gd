@@ -4,7 +4,9 @@ extends Node3D
 ## A board on the wall with what everyone may know about the match. Its front
 ## faces +z. Only the picture; the host never needs it.
 
-@export_enum("crisis", "stock") var shows := "crisis"
+const LETTERS := {"crisis": 52, "stock": 52, "mission": 46, "rules": 38}
+
+@export_enum("crisis", "stock", "mission", "rules") var shows := "crisis"
 @export var size := Vector2(2.2, 1.35)
 
 var _title: Label3D  # Made in _ready, or they would leak from a board that is never shown
@@ -20,7 +22,7 @@ func _ready() -> void:
 	for label: Label3D in [_title, _text]:
 		label.double_sided = false
 		label.pixel_size = 0.0022
-		label.font_size = 50 if label == _title else 52
+		label.font_size = 50 if label == _title else int(LETTERS[shows])
 		label.outline_size = 0
 		label.width = (size.x - 0.2) / label.pixel_size
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -39,6 +41,15 @@ func show_state(state: Dictionary) -> void:
 
 
 static func lines_for(what: String, state: Dictionary) -> Array[String]:
+	if what == "rules":
+		var house := MatchRules.load_data("house_rules")
+		var lines: Array[String] = [house["title"]]
+		for line: String in house["lines"]:
+			lines.append(line.format(MatchRules.load_data("match")).replace(".0 ", " "))
+		return lines
+	if what == "mission":
+		var mission: Dictionary = state.get("mission", {})
+		return [str(mission.get("title", "")).to_upper(), mission.get("story", ""), " ", "To win: %s" % mission.get("to_win", "")]
 	if not state.get("running", false):
 		return ["TODAY'S CRISIS" if what == "crisis" else "STOCK", "Ring the bell to start"]
 	if what == "stock":

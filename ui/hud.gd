@@ -61,6 +61,7 @@ func _ready() -> void:
 	add_child(inventory)
 	cards = CharacterScreen.new()
 	cards.client = client
+	cards.leave_pressed.connect(func() -> void: leave_pressed.emit())
 	add_child(cards)
 	_leave.pressed.connect(func() -> void: leave_pressed.emit())
 	if hosting:
@@ -134,6 +135,8 @@ func _process(delta: float) -> void:
 	_players.text = "\n".join(people)
 	var is_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
 	var is_covered := inventory.visible or cards.visible
+	if client.source is LocalInput:
+		client.source.menu_open = is_covered
 	_leave.visible = not is_covered and is_free
 	# The keys are shown until the match starts, and again while the mouse is free.
 	$Controls.visible = not is_covered and (is_free or not client.match_state["running"])
@@ -182,6 +185,9 @@ func _show_match(delta: float) -> void:
 		_show_end(state)
 		return
 	if not state["running"]:
+		_tasks.offset_top = 110.0
+		var mission: Dictionary = state.get("mission", {})
+		_tasks.text = "" if mission.is_empty() else "MISSION  %s\n%s\nThe story hangs on the board by the bell" % [mission["title"], mission["to_win"]]
 		_match.text = "Ring the bell in the hall when everyone is here\nP  %s" % ("choose who you are" if client.characters.get(client.slot, "").is_empty() else "be someone else") if client.level.jobs.has("JobBell") else ""
 		return
 	if state["phase"] != _phase_seen:
@@ -211,7 +217,7 @@ func _show_end(state: Dictionary) -> void:
 	_match.text = ""
 	_tasks.text = ""
 	_banner.visible = true
-	var lines: Array[String] = ["YOU MADE IT" if state["won"] else "THE COLONY FELL", REASONS.get(state["reason"], ""), ""]
+	var lines: Array[String] = ["YOU MADE IT" if state["won"] else "THE COLONY FELL", REASONS.get(state["reason"], ""), state.get("ending", ""), ""]
 	for cause: Array in state.get("causes", []).slice(0, 4):
 		lines.append("%+d morale: %s" % [int(cause[1]), CAUSES.get(cause[0], cause[0])])
 	lines.append("\nPress Esc and leave to play again")
@@ -220,7 +226,7 @@ func _show_end(state: Dictionary) -> void:
 
 func _progress(state: Dictionary) -> String:
 	if state["goal_type"] == "stockpile":
-		return "have %s in the stockroom at the end of a night" % NoticeBoard.amounts(state["goal_needs"])
+		return "have %s on the shelves at dawn, after night %d or later" % [NoticeBoard.amounts(state["goal_needs"]), int(state["earliest_night"])]
 	var parts: Array[String] = []
 	var is_done := true
 	for kind: String in state["goal_needs"]:

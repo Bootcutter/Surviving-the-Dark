@@ -6,6 +6,7 @@ const MOUSE_SENSITIVITY_KEY := "mouse_sensitivity"
 
 var yaw := 0.0
 var pitch := 0.0
+var menu_open := false  ## A screen that needs the pointer is open
 var _sensitivity := 0.002
 var _rifle := false  # Whether they want the rifle in their hands
 var _wait_for_release := false  # The click that grabs the mouse is not a strike
@@ -22,6 +23,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if menu_open:
+		return  # A click there must not grab the mouse
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
 		var turn: Vector2 = event.screen_relative * _sensitivity

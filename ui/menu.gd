@@ -21,6 +21,12 @@ func _ready() -> void:
 	for map: String in Game.MAPS:
 		%Map.add_item(Game.MAPS[map])
 	%Map.selected = Game.MAPS.keys().find(game.map)
+	%Mission.add_item("Mission: surprise us")
+	var goals := MatchRules.load_data("group_goals")
+	for id: String in MatchRules.ready_goals():
+		%Mission.add_item("Mission: " + str(goals[id]["title"]))
+		if id == game.mission:
+			%Mission.selected = %Mission.item_count - 1
 	%Host.pressed.connect(_on_host)
 	%Join.pressed.connect(_on_join)
 	%Quit.pressed.connect(get_tree().quit)
@@ -29,6 +35,7 @@ func _ready() -> void:
 func _on_host() -> void:
 	_save()
 	game.map = Game.MAPS.keys()[%Map.selected]
+	game.mission = "" if %Mission.selected == 0 else MatchRules.ready_goals()[%Mission.selected - 1]
 	game.host(_name.text)
 
 

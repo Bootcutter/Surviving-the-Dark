@@ -1,66 +1,146 @@
 {
   "cards_dealt": 3,
-  "auto_pick_seconds": 45.0,
+  "auto_pick_seconds": 45,
   "characters": {
     "teacher": {
-      "title": "Teacher", "strength": "", "weakness": "",
+      "title": "Teacher",
+      "name": "Emil Sandgren",
+      "age": 36,
+      "story": "Emil kept the school open for two weeks after the others had closed, because some of the children had nowhere to go. All of them were fetched in the end. He mended his glasses with wire and goes on marking the days on a blackboard that nobody looks at.",
+      "wonder": "He says that every child was fetched. He does not say by whom.",
+      "strength": "",
+      "weakness": "",
       "later": "Will teach others the skills they know, but bad sight makes every search slower.",
       "traits": {},
-      "body": "vest", "coat": [0.33, 0.27, 0.19], "build": [0.95, 1.0]
+      "body": "vest",
+      "coat": [0.33, 0.27, 0.19],
+      "build": [0.95, 1]
     },
     "priest": {
-      "title": "Priest", "strength": "Once a day, gathers people at the bell to raise morale. The more who come, the better.",
-      "weakness": "Hits weakly.", "later": "",
+      "title": "Priest",
+      "name": "Henrik Moss",
+      "age": 57,
+      "story": "Henrik buried thirty-one people in the first month, and then the ground froze. He still knows all the names. People come to him because he listens, and because his voice does not shake. He has not opened his book since the last grave.",
+      "wonder": "Everyone has told him something. He has told nobody anything.",
+      "strength": "Once a day, gathers people at the bell to raise morale. The more who come, the better.",
+      "weakness": "Hits weakly.",
+      "later": "",
       "traits": {"gathering": 1, "melee_damage": 0.7},
-      "body": "vest", "coat": [0.07, 0.07, 0.08], "build": [0.97, 1.02]
+      "body": "vest",
+      "coat": [0.07, 0.07, 0.08],
+      "build": [0.97, 1.02]
     },
     "police_officer": {
-      "title": "Police officer", "strength": "Does more damage with every weapon.",
-      "weakness": "Tires faster when sprinting.", "later": "",
+      "title": "Police officer",
+      "name": "Marek Dahl",
+      "age": 34,
+      "story": "There were two officers in Holmfall. Marek was the one who came back from the bridge. He handed out what was left in the station, kept no list, and took off his badge the same evening. He still stands by the door when people argue.",
+      "wonder": "The other officer had the keys to the weapons locker.",
+      "strength": "Does more damage with every weapon.",
+      "weakness": "Tires faster when sprinting.",
+      "later": "",
       "traits": {"melee_damage": 1.25, "rifle_damage": 1.25, "stamina_drain_per_second": 1.35},
-      "body": "cap", "coat": [0.1, 0.13, 0.2], "build": [1.0, 1.0]
+      "body": "cap",
+      "coat": [0.1, 0.13, 0.2],
+      "build": [1, 1]
     },
     "driver": {
-      "title": "Lorry driver", "strength": "Has one more pocket.",
-      "weakness": "", "later": "Will be able to learn one skill less than others.",
+      "title": "Lorry driver",
+      "name": "Ruth Varga",
+      "age": 44,
+      "story": "Ruth was carrying medicine when the road closed. She walked the last stretch through the snow with as much of it as she could bear, and handed it over without a word. Her nose was broken on the way. The lorry is still out there, somewhere to the north.",
+      "wonder": "Nobody has seen the lorry, or knows what else was in it.",
+      "strength": "Has one more pocket.",
+      "weakness": "",
+      "later": "Will be able to learn one skill less than others.",
       "traits": {"extra_pockets": 1},
-      "body": "helmet", "coat": [0.45, 0.3, 0.1], "build": [1.07, 1.01]
+      "body": "helmet",
+      "coat": [0.45, 0.3, 0.1],
+      "build": [1.07, 1.01]
     },
     "hunter": {
-      "title": "Hunter", "strength": "Shoots much straighter with the rifle.",
-      "weakness": "Slow when carrying large things.", "later": "",
+      "title": "Hunter",
+      "name": "Astrid Kolbeck",
+      "age": 72,
+      "story": "Astrid lived above the tree line and came down twice a year, for salt and cartridges. She noticed that the birds had left a week before anybody else noticed anything. She came to town to warn people. By then there were few left to warn.",
+      "wonder": "She could have stayed up there. She has never said why she did not.",
+      "strength": "Shoots much straighter with the rifle.",
+      "weakness": "Slow when carrying large things.",
+      "later": "",
       "traits": {"rifle_spread": 0.15, "carry_speed": 0.8},
-      "body": "jacket", "coat": [0.25, 0.22, 0.14], "build": [0.97, 0.97]
+      "body": "jacket",
+      "coat": [0.25, 0.22, 0.14],
+      "build": [0.97, 0.97]
     },
     "cook": {
-      "title": "School cook", "strength": "Cooks faster, and sometimes makes a meal extra.",
-      "weakness": "Eats one more food each night.", "later": "",
+      "title": "School cook",
+      "name": "Bertram Lund",
+      "age": 63,
+      "story": "Bertram fed two hundred children a day and knew who had not had breakfast. He gave away the last of the school's stores in the first week, to anybody who asked. He has regretted it every night since, and he would do it again.",
+      "wonder": "He always says that there is enough. He is the only one who has counted.",
+      "strength": "Cooks faster, and sometimes makes a meal extra.",
+      "weakness": "Eats one more food each night.",
+      "later": "",
       "traits": {"cook_time": 0.5, "extra_meal_chance": 0.35, "extra_meals_a_day": 2, "extra_mouths": 1},
-      "body": "cap", "coat": [0.62, 0.6, 0.55], "build": [1.14, 1.0]
+      "body": "cap",
+      "coat": [0.62, 0.6, 0.55],
+      "build": [1.14, 1]
     },
     "runner": {
-      "title": "Runner", "strength": "Walks and sprints faster.",
-      "weakness": "Has one pocket less.", "later": "",
+      "title": "Runner",
+      "name": "Kira Halden",
+      "age": 19,
+      "story": "Kira was training for a race that will never be held. She ran the forty kilometres from the coast in one night, along the railway, with something behind her for most of it. She still cannot sit still. She sleeps with her shoes on.",
+      "wonder": "Four of them set out from the coast. She says that she was the fastest.",
+      "strength": "Walks and sprints faster.",
+      "weakness": "Has one pocket less.",
+      "later": "",
       "traits": {"walk_speed": 1.08, "sprint_speed": 1.12, "extra_pockets": -1},
-      "body": "jacket", "coat": [0.36, 0.2, 0.14], "build": [0.91, 0.97]
+      "body": "jacket",
+      "coat": [0.36, 0.2, 0.14],
+      "build": [0.91, 0.97]
     },
     "nurse": {
-      "title": "Nurse", "strength": "Treats wounds and helps people up faster and better, and sometimes saves the medicine.",
-      "weakness": "Will not use a rifle.", "later": "",
+      "title": "Nurse",
+      "name": "Ingrid Vale",
+      "age": 54,
+      "story": "Thirty years of night shifts taught Ingrid to walk quietly and lie kindly. When the hospital was emptied, she stayed with the ones who could not be moved. She was there for nine days. She came out alone, and still wears the badge.",
+      "wonder": "Nobody has asked her what happened on the ninth day.",
+      "strength": "Treats wounds and helps people up faster and better, and sometimes saves the medicine.",
+      "weakness": "Will not use a rifle.",
+      "later": "",
       "traits": {"treat_time": 0.5, "saves_medicine_chance": 0.35, "revive_time": 0.6, "revived_health": 1.6, "no_rifle": 1},
-      "body": "jacket", "coat": [0.16, 0.3, 0.33], "build": [0.96, 0.98]
+      "body": "jacket",
+      "coat": [0.16, 0.3, 0.33],
+      "build": [0.96, 0.98]
     },
     "mechanic": {
-      "title": "Mechanic", "strength": "Boards up faster, and gets more out of each spare part.",
-      "weakness": "Zombies hear their blows from further away.", "later": "",
+      "title": "Mechanic",
+      "name": "Tobias Renn",
+      "age": 47,
+      "story": "Half the cars in Holmfall have been under Tobias's hands, and most of them now stand dead in the street. He boarded up the depot in a single night, swearing the whole time. The burn on his cheek is new. He says it was a battery.",
+      "wonder": "He knows which boards are weak, because he put them there.",
+      "strength": "Boards up faster, and gets more out of each spare part.",
+      "weakness": "Zombies hear their blows from further away.",
+      "later": "",
       "traits": {"mend_speed": 1.5, "part_value": 1.5, "noise": 1.7},
-      "body": "vest", "coat": [0.16, 0.18, 0.23], "build": [1.09, 0.99]
+      "body": "vest",
+      "coat": [0.16, 0.18, 0.23],
+      "build": [1.09, 0.99]
     },
     "electrician": {
-      "title": "Electrician", "strength": "Hears the next day's crisis on the radio the evening before.",
-      "weakness": "Freezes faster.", "later": "",
+      "title": "Electrician",
+      "name": "Samuel Ferro",
+      "age": 28,
+      "story": "Samuel was up a pole outside town when the lights went out behind him, one street at a time. He got the generator running with parts from a milking machine. He hardly sleeps. At night he sits with the radio, turning the dial a little at a time.",
+      "wonder": "Sometimes he answers it. He says he is only testing.",
+      "strength": "Hears the next day's crisis on the radio the evening before.",
+      "weakness": "Freezes faster.",
+      "later": "",
       "traits": {"radio_warning": 1, "cold": 1.35},
-      "body": "cap", "coat": [0.28, 0.27, 0.22], "build": [0.95, 1.02]
+      "body": "cap",
+      "coat": [0.28, 0.27, 0.22],
+      "build": [0.95, 1.02]
     }
   }
 }

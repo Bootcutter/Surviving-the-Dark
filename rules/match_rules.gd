@@ -119,6 +119,24 @@ func crisis_text() -> String:
 	return _crises[crisis_id]["text"] if _crises.has(crisis_id) else ""
 
 
+## The missions that can be played.
+static func ready_goals() -> Array:
+	var goals := load_data("group_goals")
+	return goals.keys().filter(func(id: String) -> bool: return goals[id].get("ready", true))
+
+
+## What a mission is about, with the numbers for this many players filled in.
+static func describe_goal(id: String, players: int) -> Dictionary:
+	var spec: Dictionary = load_data("group_goals")[id]
+	var rules := load_data("match")
+	var numbers := {"days": int(rules["days"])}
+	for key: String in spec:
+		if spec[key] is float:
+			numbers[key] = int(spec[key])
+	numbers.merge(Scaling.new(rules, players).amounts(spec.get("needs", {})))
+	return {"title": spec["title"], "story": spec["story"], "to_win": spec["to_win"].format(numbers)}
+
+
 ## Nobody is left alive, so nobody can come back at dawn.
 func wipe_out() -> void:
 	_end(false, "nobody_left")
@@ -348,7 +366,7 @@ func _is_goal_met() -> bool:
 		"deliver":
 			return _nights_to_hold == 0
 		"stockpile":
-			return stock.has_all(goal_needs)
+			return day >= int(goal.get("earliest_night", 1)) and stock.has_all(goal_needs)
 		"shelter":
 			return (
 				day >= int(_rules["days"])

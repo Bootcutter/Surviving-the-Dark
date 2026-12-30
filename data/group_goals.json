@@ -1,5 +1,37 @@
 {
-  "radio_mast": {"title": "Repair the radio", "type": "deliver", "needs": {"parts": 12}},
-  "stockpile": {"title": "Stockpile for the long winter", "type": "stockpile", "needs": {"food": 20, "fuel": 10}},
-  "shelter": {"title": "Shelter five strangers", "type": "shelter", "strangers": 5, "alive": 4, "ready": false}
+  "radio_mast": {
+    "title": "A Voice in the Static",
+    "type": "deliver",
+    "needs": {
+      "parts": 12
+    },
+    "story": "Every night at the same hour, someone reads out names on the radio. Yesterday they read one of ours. We can hear them, but they cannot hear us. If the set is repaired, we can tell them where we are, and hope they are who they say they are.",
+    "won": "A voice reads out all our names, slowly, and asks us to leave a light on.",
+    "lost": "The names are read out again. Nobody answers.",
+    "to_win": "Bring {parts} spare parts to the radio. Then hold the depot for one more night."
+  },
+  "stockpile": {
+    "title": "The Long Count",
+    "type": "stockpile",
+    "needs": {
+      "food": 14,
+      "fuel": 8
+    },
+    "earliest_night": 3,
+    "story": "The road will not open before spring. Someone did the sums on the back of a door: this much food, this much fuel, this many of us. The sums only work if we stop living from day to day. Nobody has crossed out a name yet.",
+    "won": "The sums are done again, and this time they work.",
+    "lost": "The door with the sums on it was burnt for heat.",
+    "to_win": "Have {food} food and {fuel} fuel on the shelves at dawn, after night {earliest_night} or later."
+  },
+  "shelter": {
+    "title": "Room for Five",
+    "type": "shelter",
+    "strangers": 5,
+    "alive": 4,
+    "ready": false,
+    "story": "We turned a man away in the first week, because we were frightened. In the spring, when the snow goes, we will find out how far he got. There are others still out there. We have the beds. This time we will open the door.",
+    "won": "All the beds are taken. Someone has started to complain about the snoring.",
+    "lost": "The beds are made. Nobody can bring themselves to use them.",
+    "to_win": "Take in {strangers} strangers, and have at least {alive} of them alive after night {days}."
+  }
 }

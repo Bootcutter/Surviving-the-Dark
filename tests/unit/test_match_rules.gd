@@ -159,6 +159,9 @@ func test_stockpile_goal() -> void:
 	rules.stock.add("food", 14)
 	rules.stock.add("fuel", 6)
 	_good_days(rules, 1)
+	check(not rules.is_over, "too early")
+	rules.stock.take("fuel", rules.stock.amount("fuel") - 7)
+	_good_days(rules, 2)
 	check(not rules.is_over, "one fuel short")
 	rules.stock.add("fuel", 1)
 	_good_days(rules, 1)
@@ -216,7 +219,7 @@ func test_scaling() -> void:
 		)
 	check_equal(Scaling.new(rules, 4).attackers(1, 3), 18, "noise adds attackers")
 	check_equal(Scaling.new(rules, 10).waves(53), [40, 13] as Array[int], "never more than 40 at once")
-	check_equal(MatchRules.new(7, "stockpile", 1).goal_needs, {"food": 35, "fuel": 18}, "goals scale")
+	check_equal(MatchRules.new(7, "stockpile", 1).goal_needs, {"food": 25, "fuel": 14}, "goals scale")
 
 
 func test_demands_shrink_when_players_leave() -> void:
@@ -244,6 +247,7 @@ func test_every_crisis_and_goal_is_usable() -> void:
 		for kind: String in MatchRules.load_data("crises")[id]["needs"]:
 			check(kind in Stock.KINDS, "%s needs %s" % [id, kind])
 	for id: String in MatchRules.load_data("group_goals"):
+		check("{" not in MatchRules.describe_goal(id, 7)["to_win"], "every number of %s is filled in" % id)
 		check(MatchRules.new(4, id, 1).goal["type"] in ["deliver", "stockpile", "shelter"], id)
 
 

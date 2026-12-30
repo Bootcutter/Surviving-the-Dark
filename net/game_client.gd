@@ -402,9 +402,9 @@ func _read_supplies(buffer: StreamPeerBuffer) -> void:
 
 func _read_match(buffer: StreamPeerBuffer) -> void:
 	var state: Variant = JSON.parse_string(buffer.get_utf8_string())
-	if state is Dictionary and state.has("phase"):
+	if state is Dictionary and (state.has("phase") or state.has("mission")):
 		match_state = state
-		phase_left = state["left"]
+		phase_left = state.get("left", 0.0)
 		for board in level.notice_boards:
 			board.show_state(state)
 

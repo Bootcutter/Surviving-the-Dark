@@ -1180,17 +1180,33 @@ size = Vector3(1.6, 0.85, 0.8)
 color = Color(0.55, 0.42, 0.3, 1)
 look = "radio"
 
+[node name="Notice_mission" type="Node3D" parent="Base"]
+position = Vector3(-4.86, 1.8, 1.35)
+rotation = Vector3(0, 1.570796, 0)
+script = ExtResource("notice")
+shows = "mission"
+size = Vector2(2.5, 1.75)
+
+[node name="Notice_rules" type="Node3D" parent="Base"]
+position = Vector3(-4.86, 1.8, -0.72)
+rotation = Vector3(0, 1.570796, 0)
+script = ExtResource("notice")
+shows = "rules"
+size = Vector2(1.45, 1.75)
+
 [node name="Notice_crisis" type="Node3D" parent="Base"]
 position = Vector3(6.86, 1.95, 5)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("notice")
 shows = "crisis"
+size = Vector2(2.2, 1.35)
 
 [node name="Notice_stock" type="Node3D" parent="Base"]
 position = Vector3(-1, 1.85, -3.86)
 rotation = Vector3(0, 0, 0)
 script = ExtResource("notice")
 shows = "stock"
+size = Vector2(2.2, 1.35)
 
 [node name="JobCrate" type="Marker3D" parent="Marks"]
 position = Vector3(4.6, 0.1, 5)

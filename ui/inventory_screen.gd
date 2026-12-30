@@ -9,6 +9,7 @@ var _worn: Dictionary[String, Slot] = {}
 var _crate: Target
 var _crate_text: Label
 var _notice: Label
+var _about: Label  # What the thing under the mouse is like
 
 
 ## A plain box, brighter around things that react to the mouse.
@@ -153,6 +154,9 @@ func _ready() -> void:
 	_crate.add_child(_crate_text)
 	var ground := _add_target(out, Vector2(360, 90), Wire.Move.GROUND)
 	ground.add_child(_text("Drag here to put it on the ground", 17))
+	_about = _text("", 16)
+	_about.custom_minimum_size = Vector2(360, 96)
+	out.add_child(_about)
 	_notice = _text("", 18)
 	out.add_child(_notice)
 	out.add_child(_text("Tab or Esc to close", 14))
@@ -162,6 +166,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var body := client.body
 	if body.mode != Player.Mode.UP:
 		close()
@@ -178,6 +184,10 @@ func _process(_delta: float) -> void:
 			state["crisis"], NoticeBoard.amounts(state["crisis_needs"]), int(state["crated"])
 		]
 	_notice.text = client.notice
+	_about.text = ""
+	for slot: Slot in _slots + _worn.values():
+		if slot.item != null and slot.get_global_rect().has_point(get_global_mouse_position()):
+			_about.text = slot.item.spoiled_text if slot.item.spoiled and not slot.item.spoiled_text.is_empty() else slot.item.text
 
 
 func _input(event: InputEvent) -> void:

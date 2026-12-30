@@ -261,6 +261,8 @@ func test_a_match_can_be_won() -> void:
 		if game.rules.goal["type"] == "stockpile":
 			break
 		game.rules.goal = MatchRules.load_data("group_goals")["stockpile"]
+	game.rules.goal = game.rules.goal.duplicate()
+	game.rules.goal["earliest_night"] = 1
 	game.rules.goal_needs = {"food": 4} as Dictionary[String, int]
 	_clear_attackers()
 	await _skip_to(MatchRules.Phase.NIGHT)
@@ -467,3 +469,16 @@ func _fire(commands: PlayerCommands) -> void:
 	await wait_ticks(4)
 	commands.light = false
 	await wait_ticks(110)
+
+
+func test_everyone_can_read_the_mission_before_the_bell() -> void:
+	await _start(3)
+	game.set_mission("radio_mast")
+	await wait_ticks(60)
+	for client in rig.clients:
+		var mission: Dictionary = client.match_state.get("mission", {})
+		check_equal(mission.get("title", ""), "A Voice in the Static", "the title")
+		check("Bring 9 spare parts" in mission.get("to_win", ""), "for three players")
+	game.start(2)
+	check_equal(game.rules.goal_id, "radio_mast", "the match is about the same mission")
+	await _stop()

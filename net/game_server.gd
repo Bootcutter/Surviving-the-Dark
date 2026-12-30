@@ -54,6 +54,7 @@ var attackers_wanted := 0  ## Test rooms keep this many alive
 var attacker_return_seconds := 8.0
 var supply_seed := 0  ## 0 places supplies differently each time
 var picks_for_the_slow := true  ## Tests turn this off
+var wanted_mission := ""  ## "" draws one
 
 var _transport: Transport
 var _next_attacker := 1
@@ -83,6 +84,8 @@ func _ready() -> void:
 		_luck.seed = supply_seed
 	level = Level.new(map)
 	add_child(level.root)
+	if not level.jobs.is_empty():
+		game.set_mission(wanted_mission)
 	_build_navigation()
 	_loot = MatchRules.load_data("loot")
 	for item in level.items:
@@ -729,6 +732,8 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 	if game.rules != null:
 		_transport.send(peer, _supplies_message(), true)
 		_transport.send(peer, _match_message(), true)
+	else:
+		_transport.send(peer, _match_message(), true)
 	for other: Member in members.values():
 		_transport.send(peer, _joined_message(other), true)
 		_transport.send(peer, _character_message(other), true)
@@ -744,6 +749,7 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 		if level.searches[i].searched:
 			_transport.send(peer, _searched_message(i), true)
 	_deal_cards(member)
+	game.describe_mission()
 
 
 func _on_peer_left(peer: int) -> void:
@@ -754,6 +760,7 @@ func _on_peer_left(peer: int) -> void:
 	members.erase(peer)
 	member.body.drop_everything()
 	member.body.queue_free()
+	game.describe_mission()
 	var buffer := Wire.start(Wire.PLAYER_LEFT)
 	buffer.put_u8(member.slot)
 	_send_to_all(buffer.data_array)

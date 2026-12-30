@@ -3,7 +3,7 @@ extends Node
 ## Starts the program as a menu, a hosted match, a joined match or a server with
 ## no player. After "--" on the command line it accepts:
 ##   --server  --host  --join=ADDRESS  --port=N  --name=TEXT
-##   --map=small_town or test_room
+##   --map=small_town or test_room  --mission=radio_mast (or another in data/group_goals.json)
 ##   --attackers=N  how many are kept alive besides those of the match
 ##   --speed=N  runs the days N times as fast  --start  begins the match at once
 ##   --bot=SEED  --delay-ms=N  --loss=PERCENT  --seconds=N  --report-at=N  (tests)
@@ -12,6 +12,7 @@ const MAPS := {"small_town": "Small town", "test_room": "Test room"}
 
 var server: GameServer
 var map := "small_town"
+var mission := ""  ## "" draws one
 var client: GameClient
 
 var _options: Dictionary[String, String] = {}
@@ -116,6 +117,7 @@ func _start_server(parts: Array[Transport]) -> bool:
 	_hide_menu()
 	server = GameServer.new(JoinedTransports.new(parts))
 	server.map = "res://maps/%s.tscn" % map
+	server.wanted_mission = _options.get("mission", mission)
 	var usual := 4 if map == "test_room" else 0
 	server.game.speed = clampf(float(_options.get("speed", "1")), 0.1, 100.0)
 	server.attackers_wanted = clampi(int(_options.get("attackers", str(usual))), 0, 100)

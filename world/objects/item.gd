@@ -14,6 +14,8 @@ enum Place { WORLD, HELD, HIDDEN, WORN }
 @export var gives := ""  ## The kind of supply this counts as in the stockroom
 @export var amount := 1
 
+var text := ""  ## What it is like
+var spoiled_text := ""
 var icon := ""  ## Its picture in art/midjourney/items, if it has one
 var wear := ""  ## The slot it is worn in: body, head or shoulder
 var warmth_factor := 1.0  ## How much slower the cold bites
@@ -39,6 +41,8 @@ static func create(spec: Dictionary) -> Item:
 	item.size = Vector3(spec["size"][0], spec["size"][1], spec["size"][2])
 	item.color = Color(spec["color"][0], spec["color"][1], spec["color"][2])
 	item.look = spec["look"]
+	item.text = spec.get("text", "")
+	item.spoiled_text = spec.get("spoiled_text", "")
 	item.icon = spec.get("icon", "")
 	item.wear = spec.get("wear", "")
 	item.warmth_factor = spec.get("warmth_factor", 1.0)
