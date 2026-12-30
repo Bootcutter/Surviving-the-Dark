@@ -62,6 +62,7 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 | MG-07 | Room for Five, once its text and rules are ready | Waiting |
 | MG-08 | Secret abilities of the betrayer for the 6 characters that have no skill of the friend's: teacher, priest, runner, electrician, firefighter, vagabond | Waiting, see WP-11 |
 | MG-09 | What happens when a player dies. For now as in the friend's game: you wake up in the camp with an empty bag | Not decided |
+| MG-10 | Our town and base as an extra map in the friend's map selector, built from the friend's models and textures (the owner, 2026-12-30: "import our map as a third option but make it use his resources"). With the stations our missions need: openings to board up, racks to drop supplies off, a stove for cooking, crisis crate, radio, workbench, lockers and beds. The friend's own maps stay as they are | In progress |
 
 ## World and art
 
