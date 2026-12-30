@@ -2,9 +2,10 @@
   "reach": 1.4,
   "jobs": {
     "JobBell": {"seconds": 2.0, "prompt": "Ring the bell to start the match"},
-    "JobCook": {"seconds": 20.0, "needs": ["food"], "prompt": "Cook the food you have on you", "without": "Bring food here to cook it"},
+    "JobGather": {"seconds": 6.0, "prompt": "Gather people and raise their spirits", "reach": 6.0, "most_people": 5},
+    "JobCook": {"seconds": 20.0, "time_trait": "cook_time", "needs": ["food"], "prompt": "Cook the food you have on you", "without": "Bring food here to cook it"},
     "JobRefuel": {"seconds": 3.0, "needs": ["fuel"], "prompt": "Refuel the generator", "without": "Bring fuel here for the generator"},
-    "JobTreat": {"seconds": 8.0, "needs": ["medicine"], "prompt": "Treat whoever is hurt here", "without": "Bring medicine here to treat wounds"},
+    "JobTreat": {"seconds": 8.0, "time_trait": "treat_time", "needs": ["medicine"], "prompt": "Treat whoever is hurt here", "without": "Bring medicine here to treat wounds"},
     "JobCrate": {"opens": true, "needs": "crisis", "prompt": "Open the crisis crate"},
     "JobRadio": {"seconds": 2.0, "needs": "goal", "prompt": "Repair the radio", "without": "The radio needs"}
   },

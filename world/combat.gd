@@ -28,10 +28,10 @@ static func strike(
 	return hits
 
 
-## Follows a bullet. Returns who it hit, or null. Boards do not stop it.
-static func shoot(by: Player, spec: Dictionary, attackers: Array, players: Array, view_tick: int) -> Node3D:
+## Follows a bullet, which strays from the aim by these angles. Returns who it hit, or null. Boards do not stop it.
+static func shoot(by: Player, spec: Dictionary, attackers: Array, players: Array, view_tick: int, stray := Vector2.ZERO) -> Node3D:
 	var from := by.eye_position()
-	var forward := by.look_basis() * Vector3.FORWARD
+	var forward := by.look_basis() * Basis.from_euler(Vector3(stray.x, stray.y, 0.0)) * Vector3.FORWARD
 	var to := from + forward * float(spec["reach"])
 	var query := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER)
 	var wall := by.get_world_3d().direct_space_state.intersect_ray(query)

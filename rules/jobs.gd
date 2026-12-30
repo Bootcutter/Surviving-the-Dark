@@ -16,13 +16,19 @@ static func spec(job: String) -> Dictionary:
 	return data()["jobs"][job]
 
 
+## What this player can do at a spot. A priest gathers people at the bell.
+static func at(spot: String, state: Dictionary, traits: Dictionary) -> String:
+	var job := "JobGather" if spot == "JobBell" and state.get("running", false) and traits.has("gathering") else spot
+	return job if not job.is_empty() and is_open(job, state) else ""
+
+
 ## True if there is something to do at this spot now.
 static func is_open(job: String, state: Dictionary) -> bool:
 	if not data()["jobs"].has(job) or state.get("over", false):
 		return false
 	if job == "JobBell":
 		return not state.get("running", false)
-	if not state.get("running", false):
+	if not state.get("running", false) or job == "JobGather" and state.get("gathered", false):
 		return false
 	return not spec(job).has("needs") or not needs(job, state).is_empty()
 

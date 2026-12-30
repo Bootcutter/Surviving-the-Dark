@@ -38,6 +38,9 @@ class Member:
 	var done := 0.0  # Progress of that, 0 to 1
 	var warmth := 100.0
 	var has_roof := true
+	var character := ""
+	var hand: Array = []  # The characters they may choose from
+	var pick_left := 0.0  # Seconds until they get a random one
 
 
 var map := "res://maps/test_room.tscn"
@@ -50,6 +53,7 @@ var attackers: Array[Attacker] = []
 var attackers_wanted := 0  ## Test rooms keep this many alive
 var attacker_return_seconds := 8.0
 var supply_seed := 0  ## 0 places supplies differently each time
+var picks_for_the_slow := true  ## Tests turn this off
 
 var _transport: Transport
 var _next_attacker := 1
@@ -61,6 +65,8 @@ var _blockers: Array[Node] = []
 var _supplies := PackedStringArray()
 var _finds: Array = []  # Secret: the items at each search spot
 var _loot: Dictionary = {}
+var _used_characters: Array = []  # Those who died in this match
+var _luck := RandomNumberGenerator.new()
 var _unseen: Dictionary[int, bool] = {}  # Supplies that only their finder knows about
 
 
@@ -73,6 +79,8 @@ func _init(transport: Transport) -> void:
 
 
 func _ready() -> void:
+	if supply_seed != 0:
+		_luck.seed = supply_seed
 	level = Level.new(map)
 	add_child(level.root)
 	_build_navigation()
@@ -103,6 +111,7 @@ func _physics_process(delta: float) -> void:
 		_update_vitals(member, delta)
 		_mend_boards(member, delta)
 		_work(member, delta)
+		_hurry_choice(member, delta)
 	game.tick(delta)
 	_run_attackers(delta)
 	_track_items()
@@ -135,9 +144,11 @@ func _land_strike(member: Member, view_tick: int) -> void:
 	if member.body.landed == Player.Strike.SHOOT:
 		_shoot(member, spec, others, seen)
 		return
+	spec = spec.duplicate()
+	spec["damage"] = float(spec["damage"]) * member.body.factor("melee_damage")
 	member.hits += Combat.strike(member.body, spec, attackers, others, seen)
 	for attacker in attackers:
-		attacker.hear(member.body.global_position)
+		attacker.hear(member.body.global_position, float(attacker.spec["hearing"]) * member.body.factor("noise"))
 
 
 ## Fires the rifle, or loads it when it is empty.
@@ -156,7 +167,11 @@ func _shoot(member: Member, spec: Dictionary, others: Array[Player], seen: int) 
 		_send_notice("No cartridges left", member)
 		return
 	rifle.rounds -= 1
-	if Combat.shoot(body, spec, attackers, others, seen) != null:
+	spec = spec.duplicate()
+	spec["damage"] = float(spec["damage"]) * body.factor("rifle_damage")
+	var most := deg_to_rad(float(spec["spread_degrees"])) * body.factor("rifle_spread")
+	var stray := Vector2.from_angle(_luck.randf() * TAU) * _luck.randf() * most
+	if Combat.shoot(body, spec, attackers, others, seen, stray) != null:
 		member.hits += 1
 	game.heard_shot(int(spec["noise"]))
 	var at := body.global_position
@@ -186,17 +201,21 @@ func _update_vitals(member: Member, delta: float) -> void:
 		return
 	var helped := false
 	var anyone_up := false
+	var helper: Player = null  # The best one
 	for other: Member in members.values():
-		helped = helped or other.helping == member
+		if other.helping == member:
+			helped = true
+			if helper == null or other.body.factor("revive_time") < helper.factor("revive_time"):
+				helper = other.body
 		anyone_up = anyone_up or other.body.mode == Player.Mode.UP
 	if not anyone_up:
 		member.left = minf(member.left, rules["bleed_out_seconds_alone"])
 	if helped:
 		member.left += delta  # The clock stops while someone helps
-	member.helped = member.helped + delta / float(rules["revive_seconds"]) if helped else 0.0
+	member.helped = member.helped + delta / (float(rules["revive_seconds"]) * helper.factor("revive_time")) if helped else 0.0
 	if member.helped >= 1.0:
 		body.mode = Player.Mode.UP
-		body.health = rules["revived_health"]
+		body.health = minf(float(rules["revived_health"]) * helper.factor("revived_health"), rules["health"])
 	elif member.left <= 0.0:
 		body.mode = Player.Mode.DEAD
 		body.drop_everything()
@@ -228,10 +247,10 @@ func _mend_boards(member: Member, delta: float) -> void:
 			if tick % 30 == 0:
 				_send_notice("You need spare parts to board this up", member)
 			return
-		boards.paid += part.amount * boards.health_per_part()
+		boards.paid += part.amount * boards.health_per_part() * body.factor("part_value")
 		body.use_up(part)
 	var before := boards.health
-	if not boards.mend(delta, boards.paid if game.is_running else INF) and tick % 30 == 0:
+	if not boards.mend(delta * body.factor("mend_speed"), boards.paid if game.is_running else INF) and tick % 30 == 0:
 		_send_notice("Something is in the way", member)
 	boards.paid = maxf(boards.paid - (boards.health - before), 0.0) if boards.paid - (boards.health - before) > 0.01 else 0.0
 
@@ -239,6 +258,12 @@ func _mend_boards(member: Member, delta: float) -> void:
 ## Rings in the match for everyone who is here now.
 func start_match() -> void:
 	if game.rules == null and not level.jobs.is_empty() and not members.is_empty():
+		_used_characters.clear()
+		for member: Member in members.values():
+			member.pick_left = Characters.data()["auto_pick_seconds"]
+			if not member.character.is_empty() and not member.hand.is_empty():
+				member.hand = []  # From now on they stay who they are
+				_send_cards(member)
 		game.start(supply_seed if supply_seed != 0 else randi())
 
 
@@ -298,8 +323,9 @@ func _work(member: Member, delta: float) -> void:
 		member.done = 0.0
 	if task.is_empty():
 		return
-	var is_job := level.jobs.has(task)
-	member.done += delta / float(Jobs.spec(task)["seconds"] if is_job else _loot["search_seconds"])
+	var is_job: bool = Jobs.data()["jobs"].has(task)
+	var seconds := float(Jobs.spec(task)["seconds"] if is_job else _loot["search_seconds"])
+	member.done += delta / (seconds * member.body.factor(Jobs.spec(task).get("time_trait", "") if is_job else "search_time"))
 	if member.done < 1.0:
 		return
 	member.task = ""
@@ -317,8 +343,8 @@ func _find_task(member: Member) -> String:
 	var body := member.body
 	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or member.helping != null or body.find_target() != null:
 		return ""
-	var job := level.find_job(body.global_position)
-	if not job.is_empty() and Jobs.is_open(job, game.state):
+	var job := Jobs.at(level.find_job(body.global_position), game.state, body.traits)
+	if not job.is_empty():
 		if Jobs.spec(job).get("opens", false):
 			return ""
 		var needs := Jobs.needs(job, game.state) if game.is_running else []
@@ -368,6 +394,9 @@ func return_the_dead() -> void:
 	for member: Member in members.values():
 		if member.body.mode == Player.Mode.DEAD:
 			member.warmth = 100.0
+			_used_characters.append(member.character)
+			_set_character(member, "")
+			_deal_cards(member)
 			_return_player(member)
 
 
@@ -509,6 +538,8 @@ func _on_received(peer: int, bytes: PackedByteArray) -> void:
 		_read_commands(members[peer], bytes)
 	elif bytes[0] == Wire.MOVE and members.has(peer):
 		_read_move(members[peer], bytes)
+	elif bytes[0] == Wire.CHOOSE and members.has(peer) and bytes.size() == 2:
+		_read_choice(members[peer], bytes[1])
 
 
 func _read_hello(peer: int, bytes: PackedByteArray) -> void:
@@ -573,6 +604,94 @@ func _read_move(member: Member, bytes: PackedByteArray) -> void:
 				_send_notice("The crate is out of reach or closed", member)
 
 
+# Characters
+
+func _free_characters(member: Member) -> Array:
+	var taken: Array = []
+	for other: Member in members.values():
+		if other != member and not other.character.is_empty():
+			taken.append(other.character)
+	return Characters.available(taken, _used_characters)
+
+
+func _deal_cards(member: Member) -> void:
+	if level.jobs.is_empty():
+		return  # Test rooms have no match
+	member.pick_left = Characters.data()["auto_pick_seconds"]
+	member.hand = Characters.deal(_free_characters(member), int(Characters.data()["cards_dealt"]), _luck)
+	_send_cards(member)
+
+
+## A number from the list of characters, a random one, or new cards. New cards
+## are only for trying things out before the match.
+func _read_choice(member: Member, choice: int) -> void:
+	if choice == Wire.NEW_CARDS:
+		if not game.is_running:
+			_deal_cards(member)
+		return
+	if member.hand.is_empty():
+		return
+	if choice == Wire.RANDOM_CHARACTER:
+		_choose_for(member)
+	elif choice < Characters.ids().size() and Characters.ids()[choice] in member.hand:
+		_choose(member, Characters.ids()[choice])
+
+
+func _choose_for(member: Member) -> void:
+	_choose(member, Characters.deal(_free_characters(member), 1, _luck)[0])
+
+
+## Whoever else had this card gets another in its place.
+func _choose(member: Member, id: String) -> void:
+	member.hand = []
+	_set_character(member, id)
+	for other: Member in members.values():
+		if id not in other.hand:
+			continue
+		other.hand.erase(id)
+		var left := _free_characters(other).filter(func(card: String) -> bool: return card not in other.hand)
+		other.hand.append_array(Characters.deal(left, 1, _luck))
+		_send_cards(other)
+
+
+func _set_character(member: Member, id: String) -> void:
+	member.character = id
+	member.body.set_traits(Characters.traits(id))
+	_send_to_all(_character_message(member))
+
+
+## Nobody holds up a match by not choosing.
+func _hurry_choice(member: Member, delta: float) -> void:
+	if member.hand.is_empty() or not game.is_running or not picks_for_the_slow or not member.character.is_empty():
+		return
+	member.pick_left -= delta
+	if member.pick_left <= 0.0:
+		_choose_for(member)
+
+
+func _send_cards(member: Member) -> void:
+	var buffer := Wire.start(Wire.CARDS)
+	buffer.put_u8(member.hand.size())
+	for id: String in member.hand:
+		buffer.put_u8(Characters.ids().find(id))
+	_transport.send(member.peer, buffer.data_array, true)
+
+
+## Who someone is can be seen by all. Which cards they were dealt cannot.
+func _character_message(member: Member) -> PackedByteArray:
+	var buffer := Wire.start(Wire.CHARACTER)
+	buffer.put_u8(member.slot)
+	buffer.put_u8(Characters.ids().find(member.character) if not member.character.is_empty() else Wire.NO_CHARACTER)
+	return buffer.data_array
+
+
+## Something only this player knows, shown until it is replaced.
+func send_hint(member: Member, text: String) -> void:
+	var buffer := Wire.start(Wire.HINT)
+	buffer.put_utf8_string(text)
+	_transport.send(member.peer, buffer.data_array, true)
+
+
 func _refuse(peer: int, reason: String) -> void:
 	var buffer := Wire.start(Wire.REFUSED)
 	buffer.put_utf8_string(reason)
@@ -612,6 +731,7 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 		_transport.send(peer, _match_message(), true)
 	for other: Member in members.values():
 		_transport.send(peer, _joined_message(other), true)
+		_transport.send(peer, _character_message(other), true)
 	members[peer] = member
 	_send_to_all(_joined_message(member))
 	for item in level.items:
@@ -623,6 +743,7 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 	for i in level.searches.size():
 		if level.searches[i].searched:
 			_transport.send(peer, _searched_message(i), true)
+	_deal_cards(member)
 
 
 func _on_peer_left(peer: int) -> void:

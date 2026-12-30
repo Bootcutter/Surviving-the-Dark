@@ -40,6 +40,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Traits and balance numbers must be configurable, not hardcoded, so they are easy to tune and allow difficulty levels (2026-12-30) | A standing rule in `CLAUDE.md`. Difficulty levels are WP-47 |
 | The 10 characters have their own strengths and weaknesses, and look a little like the owner's portraits (2026-12-30) | WP-10 and WP-26; see the [character list](characters.md) |
 | A betrayer may get a secret ability that fits their character (2026-12-30) | WP-11; the abilities in the character list are suggestions |
+| The group's mission is chosen or drawn at the start, and its story and winning rules are shown in the base (2026-12-30) | WP-49 |
+| Matches start with a few NPCs, and how many depends on the mission (2026-12-30) | A first version of WP-13, after WP-49 and WP-10 |
+| Characters have names and backstories, and items have descriptions (2026-12-30) | Written separately, then added to `data/` |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 
 ## Open

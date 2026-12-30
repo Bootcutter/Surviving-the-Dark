@@ -23,6 +23,7 @@ const MAX_PITCH := deg_to_rad(88.0)
 const LARGE_DROP_MIN_DISTANCE := 0.75
 
 var tuning: Dictionary = {}
+var traits: Dictionary = {}  ## What sets this character apart
 var combat: Dictionary = {}
 var mode := Mode.UP
 var health := 0.0
@@ -42,6 +43,7 @@ var worn: Dictionary[String, Item] = {}  ## By slot
 var has_rifle := false
 var is_armed := false  ## The rifle is in their hands instead of on their back
 
+var _usual: Dictionary = {}  # The tuning without any traits
 var _height := 0.0
 var _recovery_wait := 0.0
 var _grounded := false
@@ -53,11 +55,27 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	tuning = JSON.parse_string(FileAccess.get_file_as_string("res://data/player.json"))
+	_usual = tuning.duplicate()
 	combat = JSON.parse_string(FileAccess.get_file_as_string("res://data/combat.json"))
 	health = combat["player"]["health"]
 	stamina = tuning["stamina_max"]
 	eye_height = tuning["stand_eye_height"]
 	_set_height(tuning["stand_height"])
+
+
+## A trait named after a number in player.json multiplies it. The others are
+## looked up by whoever needs them.
+func set_traits(new_traits: Dictionary) -> void:
+	traits = new_traits
+	tuning = _usual.duplicate()
+	for key: String in traits:
+		if tuning.has(key):
+			tuning[key] = float(tuning[key]) * float(traits[key])
+	tuning["pocket_slots"] = int(tuning["pocket_slots"]) + int(traits.get("extra_pockets", 0))
+
+
+func factor(trait_name: String) -> float:
+	return traits.get(trait_name, 1.0)
 
 
 ## Moves the body by one tick. Must run inside a physics frame.
@@ -66,7 +84,7 @@ func simulate(commands: PlayerCommands, delta: float) -> void:
 	pitch = clampf(commands.pitch, -MAX_PITCH, MAX_PITCH)
 	_update_crouch(commands, delta)
 	if strike == Strike.NONE:
-		is_armed = commands.rifle and has_rifle and not is_carrying and mode == Mode.UP
+		is_armed = commands.rifle and has_rifle and not is_carrying and mode == Mode.UP and not traits.has("no_rifle")
 	_update_strike(commands)
 	_move(commands, delta)
 

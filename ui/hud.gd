@@ -28,10 +28,12 @@ const REASONS := {
 const CAUSES := {
 	"unfed": "people went hungry", "crisis_failed": "crises were not solved",
 	"crisis_solved": "crises were solved", "death": "people died",
-	"spoiled_food": "spoiled food was served",
+	"spoiled_food": "spoiled food was served", "gathering": "people were gathered",
 }
 
 var inventory: InventoryScreen
+var cards: CharacterScreen
+var _hand_seen := 0
 var _match: Label
 var _tasks: Label
 var _banner: Label
@@ -57,6 +59,9 @@ func _ready() -> void:
 	inventory = InventoryScreen.new()
 	inventory.client = client
 	add_child(inventory)
+	cards = CharacterScreen.new()
+	cards.client = client
+	add_child(cards)
 	_leave.pressed.connect(func() -> void: leave_pressed.emit())
 	if hosting:
 		var addresses: Array[String] = []
@@ -117,24 +122,47 @@ func _process(delta: float) -> void:
 		_pockets.text += "\nCarrying %s" % player.carried.label
 	if player.worn.has("shoulder"):
 		_pockets.text = "%s  %d rounds   [Q] %s\n" % [
-			player.worn["shoulder"].label.capitalize(), player.worn["shoulder"].rounds, "put away" if player.is_armed else "take in hand"
+			player.worn["shoulder"].label.capitalize(), player.worn["shoulder"].rounds, "put away" if player.is_armed else "not for a nurse" if player.traits.has("no_rifle") else "take in hand"
 		] + _pockets.text
 	_stamina.max_value = player.tuning["stamina_max"]
 	_stamina.value = player.stamina
 	_stamina.visible = player.stamina < _stamina.max_value
-	_players.text = "\n".join(client.names.values())
+	var people: Array[String] = []
+	for other: int in client.names:
+		var who: String = client.characters.get(other, "")
+		people.append(client.names[other] + (", " + str(Characters.spec(who)["title"]).to_lower() if not who.is_empty() else ""))
+	_players.text = "\n".join(people)
 	var is_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	_leave.visible = not inventory.visible and is_free
+	var is_covered := inventory.visible or cards.visible
+	_leave.visible = not is_covered and is_free
 	# The keys are shown until the match starts, and again while the mouse is free.
-	$Controls.visible = not inventory.visible and (is_free or not client.match_state["running"])
+	$Controls.visible = not is_covered and (is_free or not client.match_state["running"])
 	_tasks.offset_top = 150.0 if $Controls.visible else 60.0
 	for part: CanvasItem in [_tasks, _banner, _prompt, _pockets, _crosshair]:
-		part.modulate.a = 0.0 if inventory.visible else 1.0
+		part.modulate.a = 0.0 if is_covered else 1.0
 
 
 ## Tab opens the inventory anywhere, and the use key opens it at the crate.
 func _open_or_close(player: Player) -> void:
+	if client.hand_number != _hand_seen:
+		_hand_seen = client.hand_number
+		if inventory.visible:
+			inventory.close()
+		if client.hand.is_empty() and cards.visible:
+			cards.close()
+		elif not client.hand.is_empty() and not client.source is BotInput:
+			cards.open()
+	elif cards.visible and client.hand.is_empty():
+		cards.close()
+	if cards.visible:
+		return
 	var is_playing := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and player.mode == Player.Mode.UP
+	if is_playing and Input.is_action_just_pressed("characters"):
+		if not client.hand.is_empty():
+			cards.open()
+		elif not client.match_state["running"]:
+			client.ask_for_new_cards()
+		return
 	if inventory.visible:
 		if Input.is_action_just_pressed("inventory") or Input.is_action_just_pressed("interact"):
 			inventory.close()
@@ -154,7 +182,7 @@ func _show_match(delta: float) -> void:
 		_show_end(state)
 		return
 	if not state["running"]:
-		_match.text = "Ring the bell in the hall when everyone is here" if client.level.jobs.has("JobBell") else ""
+		_match.text = "Ring the bell in the hall when everyone is here\nP  %s" % ("choose who you are" if client.characters.get(client.slot, "").is_empty() else "be someone else") if client.level.jobs.has("JobBell") else ""
 		return
 	if state["phase"] != _phase_seen:
 		_phase_seen = state["phase"]
@@ -172,6 +200,10 @@ func _show_match(delta: float) -> void:
 		])
 	lines.append("TONIGHT  %d of %d meals cooked. %s" % [int(state["meals"]), int(state["mouths"]), _heat(state)])
 	lines.append("STOCK AT DAWN  %s" % NoticeBoard.amounts(state["counted"]))
+	if not client.hint.is_empty():
+		lines.append(client.hint)
+	if not client.hand.is_empty():
+		lines.append("[P] Choose who you are")
 	_tasks.text = "\n\n".join(lines)
 
 

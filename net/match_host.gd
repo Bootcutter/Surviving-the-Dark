@@ -19,6 +19,8 @@ var _waves: Array = []  # [seconds from now, attackers as above]
 var _spawn_wait := 0.0
 var _next_raider := 0
 var _crated := 0
+var _gathered := false
+var _extra_meals := 0  # Made by the cook today
 var _random := RandomNumberGenerator.new()
 
 
@@ -51,6 +53,8 @@ func tick(delta: float) -> void:
 	delta *= speed
 	rules.stock.set_amounts(server.level.supplies_in_stockroom())
 	rules.mouths = server.members.size() + rules.strangers_alive
+	for member: GameServer.Member in server.members.values():
+		rules.mouths += int(member.body.traits.get("extra_mouths", 0))
 	rules.set_players(server.members.size())
 	rules.advance(delta)
 	if not is_running:
@@ -88,6 +92,8 @@ func finish_job(job: String, member: GameServer.Member) -> String:
 	if job == "JobBell":
 		server.start_match()
 		return ""
+	if job == "JobGather":
+		return _gather(body)
 	if job == "JobTreat":
 		return _treat(body)
 	var item := body.find_supply(Jobs.needs(job, state))
@@ -98,7 +104,9 @@ func finish_job(job: String, member: GameServer.Member) -> String:
 		"JobCook":
 			var meals := 0
 			while item != null:
-				meals += item.amount
+				var extra := _extra_meals_of(item, body)
+				meals += item.amount + extra
+				rules.serve(extra)
 				rules.serve(0 if item.spoiled else item.amount, item.amount if item.spoiled else 0)
 				body.use_up(item)
 				item = body.find_supply(["food"])
@@ -136,7 +144,7 @@ func tell_all() -> void:
 		"morale": rules.morale, "power": rules.is_powered(), "power_days": rules.power_days, "heat": rules.is_heated(),
 		"meals": rules.meals + rules.spoiled_meals, "mouths": rules.mouths, "counted": rules.stock.counted, "counted_spoiled": rules.stock.counted_spoiled,
 		"goal": rules.goal["title"], "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
-		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated,
+		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated, "gathered": _gathered,
 	}
 	if rules.is_over:
 		state["causes"] = rules.main_causes()
@@ -147,10 +155,15 @@ func _on_phase_started(phase: MatchRules.Phase, _day: int) -> void:
 	match phase:
 		MatchRules.Phase.DAWN:
 			_crated = 0
+			_gathered = false
+			_extra_meals = 0
+			_warn_by_radio(false)
 			_incoming.clear()
 			_waves.clear()
 			server.return_the_dead()
 			_fill_town()
+		MatchRules.Phase.DUSK:
+			_warn_by_radio(true)
 		MatchRules.Phase.NIGHT:
 			_apply_effects()
 			_plan_night()
@@ -285,7 +298,7 @@ func _update_warmth(member: GameServer.Member, delta: float) -> void:
 	if (server.tick + member.slot) % 20 == 0:
 		var up := body.global_position + Vector3.UP * 1.9
 		member.has_roof = not Combat.is_clear(body.get_world_3d(), up, up + Vector3.UP * 9.0)
-	loss *= body.warmth_factor()
+	loss *= body.warmth_factor() * body.factor("cold")
 	if member.has_roof:
 		loss *= float(_warmth["under_a_roof_factor"])
 	member.warmth = maxf(member.warmth - loss * delta, 0.0)
@@ -307,6 +320,37 @@ func _treat(by: Player) -> String:
 	var item := by.find_supply(["medicine"])
 	if item == null:
 		return ""
-	by.use_up(item)
 	worst.health = full
+	if _random.randf() < float(by.traits.get("saves_medicine_chance", 0.0)):
+		return "The wounds are treated, and there is medicine left"
+	by.use_up(item)
 	return "The wounds are treated"
+
+
+## Everyone who stands close enough counts, the one who speaks included.
+func _gather(by: Player) -> String:
+	var spec := Jobs.spec("JobGather")
+	var here := server.members.values().filter(func(member: GameServer.Member) -> bool:
+		return member.body.mode == Player.Mode.UP and member.body.global_position.distance_to(by.global_position) < float(spec["reach"])).size()
+	_gathered = true
+	rules.change_morale("gathering", mini(here, int(spec["most_people"])) * int(by.traits["gathering"]))
+	tell_all()
+	return "%d people listened" % here if here > 1 else "Only you were here"
+
+
+func _extra_meals_of(item: Item, by: Player) -> int:
+	var made := 0
+	for i in 0 if item.spoiled else item.amount:
+		var may := _extra_meals < int(by.traits.get("extra_meals_a_day", 0))
+		if may and _random.randf() < float(by.traits.get("extra_meal_chance", 0.0)):
+			_extra_meals += 1
+			made += 1
+	return made
+
+
+## An electrician hears in the evening what tomorrow brings, and nobody else does.
+func _warn_by_radio(is_evening: bool) -> void:
+	for member: GameServer.Member in server.members.values():
+		if member.body.traits.has("radio_warning"):
+			var crisis := rules.crisis_tomorrow() if is_evening else ""
+			server.send_hint(member, "RADIO  Tomorrow's crisis: %s. Only you heard it" % crisis if not crisis.is_empty() else "")

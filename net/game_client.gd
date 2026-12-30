@@ -25,6 +25,10 @@ var level: Level
 var body: Player
 var puppets: Dictionary[int, Puppet] = {}
 var names: Dictionary[int, String] = {}
+var characters: Dictionary[int, String] = {}  ## By slot; "" while they choose
+var hand: Array = []  ## The characters this player may choose from
+var hand_number := 0  ## Goes up each time there are new cards
+var hint := ""  ## Something that only this player knows
 var attackers: Dictionary[int, AttackerPuppet] = {}
 var look_target: Node = null
 var helpable := ""  ## Name of a downed player close enough to help
@@ -94,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	look_target = body.find_target()
 	_find_helpable()
 	var at := level.find_job(body.global_position) if look_target == null and body.mode == Player.Mode.UP else ""
-	job = at if not at.is_empty() and Jobs.is_open(at, match_state) else ""
+	job = Jobs.at(at, match_state, body.traits)
 	phase_left = maxf(phase_left - delta, 0.0)
 	can_search = (
 		match_state["running"] and job.is_empty() and look_target == null and body.mode == Player.Mode.UP and not body.is_carrying
@@ -162,6 +166,25 @@ func move_item(item: Item, to: Wire.Move) -> void:
 	var buffer := Wire.start(Wire.MOVE)
 	buffer.put_u16(item.net_id)
 	buffer.put_u8(to)
+	_transport.send(0, buffer.data_array, true)
+
+
+func choose(id: String) -> void:
+	_send_choice(Characters.ids().find(id))
+
+
+func choose_random() -> void:
+	_send_choice(Wire.RANDOM_CHARACTER)
+
+
+## Only before the match.
+func ask_for_new_cards() -> void:
+	_send_choice(Wire.NEW_CARDS)
+
+
+func _send_choice(choice: int) -> void:
+	var buffer := Wire.start(Wire.CHOOSE)
+	buffer.put_u8(choice)
 	_transport.send(0, buffer.data_array, true)
 
 
@@ -275,6 +298,7 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 		Wire.PLAYER_LEFT:
 			var other := buffer.get_u8()
 			names.erase(other)
+			characters.erase(other)
 			if puppets.has(other):
 				puppets[other].queue_free()
 				puppets.erase(other)
@@ -302,6 +326,15 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 		Wire.NOTICE:
 			notice = buffer.get_utf8_string()
 			_notice_ticks = 150
+		Wire.CARDS:
+			hand.clear()
+			for i in buffer.get_u8():
+				hand.append(Characters.ids()[mini(buffer.get_u8(), Characters.ids().size() - 1)])
+			hand_number += 1
+		Wire.CHARACTER:
+			_read_character(buffer)
+		Wire.HINT:
+			hint = buffer.get_utf8_string()
 		Wire.SNAPSHOT:
 			_read_snapshot(buffer)
 
@@ -336,6 +369,19 @@ func _read_welcome(buffer: StreamPeerBuffer) -> void:
 	_eye_now = body.eye_position()
 	_eye_before = _eye_now
 	joined.emit()
+
+
+func _read_character(buffer: StreamPeerBuffer) -> void:
+	var other := buffer.get_u8()
+	var number := buffer.get_u8()
+	var id: String = Characters.ids()[number] if number < Characters.ids().size() else ""
+	characters[other] = id
+	if other == slot:
+		body.set_traits(Characters.traits(id))
+		if not id.is_empty():
+			hand.clear()
+	elif puppets.has(other):
+		puppets[other].dress(id)
 
 
 func _track_new_items() -> void:

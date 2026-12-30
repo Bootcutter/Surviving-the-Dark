@@ -53,6 +53,18 @@ static func create(player_slot: int, player_name: String) -> Puppet:
 	return puppet
 
 
+## Gives them the body and clothes of a character, or those of nobody special.
+func dress(id: String) -> void:
+	var spec := Characters.spec(id)
+	_own_coat = Color.from_hsv(fmod(slot * 0.382, 1.0), 0.5, 0.42) if spec.is_empty() else Color(spec["coat"][0], spec["coat"][1], spec["coat"][2])
+	_coat = _own_coat
+	_figure.queue_free()
+	_figure = Person.new(slot if spec.is_empty() else Person.KINDS.find(spec["body"]), _own_coat)
+	if not spec.is_empty():
+		_figure.bones.scale = Vector3(spec["build"][0], spec["build"][1], spec["build"][0])
+	_model.add_child(_figure)
+
+
 func show_at(tick: float, delta: float) -> void:
 	if path.is_empty():
 		return

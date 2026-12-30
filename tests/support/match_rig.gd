@@ -17,6 +17,7 @@ func _init(tree: SceneTree, map := "res://maps/test_room.tscn") -> void:
 	server = GameServer.new(hub)
 	server.map = map
 	server.supply_seed = 5
+	server.picks_for_the_slow = false
 	_add_world(server)
 
 

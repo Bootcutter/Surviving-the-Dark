@@ -47,6 +47,7 @@ var history: Array[Dictionary] = []  ## Morale changes with their causes, for th
 var _rules: Dictionary
 var _crises: Dictionary
 var _crises_left: Array[String] = []
+var _next_crisis := ""  # Drawn early if someone asked for it
 var _crate: Dictionary[String, int] = {}  # Secret until it is opened
 var _bad_items := 0
 var _nights_to_hold := -1
@@ -285,13 +286,27 @@ func _eat() -> void:
 	change_morale("unfed", ceili(missing / float(_rules["food_per_mouth"])))
 
 
+## What tomorrow brings: its title and needs, or "" on the last day.
+func crisis_tomorrow() -> String:
+	if is_over or day >= days():
+		return ""
+	if _next_crisis.is_empty():
+		_next_crisis = _draw_crisis()
+	return _crises[_next_crisis]["title"]
+
+
 ## Each crisis comes once before any comes back.
-func _announce_crisis() -> void:
+func _draw_crisis() -> String:
 	if _crises_left.is_empty():
 		_crises_left.assign(_crises.keys())
 		if _crises_left.size() > 1:
 			_crises_left.erase(crisis_id)
-	crisis_id = _crises_left.pop_at(_random.randi_range(0, _crises_left.size() - 1))
+	return _crises_left.pop_at(_random.randi_range(0, _crises_left.size() - 1))
+
+
+func _announce_crisis() -> void:
+	crisis_id = _next_crisis if not _next_crisis.is_empty() else _draw_crisis()
+	_next_crisis = ""
 	crisis_needs = scaling.amounts(_crises[crisis_id]["needs"])
 	_crate.clear()
 	_bad_items = 0
