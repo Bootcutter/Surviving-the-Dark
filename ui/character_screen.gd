@@ -26,6 +26,7 @@ var _wonder: Label
 var _perks := VBoxContainer.new()
 var _choose := Button.new()
 var _hint: Label
+var _large := TextureRect.new()  # Only when the cards are small
 
 
 func _ready() -> void:
@@ -48,7 +49,7 @@ func _ready() -> void:
 	rows.add_child(scroll)
 	_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.add_theme_constant_override("separation", 16)
+	_row.add_theme_constant_override("separation", 10)
 	scroll.add_child(_row)
 	rows.add_child(_make_details())
 	_hint = _text("", 14)
@@ -71,6 +72,10 @@ func _make_details() -> Control:
 	var halves := HBoxContainer.new()
 	halves.add_theme_constant_override("separation", 40)
 	box.add_child(halves)
+	_large.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_large.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_large.custom_minimum_size.x = 210
+	halves.add_child(_large)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.size_flags_stretch_ratio = 1.3
@@ -154,6 +159,8 @@ func select(index: int) -> void:
 	for perk in _perks.get_children():
 		perk.queue_free()
 	var id: String = _ids[selected]
+	_large.visible = _ids.size() >= 7
+	_large.texture = _picture(id)
 	if id == ANYONE:
 		_name.text = "Someone"
 		_who.text = ""
@@ -191,26 +198,33 @@ func _must_choose() -> bool:
 
 func _add_card(index: int) -> void:
 	var id: String = _ids[index]
-	var height := get_viewport_rect().size.y * 0.36
+	var width := minf(get_viewport_rect().size.y * 0.252, (get_viewport_rect().size.x - 40.0) / _ids.size() - 10.0)
+	var height := (width - 8.0) * 1.45
 	var card := PanelContainer.new()
-	card.custom_minimum_size.x = height * 0.7
+	card.custom_minimum_size.x = width
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(column)
 	var portrait := TextureRect.new()
-	portrait.texture = load("res://art/midjourney/%s.jpg" % ("cards/card_back" if id == ANYONE else "characters/" + id))
+	portrait.texture = _picture(id)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.custom_minimum_size = Vector2(0, height)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(portrait)
-	column.add_child(_text("Random" if id == ANYONE else str(Characters.spec(id)["title"]), 17))
+	column.add_child(_text("Random" if id == ANYONE else str(Characters.spec(id)["title"]), 17 if _ids.size() < 7 else 12))
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			select(index)
 			if event.double_click:
 				confirm())
 	_row.add_child(card)
+
+
+## Some have no portrait yet.
+func _picture(id: String) -> Texture2D:
+	var path := "res://art/midjourney/characters/%s.jpg" % id
+	return load(path if ResourceLoader.exists(path) else "res://art/midjourney/cards/card_back.jpg")
 
 
 func _text(text: String, font_size: int, is_left := false) -> Label:

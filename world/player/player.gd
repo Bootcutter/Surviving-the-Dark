@@ -9,9 +9,10 @@ signal inventory_changed
 signal noticed(text: String)
 
 enum Mode { UP, DOWN, DEAD }
-enum Strike { NONE, LIGHT, HEAVY, SHOVE, SHOOT }
+enum Strike { NONE, LIGHT, HEAVY, SHOVE, SHOOT, PISTOL }
+enum Gun { NONE, RIFLE, PISTOL }
 
-const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove", Strike.SHOOT: "shoot"}
+const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove", Strike.SHOOT: "shoot", Strike.PISTOL: "pistol"}
 const WEAR_SLOTS: Array[String] = ["body", "head", "shoulder"]
 const LYING_EYE_HEIGHT := 0.4
 const LAYER_WORLD := 1
@@ -41,7 +42,11 @@ var carried: Item = null
 var pockets: Array[Item] = []
 var worn: Dictionary[String, Item] = {}  ## By slot
 var has_rifle := false
-var is_armed := false  ## The rifle is in their hands instead of on their back
+var has_pistol := false  ## In a pocket, where nobody sees it
+var gun := Gun.NONE  ## The gun in their hands
+var is_armed: bool:
+	get:
+		return gun != Gun.NONE
 
 var _usual: Dictionary = {}  # The tuning without any traits
 var _height := 0.0
@@ -84,7 +89,10 @@ func simulate(commands: PlayerCommands, delta: float) -> void:
 	pitch = clampf(commands.pitch, -MAX_PITCH, MAX_PITCH)
 	_update_crouch(commands, delta)
 	if strike == Strike.NONE:
-		is_armed = commands.rifle and has_rifle and not is_carrying and mode == Mode.UP and not traits.has("no_rifle")
+		var may := not is_carrying and mode == Mode.UP and not traits.has("no_guns")
+		gun = Gun.NONE
+		if may and (commands.gun == Gun.RIFLE and has_rifle or commands.gun == Gun.PISTOL and has_pistol):
+			gun = commands.gun as Gun
 	_update_strike(commands)
 	_move(commands, delta)
 
@@ -105,6 +113,7 @@ func act(commands: PlayerCommands) -> void:
 func hurt(damage: float, _push: Vector3, _stagger: float, _by: Node3D) -> void:
 	if mode != Mode.UP:
 		return
+	damage *= factor("damage_taken")
 	if worn.has("head"):
 		damage *= worn["head"].damage_factor
 	health = maxf(health - damage, 0.0)
@@ -139,7 +148,8 @@ func save_state() -> PlayerState:
 	state.grounded = _grounded
 	state.carrying = is_carrying
 	state.has_rifle = has_rifle
-	state.armed = is_armed
+	state.has_pistol = has_pistol
+	state.gun = gun
 	state.mode = mode
 	state.strike = strike
 	state.strike_ticks = strike_ticks
@@ -157,7 +167,8 @@ func load_state(state: PlayerState) -> void:
 	_grounded = state.grounded
 	is_carrying = state.carrying
 	has_rifle = state.has_rifle
-	is_armed = state.armed
+	has_pistol = state.has_pistol
+	gun = state.gun as Gun
 	mode = state.mode as Mode
 	strike = state.strike as Strike
 	strike_ticks = state.strike_ticks
@@ -193,10 +204,23 @@ func take(item: Item) -> bool:
 			noticed.emit("Your pockets are full")
 			return false
 		pockets.append(item)
+		has_pistol = pistol() != null
 	item.pick_up(Item.Place.HELD if item.large else Item.Place.HIDDEN)
 	item_changed.emit(item)
 	inventory_changed.emit()
 	return true
+
+
+func pistol() -> Item:
+	for item in pockets:
+		if item.gun == "pistol":
+			return item
+	return null
+
+
+## The gun in their hands, or null.
+func gun_in_hand() -> Item:
+	return worn.get("shoulder") if gun == Gun.RIFLE else pistol() if gun == Gun.PISTOL else null
 
 
 func _wear(item: Item) -> void:
@@ -338,6 +362,7 @@ func _let_go(item: Item) -> void:
 		has_rifle = worn.has("shoulder")
 	else:
 		pockets.erase(item)
+		has_pistol = pistol() != null
 
 
 func _release(item: Item, spot: Vector3) -> void:
@@ -388,7 +413,7 @@ func _update_strike(commands: PlayerCommands) -> void:
 	if commands.shove:
 		wanted = Strike.SHOVE
 	elif is_armed:
-		wanted = Strike.SHOOT if commands.light else Strike.NONE
+		wanted = (Strike.PISTOL if gun == Gun.PISTOL else Strike.SHOOT) if commands.light else Strike.NONE
 	elif commands.heavy:
 		wanted = Strike.HEAVY
 	elif commands.light:

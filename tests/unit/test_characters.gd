@@ -40,7 +40,7 @@ func test_every_card_is_complete() -> void:
 	check(Characters.ids().size() >= Wire.MAX_PLAYERS, "enough for a full game")
 	for id: String in Characters.ids():
 		var spec := Characters.spec(id)
-		check(ResourceLoader.exists("res://art/midjourney/characters/%s.jpg" % id), "%s has a portrait" % id)
+		check(id in ["firefighter", "vagabond"] or ResourceLoader.exists("res://art/midjourney/characters/%s.jpg" % id), "%s has a portrait" % id)  # Those two are not painted yet
 		check(not (spec["strength"] + spec["later"]).is_empty(), "%s can do something" % id)
 		check(spec["body"] in Person.KINDS, "%s has a body" % id)
 		check_equal(spec["strength"].is_empty() and spec["weakness"].is_empty(), spec["traits"].is_empty(), "the card of %s says what it does" % id)
@@ -120,9 +120,9 @@ func test_traits_that_change_the_body() -> void:
 	check_equal(rig.clients[0].corrections, 0, "the player's own computer predicts it right")
 	_be(0, "nurse")
 	_member(0).body.has_rifle = true
-	rig.clients[0].source.commands.rifle = true
+	rig.clients[0].source.commands.gun = Player.Gun.RIFLE
 	await wait_ticks(20)
-	check(not _member(0).body.is_armed, "a nurse does not use a rifle")
+	check(not _member(0).body.is_armed, "a nurse uses no guns")
 	await _stop()
 
 
@@ -184,3 +184,64 @@ func test_the_hunter_shoots_straighter() -> void:
 	check(tan(deg_to_rad(strays.call("hunter"))) * 40.0 < 0.28, "a hunter hits a walker 40 m away")
 	check(tan(deg_to_rad(strays.call("cook"))) * 10.0 < 0.28, "anyone does at 10 m")
 	check(tan(deg_to_rad(strays.call("cook"))) * 40.0 > 0.6, "but not always at 40 m")
+
+
+func test_the_police_officer_starts_with_a_pistol() -> void:
+	await _start(2)
+	_be(0, "police_officer")
+	await _begin()
+	var body := _member(0).body
+	check(body.pistol() != null and body.has_pistol, "in a pocket")
+	check_equal(body.pistol().rounds, 6, "with six shots")
+	check_equal(rig.clients[0].body.pistol().rounds, 6, "which they know")
+	check(rig.clients[1].body.pistol() == null, "and nobody else has one")
+	for client in rig.clients:
+		check_equal(client.level.items[body.pistol().net_id].place, Item.Place.HIDDEN, "nor sees it")
+	body.global_position = rig.server.level.jobs["JobBell"]
+	var commands: PlayerCommands = rig.clients[0].source.commands
+	commands.gun = Player.Gun.PISTOL
+	commands.pitch = 1.3
+	await wait_ticks(60)
+	check_equal(rig.clients[1].puppets[rig.clients[0].slot].gun, Player.Gun.PISTOL, "until it is drawn")
+	commands.light = true
+	await wait_ticks(4)
+	commands.light = false
+	await wait_ticks(60)
+	check_equal([body.pistol().rounds, rig.clients[0].body.pistol().rounds], [5, 5], "one shot fired")
+	_be(0, "cook")
+	_be(1, "police_officer")
+	await wait_ticks(20)
+	check(_member(1).body.pistol() == null, "there is only one of it")
+	await _stop()
+
+
+func test_the_firefighter_is_tough() -> void:
+	await _start(1)
+	_be(0, "firefighter")
+	_member(0).body.hurt(20.0, Vector3.ZERO, 0.0, null)
+	check_equal(_member(0).body.health, 85.0, "a quarter less")
+	await _stop()
+
+
+func test_the_host_chooses_how_characters_are_given_out() -> void:
+	await _start(2)
+	rig.server.character_mode = "open"
+	for number in 2:
+		rig.server._deal_cards(_member(number))
+	await wait_ticks(20)
+	check_equal(rig.clients[0].hand.size(), Characters.ids().size(), "open pick shows everyone")
+	rig.clients[0].choose("vagabond")
+	await wait_ticks(20)
+	check("vagabond" not in rig.clients[1].hand and rig.clients[1].hand.size() == Characters.ids().size() - 1, "and someone chosen is gone")
+	rig.clients[1].choose("vagabond")
+	await wait_ticks(20)
+	check_equal(_member(1).character, "", "for good")
+	rig.server.character_mode = "random"
+	rig.server._deal_cards(_member(1))
+	await wait_ticks(20)
+	var given := _member(1).character
+	check(not given.is_empty() and given != "vagabond" and rig.clients[1].hand.is_empty(), "random gives someone at once")
+	rig.clients[1].ask_for_new_cards()
+	await wait_ticks(20)
+	check_equal(_member(1).character, given, "and there is no second try")
+	await _stop()

@@ -41,7 +41,7 @@ func set_mission(id: String) -> void:
 ## The numbers depend on how many are here.
 func describe_mission() -> void:
 	if rules == null and not mission.is_empty():
-		state = {"running": false, "over": false, "betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(mission, maxi(server.members.size(), 1))}
+		state = {"running": false, "over": false, "characters": server.character_mode, "betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(mission, maxi(server.members.size(), 1))}
 		server.send_match_state()
 
 

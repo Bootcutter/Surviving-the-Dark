@@ -446,7 +446,7 @@ func test_the_rifle() -> void:
 	body.take(rifle)
 	body.take(_find("cartridges"))
 	body.global_position = rig.server.level.jobs["JobBell"]
-	commands.rifle = true
+	commands.gun = Player.Gun.RIFLE
 	commands.pitch = 1.3
 	await wait_ticks(60)
 	check(body.is_armed and rig.clients[0].body.is_armed, "it is in their hands")

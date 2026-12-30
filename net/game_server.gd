@@ -55,6 +55,7 @@ var attackers_wanted := 0  ## Test rooms keep this many alive
 var attacker_return_seconds := 8.0
 var supply_seed := 0  ## 0 places supplies differently each time
 var picks_for_the_slow := true  ## Tests turn this off
+var character_mode := "deal"  ## Cards to choose from; or "open", with everyone, or "random"
 var wanted_mission := ""  ## "" draws one
 
 var _transport: Transport
@@ -67,6 +68,7 @@ var _blockers: Array[Node] = []
 var _supplies := PackedStringArray()
 var _finds: Array = []  # Secret: the items at each search spot
 var _loot: Dictionary = {}
+var _issue: Dictionary[String, int] = {}  # What a character starts with, until they have it
 var _used_characters: Array = []  # Those who died in this match
 var _luck := RandomNumberGenerator.new()
 var _unseen: Dictionary[int, bool] = {}  # Supplies that only their finder knows about
@@ -116,6 +118,7 @@ func _physics_process(delta: float) -> void:
 		_mend_boards(member, delta)
 		_work(member, delta)
 		_hurry_choice(member, delta)
+		_hand_out(member)
 	game.tick(delta)
 	_run_attackers(delta)
 	_track_items()
@@ -145,7 +148,7 @@ func _land_strike(member: Member, view_tick: int) -> void:
 		others.append(other.body)
 	var seen := clampi(view_tick, tick - REWIND_LIMIT, tick)
 	var spec := member.body.strike_spec(member.body.landed)
-	if member.body.landed == Player.Strike.SHOOT:
+	if member.body.landed in [Player.Strike.SHOOT, Player.Strike.PISTOL]:
 		_shoot(member, spec, others, seen)
 		return
 	spec = spec.duplicate()
@@ -155,25 +158,25 @@ func _land_strike(member: Member, view_tick: int) -> void:
 		attacker.hear(member.body.global_position, float(attacker.spec["hearing"]) * member.body.factor("noise"))
 
 
-## Fires the rifle, or loads it when it is empty.
+## Fires the gun in their hands, or loads it when it is empty.
 func _shoot(member: Member, spec: Dictionary, others: Array[Player], seen: int) -> void:
 	var body := member.body
-	var rifle: Item = body.worn.get("shoulder")
-	if rifle == null:
+	var gun := body.gun_in_hand()
+	if gun == null:
 		return
-	if rifle.rounds <= 0:
+	if gun.rounds <= 0:
 		for item in body.pockets:
-			if item.rounds > 0:
-				rifle.rounds = item.rounds
+			if item.fits == gun.gun:
+				gun.rounds = item.rounds
 				body.use_up(item)
-				_send_notice("Loaded %d cartridges" % rifle.rounds, member)
+				_send_notice("Loaded %d rounds" % gun.rounds, member)
 				return
-		_send_notice("No cartridges left", member)
+		_send_notice("No rounds left", member)
 		return
-	rifle.rounds -= 1
+	gun.rounds -= 1
 	spec = spec.duplicate()
-	spec["damage"] = float(spec["damage"]) * body.factor("rifle_damage")
-	var most := deg_to_rad(float(spec["spread_degrees"])) * body.factor("rifle_spread")
+	spec["damage"] = float(spec["damage"]) * body.factor(gun.gun + "_damage")
+	var most := deg_to_rad(float(spec["spread_degrees"])) * body.factor(gun.gun + "_spread")
 	var stray := Vector2.from_angle(_luck.randf() * TAU) * _luck.randf() * most
 	if Combat.shoot(body, spec, attackers, others, seen, stray) != null:
 		member.hits += 1
@@ -288,6 +291,9 @@ func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
 		var small: String = specs.keys().filter(func(id: String) -> bool: return specs[id]["gives"] == kind and int(specs[id]["amount"]) == 1)[0]
 		for i: int in stock[kind]:
 			all.append([small, -1])
+	for id: String in Characters.ids():
+		if Characters.traits(id).has("starts_with"):
+			all.append([Characters.traits(id)["starts_with"], -2, id])
 	all.shuffle()
 	var luck := RandomNumberGenerator.new()
 	luck.seed = supply_seed * 31 + 7 if supply_seed != 0 else randi()
@@ -304,9 +310,20 @@ func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
 			_finds[all[i][1]].append(item.net_id)
 			_unseen[item.net_id] = true
 			item.spoiled = item.gives == "food" and luck.randf() < float(_loot["spoiled_share"])
+		elif all[i][1] == -2:
+			_issue[all[i][2]] = item.net_id
+			_unseen[item.net_id] = true
+			item.is_issued = true
 		else:
 			_shelve(item)
 			_on_item_changed(item)
+
+
+## Gives someone what their character starts with, once in a match.
+func _hand_out(member: Member) -> void:
+	if _issue.has(member.character) and member.body.mode == Player.Mode.UP and not member.body.pockets_full():
+		member.body.take(level.items[_issue[member.character]])
+		_issue.erase(member.character)
 
 
 ## Puts something on the shelf for its kind.
@@ -622,7 +639,11 @@ func _deal_cards(member: Member) -> void:
 	if level.jobs.is_empty():
 		return  # Test rooms have no match
 	member.pick_left = Characters.data()["auto_pick_seconds"]
-	member.hand = Characters.deal(_free_characters(member), int(Characters.data()["cards_dealt"]), _luck)
+	if character_mode == "random":
+		_choose_for(member)
+		return
+	var free := _free_characters(member)
+	member.hand = free if character_mode == "open" else Characters.deal(free, int(Characters.data()["cards_dealt"]), _luck)
 	_send_cards(member)
 
 
@@ -630,7 +651,7 @@ func _deal_cards(member: Member) -> void:
 ## are only for trying things out before the match.
 func _read_choice(member: Member, choice: int) -> void:
 	if choice == Wire.NEW_CARDS:
-		if not game.is_running:
+		if not game.is_running and character_mode != "random":
 			_deal_cards(member)
 		return
 	if member.hand.is_empty():
@@ -876,6 +897,8 @@ func _send_inventory(member: Member) -> void:
 	for item in member.body.pockets:
 		buffer.put_u16(item.net_id)
 		buffer.put_u8(1 if item.spoiled else 0)
+	for item in member.body.pockets:
+		buffer.put_u8(item.rounds)
 	buffer.put_u8(member.body.worn.size())
 	for item in member.body.gear():
 		buffer.put_u16(item.net_id)

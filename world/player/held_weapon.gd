@@ -1,11 +1,12 @@
 class_name HeldWeapon
 extends Node3D
-## The crowbar a player swings or the rifle they fire, seen in their own view and
+## The crowbar a player swings or the gun they fire, seen in their own view and
 ## in other players' hands.
 
-var is_rifle := false
+var gun := Player.Gun.NONE
 var _bar: MeshInstance3D
 var _rifle: MeshInstance3D
+var _pistol: MeshInstance3D
 var _flash := OmniLight3D.new()
 
 
@@ -20,6 +21,11 @@ func _init() -> void:
 	_rifle.rotation.y = PI / 2.0
 	_rifle.position = Vector3(0, 0.1, -0.12)
 	add_child(_rifle)
+	_pistol = MeshInstance3D.new()
+	_pistol.mesh = Look.mesh("pistol", Vector3(0.2, 0.13, 0.04), Color(0.12, 0.12, 0.13), 0, true)
+	_pistol.rotation.y = PI / 2.0
+	_pistol.position = Vector3(0, 0.12, -0.05)
+	add_child(_pistol)
 	_flash.position = Vector3(0, 0.12, -0.8)
 	_flash.light_color = Color(1.0, 0.75, 0.4)
 	_flash.light_energy = 6.0
@@ -30,11 +36,13 @@ func _init() -> void:
 
 ## progress runs from 0 to 1 over a strike.
 func pose(strike: int, progress: float) -> void:
-	_bar.visible = not is_rifle
-	_rifle.visible = is_rifle
-	_flash.visible = is_rifle and strike == Player.Strike.SHOOT and progress < 0.08
-	if is_rifle:
-		var kick := maxf(0.0, 1.0 - progress * 4.0) if strike == Player.Strike.SHOOT else 0.0
+	var is_shot := strike == Player.Strike.SHOOT or strike == Player.Strike.PISTOL
+	_bar.visible = gun == Player.Gun.NONE
+	_rifle.visible = gun == Player.Gun.RIFLE
+	_pistol.visible = gun == Player.Gun.PISTOL
+	_flash.visible = gun != Player.Gun.NONE and is_shot and progress < 0.08
+	if gun != Player.Gun.NONE:
+		var kick := maxf(0.0, 1.0 - progress * 4.0) if is_shot else 0.0
 		var push := sin(clampf(progress, 0.0, 1.0) * PI) if strike == Player.Strike.SHOVE else 0.0
 		rotation = Vector3(0.02 + kick * 0.22, 0.05, push * 0.9)
 		return

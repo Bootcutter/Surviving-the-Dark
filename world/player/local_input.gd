@@ -8,7 +8,8 @@ var yaw := 0.0
 var pitch := 0.0
 var menu_open := false  ## A screen that needs the pointer is open
 var _sensitivity := 0.002
-var _rifle := false  # Whether they want the rifle in their hands
+var body: Player  ## Whose guns to switch between
+var _gun := 0  # The Player.Gun they want in their hands
 var _wait_for_release := false  # The click that grabs the mouse is not a strike
 
 
@@ -43,8 +44,8 @@ func next_commands() -> PlayerCommands:
 	commands.pitch = pitch
 	commands.crouch = Input.is_action_pressed("crouch")
 	if Input.is_action_just_pressed("switch_weapon") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_rifle = not _rifle
-	commands.rifle = _rifle
+		_gun = _next_gun()
+	commands.gun = _gun
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return commands
 	commands.move = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
@@ -59,3 +60,12 @@ func next_commands() -> PlayerCommands:
 		commands.heavy = Input.is_action_pressed("strike_heavy")
 	commands.drop = Input.is_action_just_pressed("drop")
 	return commands
+
+
+## Crowbar, rifle, pistol and back, without those they do not have.
+func _next_gun() -> int:
+	for step in [1, 2]:
+		var next: int = (_gun + step) % 3
+		if next == Player.Gun.NONE or body != null and (body.has_rifle if next == Player.Gun.RIFLE else body.has_pistol):
+			return next
+	return Player.Gun.NONE

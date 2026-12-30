@@ -132,7 +132,7 @@ func _process(delta: float) -> void:
 	if match_state["running"]:
 		_daylight.show_time(match_state["phase"], 1.0 - phase_left / float(match_state["length"]), match_state["power"], delta)
 	_weapon.visible = body.mode == Player.Mode.UP and not body.is_carrying
-	_weapon.is_rifle = body.is_armed
+	_weapon.gun = body.gun
 	_weapon.pose(body.strike, body.strike_progress() + fraction / 45.0)
 	var coats: Dictionary[int, Item] = {}
 	for i in level.items.size():
@@ -154,7 +154,7 @@ func _show_worn(item: Item, holder: int, coats: Dictionary[int, Item]) -> void:
 	var puppet := puppets[holder]
 	if item.wear == "body":
 		coats[holder] = item
-	elif puppet.visible and not (item.wear == "shoulder" and puppet.is_armed):
+	elif puppet.visible and not (item.wear == "shoulder" and puppet.gun == Player.Gun.RIFLE):
 		item.visible = true
 		item.global_transform = puppet.worn_place(item.wear)
 
@@ -461,6 +461,8 @@ func _read_inventory(buffer: StreamPeerBuffer) -> void:
 		if id < level.items.size():
 			level.items[id].spoiled = is_spoiled
 			body.pockets.append(level.items[id])
+	for item in body.pockets:
+		item.rounds = buffer.get_u8()
 	body.worn.clear()
 	for i in buffer.get_u8():
 		var id := buffer.get_u16()

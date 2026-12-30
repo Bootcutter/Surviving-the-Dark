@@ -91,7 +91,7 @@ func _facts(member: GameServer.Member) -> Dictionary:
 			facts["medicine"] += item.amount
 		elif item.gives == "food" and not item.spoiled:
 			facts["good_food"] += item.amount
-		elif item.gives == "weapons":
+		elif item.gives == "weapons" and not item.is_issued:
 			facts["found_weapon"] += item.amount
 	if body.worn.has("body"):
 		facts["coat"] = 1

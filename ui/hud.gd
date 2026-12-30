@@ -136,10 +136,12 @@ func _process(delta: float) -> void:
 	]
 	if player.carried != null:
 		_pockets.text += "\nCarrying %s" % player.carried.label
-	if player.worn.has("shoulder"):
-		_pockets.text = "%s  %d rounds   [Q] %s\n" % [
-			player.worn["shoulder"].label.capitalize(), player.worn["shoulder"].rounds, "put away" if player.is_armed else "not for a nurse" if player.traits.has("no_rifle") else "take in hand"
-		] + _pockets.text
+	var guns: Array[String] = []
+	for own: Item in [player.worn.get("shoulder"), player.pistol()]:
+		if own != null:
+			guns.append("%s  %d rounds%s" % [own.label.capitalize(), own.rounds, "  (in hand)" if own == player.gun_in_hand() else ""])
+	if not guns.is_empty():
+		_pockets.text = "%s   [Q] %s\n" % ["     ".join(guns), "not for you" if player.traits.has("no_guns") else "switch"] + _pockets.text
 	_stamina.max_value = player.tuning["stamina_max"]
 	_stamina.value = player.stamina
 	_stamina.visible = player.stamina < _stamina.max_value
@@ -205,7 +207,9 @@ func _show_match(delta: float) -> void:
 		_tasks.offset_top = 110.0
 		var mission: Dictionary = state.get("mission", {})
 		_tasks.text = "" if mission.is_empty() else "MISSION  %s\n%s\nThe story hangs on the board by the bell" % [mission["title"], mission["to_win"]]
-		_match.text = "Ring the bell in the hall when everyone is here\nP  %s" % ("choose who you are" if client.characters.get(client.slot, "").is_empty() else "be someone else") if client.level.jobs.has("JobBell") else ""
+		_match.text = "Ring the bell in the hall when everyone is here" if client.level.jobs.has("JobBell") else ""
+		if not _match.text.is_empty() and state.get("characters", "") != "random":
+			_match.text += "\nP  choose who you are" if client.characters.get(client.slot, "").is_empty() else "\nP  be someone else"
 		return
 	if state["phase"] != _phase_seen:
 		_phase_seen = state["phase"]

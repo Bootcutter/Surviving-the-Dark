@@ -13,7 +13,8 @@ var crouching := false
 var grounded := false
 var carrying := false
 var has_rifle := false
-var armed := false
+var has_pistol := false
+var gun := 0
 var mode := 0
 var strike := 0
 var strike_ticks := 0
@@ -28,7 +29,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(
 		(1 if sprinting else 0) | (2 if crouching else 0)
 		| (4 if grounded else 0) | (8 if carrying else 0)
-		| (16 if has_rifle else 0) | (32 if armed else 0)
+		| (16 if has_rifle else 0) | (32 if has_pistol else 0) | gun << 6
 	)
 	buffer.put_u8(mode | strike << 4)
 	buffer.put_u8(strike_ticks)
@@ -47,7 +48,8 @@ static func read(buffer: StreamPeerBuffer) -> PlayerState:
 	result.grounded = flags & 4 != 0
 	result.carrying = flags & 8 != 0
 	result.has_rifle = flags & 16 != 0
-	result.armed = flags & 32 != 0
+	result.has_pistol = flags & 32 != 0
+	result.gun = flags >> 6
 	var action := buffer.get_u8()
 	result.mode = action & 15
 	result.strike = action >> 4
@@ -64,7 +66,8 @@ func matches(other: PlayerState) -> bool:
 		and crouching == other.crouching
 		and carrying == other.carrying
 		and has_rifle == other.has_rifle
-		and armed == other.armed
+		and has_pistol == other.has_pistol
+		and gun == other.gun
 		and mode == other.mode
 		and strike == other.strike
 	)

@@ -13,6 +13,7 @@ const HEAVY := 32
 const SHOVE := 64
 const USE := 128
 const RIFLE := 256
+const PISTOL := 512
 
 var seq := 0
 var move := Vector2.ZERO  ## x is right, y is forward
@@ -26,7 +27,7 @@ var light := false
 var heavy := false
 var shove := false
 var use := false  ## Held down, to help someone up
-var rifle := false  ## Wants the slung rifle in their hands
+var gun := 0  ## The gun they want in their hands, a Player.Gun
 var view_tick := 0  ## Host only: the moment the player was looking at
 
 
@@ -40,7 +41,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 		| (INTERACT if interact else 0) | (DROP if drop else 0)
 		| (LIGHT if light else 0) | (HEAVY if heavy else 0)
 		| (SHOVE if shove else 0) | (USE if use else 0)
-		| (RIFLE if rifle else 0)
+		| (RIFLE if gun == Player.Gun.RIFLE else PISTOL if gun == Player.Gun.PISTOL else 0)
 	)
 
 
@@ -58,7 +59,7 @@ static func read(buffer: StreamPeerBuffer) -> PlayerCommands:
 	result.heavy = flags & HEAVY != 0
 	result.shove = flags & SHOVE != 0
 	result.use = flags & USE != 0
-	result.rifle = flags & RIFLE != 0
+	result.gun = Player.Gun.RIFLE if flags & RIFLE != 0 else Player.Gun.PISTOL if flags & PISTOL != 0 else Player.Gun.NONE
 	return result
 
 

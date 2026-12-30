@@ -572,5 +572,12 @@ func _rifle(size: Vector3, color: Color, _variant: int) -> void:
 	_box("cloth", color * 0.7, Vector3(0, -size.z * 0.42, 0), Vector3(size.x * 0.75, 0.012, 0.03), Basis(Vector3.BACK, 0.05))
 
 
+## Lies along x, with the muzzle at +x.
+func _pistol(size: Vector3, color: Color, _variant: int) -> void:
+	_box("metal", color, Vector3(0, size.y * 0.3, 0), Vector3(size.x, size.y * 0.3, size.z * 0.8))
+	_box("metal", color * 0.7, Vector3(-size.x * 0.32, -size.y * 0.15, 0), Vector3(size.x * 0.26, size.y * 0.7, size.z * 0.75), Basis(Vector3.BACK, -0.2))
+	_box("metal", color, Vector3(-size.x * 0.05, -size.y * 0.05, 0), Vector3(size.x * 0.22, size.y * 0.05, size.z * 0.3))
+
+
 func _hanging_lamp(size: Vector3, _color: Color, _variant: int) -> void:
 	_fit("hanging_industrial_lamp", Vector3.ZERO, size)

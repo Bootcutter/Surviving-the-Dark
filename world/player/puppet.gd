@@ -12,7 +12,10 @@ var look := Basis.IDENTITY
 var mode := Player.Mode.UP
 var crouching := false
 
-var is_armed := false
+var gun := Player.Gun.NONE
+var is_armed: bool:
+	get:
+		return gun != Player.Gun.NONE
 var _own_coat := Color.WHITE
 var _coat := Color.WHITE
 var _model := Node3D.new()  # Falls over, while the puppet itself stays put
@@ -30,7 +33,7 @@ var _fall := 0.0
 
 ## Packs what others can see of a player into one byte.
 static func pack(player: Player) -> int:
-	return (1 if player.is_crouching else 0) | player.mode << 1 | (Player.Strike.LIGHT if player.strike == Player.Strike.SHOOT else player.strike) << 3 | (32 if player.is_carrying else 0) | (64 if player.is_armed else 0)
+	return (1 if player.is_crouching else 0) | player.mode << 1 | (Player.Strike.LIGHT if player.strike >= Player.Strike.SHOOT else player.strike) << 3 | (32 if player.is_carrying else 0) | player.gun << 6
 
 
 static func create(player_slot: int, player_name: String) -> Puppet:
@@ -74,10 +77,10 @@ func show_at(tick: float, delta: float) -> void:
 	var bits := path.flag_at(tick)
 	crouching = bits & 1 != 0
 	mode = (bits >> 1 & 3) as Player.Mode
-	is_armed = bits & 64 != 0
+	gun = (bits >> 6 & 3) as Player.Gun
 	var struck := bits >> 3 & 3
 	_show_strike(Player.Strike.SHOOT if is_armed and struck == Player.Strike.LIGHT else struck, delta)
-	_weapon.is_rifle = is_armed
+	_weapon.gun = gun
 	_weapon.visible = mode == Player.Mode.UP and bits & 32 == 0
 	_height = move_toward(_height, CROUCH_HEIGHT if crouching else STAND_HEIGHT, 5.0 * delta)
 	_figure.basis = Basis(Vector3.UP, look_yaw())
@@ -132,7 +135,7 @@ func _show_strike(kind: int, delta: float) -> void:
 		_strike = kind
 		_strike_time = 0.0
 	_strike_time += delta
-	_swing = _strike_time / (1.3 if kind == Player.Strike.SHOOT else 1.0 if kind == Player.Strike.HEAVY else 0.55)
+	_swing = _strike_time / ((0.5 if gun == Player.Gun.PISTOL else 1.3) if kind == Player.Strike.SHOOT else 1.0 if kind == Player.Strike.HEAVY else 0.55)
 
 
 ## Puts the crowbar in the right hand, once the arm is where it should be.

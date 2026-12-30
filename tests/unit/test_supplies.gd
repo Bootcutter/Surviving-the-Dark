@@ -78,7 +78,8 @@ func test_every_find_can_be_reached() -> void:
 				var lowest := minf(item.size.x, minf(item.size.y, item.size.z)) / 2.0 - 0.03
 				check(gap < 2.0 and item.global_position.y > lowest and item.global_position.y < 1.0, "%s lies near its spot, at %v" % [item.label, item.global_position])
 				check(_clear(at + Vector3.UP * 1.65, item.global_position + Vector3.UP * item.size.y / 2.0), "%s is in view from its spot" % item.label)
-		check_equal(floor_count, server.level.items.size(), "every supply was at a spot")
+		var issued := server.level.items.filter(func(item: Item) -> bool: return item.is_issued).size()
+		check_equal(floor_count + issued, server.level.items.size(), "every supply was at a spot")
 		finder.body.pockets.clear()
 		await _close()
 

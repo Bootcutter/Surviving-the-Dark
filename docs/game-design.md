@@ -182,11 +182,11 @@ The owner thinks cold should matter more (2026-12-30); see Proposed in the backl
 
 ## Fighting
 
-**Rule:** quick hit, hard hit and shove, all of which cost stamina. The rifle does 130 damage, loads 3 rounds at a time, and up to 10 zombies within 70 m come to the shot. Each shot also brings one more zombie that night. At 0 health you are down and can be helped up for 45 s. After that you are dead until dawn, and everything you had falls to the ground.
+**Rule:** quick hit, hard hit and shove, all of which cost stamina. The rifle does 130 damage, loads 3 rounds at a time, and up to 10 zombies within 70 m come to the shot. The pistol does 45, fires faster, holds 6, and brings up to 6 zombies from 45 m. It fits in a pocket, so nobody knows about it until it is drawn. Each shot also brings one more zombie that night. At 0 health you are down and can be helped up for 45 s. After that you are dead until dawn, and everything you had falls to the ground.
 
 **Why:** melee comes first and guns are rare, so a shot is a decision. The dead come back so that nobody sits out for long.
 
-**Numbers:** `data/combat.json`. **Files:** `world/combat.gd` and `world/player/player.gd`. **Tested:** owner: "killing zombies is a breeze", which led to the tougher nights below. The rifle: automatic.
+**Numbers:** `data/combat.json`. **Files:** `world/combat.gd` and `world/player/player.gd`. **Tested:** owner: "killing zombies is a breeze", which led to the tougher nights below. The rifle and the pistol: automatic.
 
 ## Zombies
 
@@ -214,9 +214,9 @@ For 4 players, 10 + 5 × day come each night, in 3 waves, at 1 to 4 of the 6 ope
 
 ## Characters
 
-**Rule:** each player is dealt 3 of 10 characters and chooses one, or takes a random one. Everyone sees who you are. Nobody plays the same one at the same time, or comes back as someone who died. Each has a strength and a weakness: [the list](characters.md).
+**Rule:** the host chooses how the 12 characters are given out. **1 of 3** (usual): you are dealt three and choose one, or take a random one. **Open pick:** everyone sees all of them, and one is gone when someone confirms it. **Fully random:** you get someone and cannot choose. Everyone sees who you are. Nobody plays the same one at the same time, or comes back as someone who died. Each has a strength and a weakness: [the list](characters.md).
 
-A trait multiplies the number it is named after. `"stamina_drain_per_second": 1.35` makes someone tire faster. A few have their own code.
+A trait multiplies the number it is named after. `"stamina_drain_per_second": 1.35` makes someone tire faster. A few have their own code. `starts_with` gives an item from the start: the police officer has a pistol.
 
 **Why:** the owner wanted different people with different skills, chosen or random.
 

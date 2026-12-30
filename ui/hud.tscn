@@ -68,7 +68,7 @@ offset_bottom = 80.0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 text = "WASD move   Shift sprint   Ctrl or C crouch
-Left click hit   Right click hard hit   F shove   Q rifle
+Left click hit   Right click hard hit   F shove   Q gun
 E use, hold to help someone up   G put down   Tab inventory   N your secret   Esc free the mouse"
 
 [node name="Players" type="Label" parent="."]

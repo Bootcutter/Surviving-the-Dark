@@ -4,6 +4,7 @@ extends Node
 ## no player. After "--" on the command line it accepts:
 ##   --server  --host  --join=ADDRESS  --port=N  --name=TEXT
 ##   --map=small_town or test_room  --mission=radio_mast (or another in data/group_goals.json)
+##   --characters=deal, open or random
 ##   --betrayers=none, possible or always  --secret=the_buyers (everyone gets that goal, for trying it)
 ##   --attackers=N  how many are kept alive besides those of the match
 ##   --speed=N  runs the days N times as fast  --start  begins the match at once
@@ -15,6 +16,7 @@ var server: GameServer
 var map := "small_town"
 var mission := ""  ## "" draws one
 var betrayers := "possible"
+var characters := "deal"
 var client: GameClient
 
 var _options: Dictionary[String, String] = {}
@@ -120,6 +122,7 @@ func _start_server(parts: Array[Transport]) -> bool:
 	server = GameServer.new(JoinedTransports.new(parts))
 	server.map = "res://maps/%s.tscn" % map
 	server.wanted_mission = _options.get("mission", mission)
+	server.character_mode = _options.get("characters", characters)
 	server.game.secrets.betrayer_mode = _options.get("betrayers", betrayers)
 	server.game.secrets.wanted = _options.get("secret", "")
 	var usual := 4 if map == "test_room" else 0
@@ -155,6 +158,8 @@ func _start_client(transport: Transport, player_name: String) -> void:
 func _on_joined() -> void:
 	_hide_menu()
 	client.add_child(client.source)
+	if client.source is LocalInput:
+		client.source.body = client.body
 	client.use_camera()
 	_hud = (load("res://ui/hud.tscn") as PackedScene).instantiate()
 	_hud.client = client

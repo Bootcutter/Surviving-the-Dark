@@ -38,6 +38,6 @@ func next_commands() -> PlayerCommands:
 	commands.light = _tick % 60 < 25
 	commands.heavy = _tick % 300 > 280
 	commands.shove = _tick % 200 > 190
-	commands.rifle = _tick % 400 < 200
+	commands.gun = _tick / 200 % 3
 	commands.drop = _random.randf() < 0.004
 	return commands
