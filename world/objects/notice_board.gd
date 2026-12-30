@@ -7,14 +7,16 @@ extends Node3D
 @export_enum("crisis", "stock") var shows := "crisis"
 @export var size := Vector2(2.2, 1.35)
 
-var _title := Label3D.new()
-var _text := Label3D.new()
+var _title: Label3D  # Made in _ready, or they would leak from a board that is never shown
+var _text: Label3D
 
 
 func _ready() -> void:
 	var panel := MeshInstance3D.new()
 	panel.mesh = Look.mesh("wood", Vector3(size.x, size.y, 0.05), Color(0.16, 0.14, 0.12))
 	add_child(panel)
+	_title = Label3D.new()
+	_text = Label3D.new()
 	for label: Label3D in [_title, _text]:
 		label.double_sided = false
 		label.pixel_size = 0.0022
