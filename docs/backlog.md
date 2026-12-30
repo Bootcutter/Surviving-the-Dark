@@ -47,6 +47,22 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-18 | M7 | Reconnect, settings, accessibility, release build | WP-10, WP-12 | Waiting |
 | WP-19 | After the small map is fun | Medium and large maps (owner's decision, 2026-12-29) | WP-08, M3 passed | Waiting |
 
+## Merge with the friend's game
+
+The owner asked on 2026-12-30 to bring characters, events, crises, missions and the starting screen with options and hosting into the friend's game, and to see from there what else to add or change. The work is in the friend's private repository Winter-night, on the branch `merge-surviving-the-dark`. The friend's `main` is untouched. What was changed, how and why is written there, in `MERGE.md`, and in short in [game-design.md](game-design.md). The friend's art must not be copied into this public repository.
+
+| ID | Work | Status |
+| --- | --- | --- |
+| MG-01 | Characters instead of the friend's 6 roles: our 12, with portraits, dealt as 1 of 3, open pick or by chance | Review: waiting for the owner to play it |
+| MG-02 | Missions: A Voice in the Static, The Long Count and The Flock, plus Hold Out, which is the friend's own rule. Morale comes along, because missions and crises need it | Review: waiting for the owner to play it |
+| MG-03 | Our 6 crises, with a ruined item spoiling a good one | Review: waiting for the owner to play it |
+| MG-04 | Event system with a first 6 events, all in the world and without popups: the voice, the one you sent away, Back on Thursday, a debt repaid, knocking after dark, and signs of a bite. This takes events off hold for the merge only; WP-15 here stays on hold | Review: waiting for the owner to play it |
+| MG-05 | Starting screen: our pictures behind the friend's menu, and options for mission and characters, also between rounds | Review: waiting for the owner to play it |
+| MG-06 | The other events of the [event list](events.md) | Waiting for the owner to try the first ones |
+| MG-07 | Room for Five, once its text and rules are ready | Waiting |
+| MG-08 | Secret abilities of the betrayer for the 6 characters that have no skill of the friend's: teacher, priest, runner, electrician, firefighter, vagabond | Waiting, see WP-11 |
+| MG-09 | What happens when a player dies. For now as in the friend's game: you wake up in the camp with an empty bag | Not decided |
+
 ## World and art
 
 Added at the owner's request on 2026-12-29. The plan allows no final art before the betrayal test (M3) passes, so this work comes in two parts. Everything is original: our own places, characters and look.
@@ -87,6 +103,7 @@ Not approved yet. The proposals from 2026-12-29 are **on hold** at the owner's r
 
 | Proposal | Why | From |
 | --- | --- | --- |
+| Food vote with three choices | The owner's idea for the merged game: the group votes for extra food (morale up), normal food or rationing (morale down), "sounds like a grand idea". Suggested by Claude, not answered yet: hold that vote first, and use the friend's vote on who eats only when there is not enough. Not built. Touches WP-45, half rations | The owner, 2026-12-30 |
 | Cold as a bigger mechanic | The owner thinks that "maybe cold should be a thing" (2026-12-30). Already built in WP-09: warmth falls outdoors, faster at dusk and night, you freeze at 0, coats help, and the base is not heated without fuel or on a cold night. Suggested on top: days with snowstorms, and cold hands that make searching and boarding slower before any damage. It should also be clearer in play, since the owner may not have noticed it | The owner and Claude, 2026-12-30 |
 | More things to find | Ideas from Claude that the owner has not picked. **Police station:** walkie-talkies (two people talk at any distance), flare (scares zombies for a moment, and everyone sees it). **School:** sledge (two large things at once, but leaves tracks), fire axe (hits hard and tears down boards, takes both hands), wool blanket (keeps one person warm overnight), painkillers (ignore an injury for a while), sleeping pills (rest for a patient, or make someone sleep). **Market:** kitchen knife (weak, silent, easy to hide), thermos (warms once outdoors, can be shared), bottle of spirits (morale, wounds or a fire bottle), coffee (stay on watch without tiring). **A hunter's cabin, if one is added:** bear trap (stops one zombie or player) | Claude, 2026-12-30 |
 | Hoarding is a risk | The owner's idea: events, crises and wounds can use up resources, so waiting until the last night with a stockpile is risky, and taking things early fills your inventory. Replaces an idea of having to hold something for three dawns. Details in suggestion 6 of the [review of the rules](https://claude.ai/artifact/18jbBgHzjnCRjqhKnFpBBz), not agreed | The owner, 2026-12-30 |

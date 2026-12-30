@@ -33,6 +33,20 @@ Made with Godot 4.8 stable, GDScript, the built-in physics and ENet networking. 
 
 **Named spots the rules need in a map:** `JobBell`, `JobCook`, `JobRefuel`, `JobTreat`, `JobCrate`, `JobRadio`, search spots for each place in town (`SearchMarket0` and so on), spots where zombies wait (`Lurk…`), boarded openings with a spot just inside, a stockroom area, and a base area that can be heated.
 
+## In the friend's game
+
+The first systems were moved on 2026-12-30 (MG-01 to MG-05 in the [backlog](backlog.md)). The full account is `MERGE.md` on the branch `merge-surviving-the-dark` of the friend's repository. What works differently there than in the sections below, and why:
+
+| System | There | Why | Files there |
+| --- | --- | --- | --- |
+| Characters | The friend's 6 skills belong to the cook, mechanic, nurse, hunter, police officer and driver, and the betrayer's extra sabotage follows the skill. Strengths are named numbers in the data. The teacher keeps books after reading, the electrician and the vagabond differ only in cold and the radio | Their game already has skills on a key, so ours were fitted to them instead of standing beside them | `rules/characters.gd`, `scripts/casting.gd`, `data/characters.json` |
+| Morale | Replaces the friend's camp strength. Starts at 65. Unfed −5 each, an NPC's death −8, a player's fever −8, crisis −10 or +5, ruined items −2, priest +1 for each listener, finished camp plan +5, stranger let in +4 | Missions and crises need something to cost and to give | `scripts/game.gd`, `data/balance.json` |
+| Missions | The same three, plus Hold Out. Fuel for The Long Count lies on the ground inside the fence, since there is no fuel shelf. The radio stands in the cabin. Matches shorter than 5 days need less | The host can choose 3 to 10 days there | `rules/missions.gd`, `scripts/mission.gd` |
+| Crises | The same six. A failed fence crisis opens the gate, and a cold night means that the cabin gives no warmth | These are the friend's own consequences | `rules/crises.gd`, `data/crises.json` |
+| Events | 6 of the [list](events.md), about 2 a day. A pure picker chooses by day, history and who is alone; the acting out uses the friend's NPCs | First version. Nobody but those nearby notices, and nothing is answered in a popup for the whole group | `rules/event_rules.gd`, `scripts/happenings.gd`, `data/events.json` |
+
+All of this was chosen by Claude within the owner's list, and is not agreed in detail. **Tested:** automatic only, with 2 or 3 simulated players. Nobody has played it yet.
+
 ## Who decides, and who knows
 
 **Rule:** one player's computer is the host, and only it decides what happens. The others send what they want to do. The host never sends anyone a secret that is not theirs.

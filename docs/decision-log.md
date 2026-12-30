@@ -50,6 +50,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | New items to find: backpack, bolt cutters, binoculars, alarm clock, guitar, padlock, diary page, torch, batteries, baseball bat, knitted cap, ammunition. Locked doors that can be broken, slowly and loudly. Some insides are dark by day (2026-12-30) | WP-51 to WP-54 |
 | The host chooses how characters are given out: open pick, 1 of 3 cards, or fully random (2026-12-30) | WP-50 |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
+| Characters, events, crises, missions and the starting screen with options and hosting go into the friend's game first; more is decided after that (2026-12-30) | MG-01 to MG-05 in the [backlog](backlog.md). The friend's roles become our characters |
+| The merge happens on a branch of its own, also on the friend's GitHub (2026-12-30) | `merge-surviving-the-dark` |
+| The merged game uses the owner's Midjourney pictures, but not our textures (2026-12-30) | Portraits, menu and item pictures. The friend's models and textures stay |
 
 ## Open
 
