@@ -28,6 +28,37 @@ static func strike(
 	return hits
 
 
+## Follows a bullet. Returns who it hit, or null. Boards do not stop it.
+static func shoot(by: Player, spec: Dictionary, attackers: Array, players: Array, view_tick: int) -> Node3D:
+	var from := by.eye_position()
+	var forward := by.look_basis() * Vector3.FORWARD
+	var to := from + forward * float(spec["reach"])
+	var query := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER)
+	var wall := by.get_world_3d().direct_space_state.intersect_ray(query)
+	if not wall.is_empty():
+		to = wall["position"]
+	var best: Node3D = null
+	var nearest := INF
+	var is_head := false
+	for target: Node3D in attackers + players:
+		if target == by or target is Attacker and target.is_dead() or target is Player and target.mode != Player.Mode.UP:
+			continue
+		var place: Vector3 = target.place_at(view_tick) if target is Attacker else target.global_position
+		var tall := 1.0 if target is Player and target.is_crouching else 1.65
+		var near := Geometry3D.get_closest_points_between_segments(from, to, place + Vector3.UP * 0.2, place + Vector3.UP * tall)
+		if near[0].distance_to(near[1]) > float(target.spec["width"] if target is Attacker else BODY_RADIUS):
+			continue
+		var distance := from.distance_to(near[0])
+		if distance < nearest:
+			nearest = distance
+			best = target
+			is_head = near[1].y - place.y > tall - 0.15
+	if best != null:
+		var damage := float(spec["damage"]) * (float(spec["head_factor"]) if is_head else 1.0)
+		best.hurt(damage, Vector3(forward.x, 0, forward.z).normalized() * float(spec["push"]), spec["stagger"], by)
+	return best
+
+
 ## True if nothing solid stands between two bodies.
 static func is_clear(world: World3D, from: Vector3, to: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER)

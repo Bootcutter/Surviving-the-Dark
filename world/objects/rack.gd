@@ -32,7 +32,7 @@ func _ready() -> void:
 	add_child(visual)
 	for side: float in [1.0, -1.0]:
 		var sign := Label3D.new()
-		sign.text = kind.to_upper()
+		sign.text = "WEAPONS, GEAR" if kind == "weapons" else kind.to_upper()
 		sign.font_size = 64
 		sign.outline_size = 14
 		sign.pixel_size = 0.0035
@@ -44,13 +44,13 @@ func _ready() -> void:
 
 
 func accepts(item: Item) -> bool:
-	return item.gives == kind
+	return item.gives == kind or kind == "weapons" and item.gives == "gear"
 
 
 func prompt(player: Player) -> String:
 	var mine := player.belongings().filter(accepts)
 	if mine.is_empty():
-		return "(This shelf is for %s)" % kind
+		return "(This shelf is for %s)" % ("weapons and gear" if kind == "weapons" else kind)
 	return "Put %s on the shelf" % (mine[0].label if mine.size() == 1 else "%d things" % mine.size())
 
 

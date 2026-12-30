@@ -132,9 +132,39 @@ func _land_strike(member: Member, view_tick: int) -> void:
 		others.append(other.body)
 	var seen := clampi(view_tick, tick - REWIND_LIMIT, tick)
 	var spec := member.body.strike_spec(member.body.landed)
+	if member.body.landed == Player.Strike.SHOOT:
+		_shoot(member, spec, others, seen)
+		return
 	member.hits += Combat.strike(member.body, spec, attackers, others, seen)
 	for attacker in attackers:
 		attacker.hear(member.body.global_position)
+
+
+## Fires the rifle, or loads it when it is empty.
+func _shoot(member: Member, spec: Dictionary, others: Array[Player], seen: int) -> void:
+	var body := member.body
+	var rifle: Item = body.worn.get("shoulder")
+	if rifle == null:
+		return
+	if rifle.rounds <= 0:
+		for item in body.pockets:
+			if item.rounds > 0:
+				rifle.rounds = item.rounds
+				body.use_up(item)
+				_send_notice("Loaded %d cartridges" % rifle.rounds, member)
+				return
+		_send_notice("No cartridges left", member)
+		return
+	rifle.rounds -= 1
+	if Combat.shoot(body, spec, attackers, others, seen) != null:
+		member.hits += 1
+	game.heard_shot(int(spec["noise"]))
+	var at := body.global_position
+	var near := attackers.duplicate()
+	near.sort_custom(func(a: Attacker, b: Attacker) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	for attacker: Attacker in near.slice(0, int(spec["most_who_come"])):
+		attacker.hear(at, spec["heard_from"])
+	_send_inventory(member)
 
 
 ## Bleeding out, being helped up, and returning after death.
@@ -522,11 +552,20 @@ func _read_move(member: Member, bytes: PackedByteArray) -> void:
 	var buffer := Wire.open(bytes)
 	var id := buffer.get_u16()
 	var body := member.body
-	if id >= level.items.size() or body.mode != Player.Mode.UP or level.items[id] not in body.belongings():
+	if id >= level.items.size() or body.mode != Player.Mode.UP:
+		return
+	var is_worn := level.items[id] in body.gear()
+	if not is_worn and level.items[id] not in body.belongings():
 		return
 	match buffer.get_u8():
 		Wire.Move.GROUND:
 			body.drop(level.items[id])
+		Wire.Move.HANDS:
+			if is_worn:
+				body.take_off(level.items[id])
+		Wire.Move.WEAR:
+			if level.items[id] == body.carried:
+				body.put_on()
 		Wire.Move.CRATE:
 			if level.find_job(body.global_position) == "JobCrate" and Jobs.is_open("JobCrate", game.state):
 				game.put_in_crate(level.items[id], body)
@@ -613,9 +652,9 @@ func _item_message(item: Item) -> PackedByteArray:
 	buffer.put_u32(tick)
 	buffer.put_u8(item.place)
 	var holder := Wire.NOBODY
-	if item.place == Item.Place.HELD:
+	if item.place == Item.Place.HELD or item.place == Item.Place.WORN:
 		for member: Member in members.values():
-			if member.body.carried == item:
+			if member.body.carried == item or item in member.body.gear():
 				holder = member.slot
 	buffer.put_u8(holder)
 	Wire.put_place(buffer, item.global_transform if item.place == Item.Place.WORLD else Transform3D.IDENTITY)
@@ -699,6 +738,10 @@ func _send_inventory(member: Member) -> void:
 	for item in member.body.pockets:
 		buffer.put_u16(item.net_id)
 		buffer.put_u8(1 if item.spoiled else 0)
+	buffer.put_u8(member.body.worn.size())
+	for item in member.body.gear():
+		buffer.put_u16(item.net_id)
+	buffer.put_u8(member.body.worn["shoulder"].rounds if member.body.worn.has("shoulder") else 0)
 	_transport.send(member.peer, buffer.data_array, true)
 
 

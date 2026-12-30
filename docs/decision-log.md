@@ -37,6 +37,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Places must differ clearly in what they hold (2026-12-29) | Market: food. Petrol station: fuel and parts. School: medicine. Weapons mainly at the police station, once it is built (WP-23) |
 | Skills are found as books, mostly at the school, and read at the base (2026-12-29) | WP-46. Small bonuses, 2 for each player in a match |
 | Players choose from character cards with different skills, or take a random one (2026-12-29) | WP-10. The number of cards and the strengths and weaknesses are suggestions |
+| Traits and balance numbers must be configurable, not hardcoded, so they are easy to tune and allow difficulty levels (2026-12-30) | A standing rule in `CLAUDE.md`. Difficulty levels are WP-47 |
+| The 10 characters have their own strengths and weaknesses, and look a little like the owner's portraits (2026-12-30) | WP-10 and WP-26; see the [character list](characters.md) |
+| A betrayer may get a secret ability that fits their character (2026-12-30) | WP-11; the abilities in the character list are suggestions |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 
 ## Open

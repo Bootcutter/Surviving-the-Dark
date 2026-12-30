@@ -5,7 +5,7 @@ Read `docs/backlog.md`, `docs/production-plan.md` and `docs/decision-log.md` bef
 - Build only what is in the backlog. Put new or changed features there before writing code, and other ideas under Proposed.
 - Update the package's status in the backlog when you start, hand over and finish.
 - Follow "Architecture rules" and "Rules for every agent" in the plan. Changing an architecture rule needs the owner's approval.
-- Keep balance numbers and content in `data/`, never in code.
+- Keep balance numbers, character traits and content in `data/`, never in code, so they can be tuned while testing and changed by a difficulty level.
 - `rules/` must run and be tested without a 3D scene.
 - Never send a player's role, goal, pocket contents or an NPC's hidden trait to another client.
 - Use original names, characters, text and art. Do not copy material from Dead of Winter or any other game.

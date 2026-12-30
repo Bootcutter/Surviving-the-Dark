@@ -291,6 +291,7 @@ func test_shelves_hold_the_supplies() -> void:
 		_give(0, "food")
 	for item in level.items:  # A large one from town
 		if item.gives == "food" and item.large:
+			item.spoiled = false
 			body.take(item)
 			break
 	body.global_position = rack.global_position + Vector3(0.4, 0.05, 1.0)
@@ -382,3 +383,87 @@ func test_only_the_holder_can_tell_that_food_is_spoiled() -> void:
 		game.rules.advance(game.rules.phase_left)
 	check_equal(_member(0).body.health + _member(1).body.health, 170.0, "one of them is sick at dawn")
 	await _stop()
+
+
+## Something that nobody has yet, also if it has not been found in town.
+func _find(label: String) -> Item:
+	for item in rig.server.level.items:
+		var is_free := item.place == Item.Place.WORLD or item.place == Item.Place.HIDDEN and not rig.server.members.values().any(
+			func(member: GameServer.Member) -> bool: return item in member.body.pockets
+		)
+		if item.label.begins_with(label) and is_free:
+			return item
+	return null
+
+
+func test_gear_is_worn_and_seen() -> void:
+	await _start(4)
+	rig.server.start_match()
+	_clear_attackers()
+	await wait_ticks(20)
+	var body := _member(0).body
+	var coat := _find("winter coat")
+	body.take(coat)
+	var helmet := _find("hockey helmet")
+	body.take(helmet)
+	var second := _find("hockey helmet")
+	body.take(second)
+	await wait_ticks(20)
+	check_equal(body.gear(), [coat, helmet] as Array[Item], "gear goes on by itself")
+	check_equal(body.carried, second, "a second helmet is carried")
+	check_equal(rig.clients[1].level.items[coat.net_id].place, Item.Place.WORN, "others see it worn")
+	rig.add_client(ScriptedInput.new())
+	await wait_ticks(60)
+	check_equal(rig.clients[4].level.items[helmet.net_id].place, Item.Place.WORN, "so does a late joiner")
+	rig.clients[1].move_item(coat, Wire.Move.HANDS)
+	rig.clients[0].move_item(second, Wire.Move.WEAR)
+	await wait_ticks(20)
+	check_equal([body.worn["head"], body.carried], [second, helmet], "helmets swap")
+	check_equal(body.worn.get("body"), coat, "nobody takes the coat off someone else")
+	body.health = 100.0
+	body.hurt(20.0, Vector3.ZERO, 0.0, null)
+	check(absf(body.health - 87.0) < 0.1, "a helmet softens hits, %f" % body.health)
+	rig.clients[0].move_item(helmet, Wire.Move.GROUND)
+	await wait_ticks(20)
+	rig.clients[0].move_item(coat, Wire.Move.HANDS)
+	await wait_ticks(20)
+	check_equal(body.carried, coat, "the coat comes off")
+	check_equal(body.warmth_factor(), 1.0, "and no longer warms")
+	check_equal(rig.clients[0].body.worn.has("body"), false, "the owner knows")
+	await _stop()
+
+
+func test_the_rifle() -> void:
+	await _start(2, 9)
+	rig.server.start_match()
+	_clear_attackers()
+	await wait_ticks(40)
+	var body := _member(0).body
+	var commands: PlayerCommands = rig.clients[0].source.commands
+	var rifle := _find("hunting rifle")
+	body.take(rifle)
+	body.take(_find("cartridges"))
+	body.global_position = rig.server.level.jobs["JobBell"]
+	commands.rifle = true
+	commands.pitch = 1.3
+	await wait_ticks(60)
+	check(body.is_armed and rig.clients[0].body.is_armed, "it is in their hands")
+	check(rig.clients[1].puppets[rig.clients[0].slot].is_armed, "and others see it")
+	var noise := game.rules.noise
+	for i in 3:
+		await _fire(commands)
+	check_equal(rifle.rounds, 0, "three shots")
+	check(game.rules.noise > noise, "are heard")
+	await _fire(commands)
+	check_equal([rifle.rounds, body.pockets.size()], [3, 0], "then it is loaded")
+	check_equal(rig.clients[0].body.worn["shoulder"].rounds, 3, "and the owner can see that")
+	for difference in LevelSummary.differences(rig.server.summary(), rig.clients[1].summary()):
+		check(false, difference)
+	await _stop()
+
+
+func _fire(commands: PlayerCommands) -> void:
+	commands.light = true
+	await wait_ticks(4)
+	commands.light = false
+	await wait_ticks(110)

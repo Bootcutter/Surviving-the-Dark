@@ -1,5 +1,6 @@
 {
   "walker": {
+    "width": 0.3,
     "health": 60.0,
     "wander_speed": 0.7,
     "chase_speed": 2.6,
@@ -18,6 +19,7 @@
     "push_factor": 1.0
   },
   "runner": {
+    "width": 0.28,
     "health": 40.0,
     "wander_speed": 1.0,
     "chase_speed": 4.6,
@@ -36,6 +38,7 @@
     "push_factor": 1.2
   },
   "brute": {
+    "width": 0.42,
     "health": 240.0,
     "wander_speed": 0.6,
     "chase_speed": 1.9,

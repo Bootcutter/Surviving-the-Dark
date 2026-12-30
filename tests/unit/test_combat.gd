@@ -258,3 +258,19 @@ func test_the_three_kinds_differ() -> void:
 	for attacker: Attacker in kinds.values():
 		check_equal(rig.clients[0].attackers[attacker.id]._kind, attacker.kind, "clients see which kind it is")
 	await _stop()
+
+
+func test_bullets() -> void:
+	await _start(1)
+	await _put(0, OPEN_SPOT)
+	var body := _body(0)
+	var spec: Dictionary = body.strike_spec(Player.Strike.SHOOT)
+	var near := _dummy(OPEN_SPOT + Vector3(0, 0, -2.0))
+	var far := _dummy(OPEN_SPOT + Vector3(0, 0, -3.0))
+	await wait_ticks(5)
+	var hit := Combat.shoot(body, spec, [far, near], [body] as Array[Player], rig.server.tick)
+	check_equal(hit, near, "a bullet stops in the first one")
+	check(near.is_dead() and not far.is_dead(), "and kills a walker")
+	await _put(0, OPEN_SPOT, PI)
+	check_equal(Combat.shoot(body, spec, [far], [body] as Array[Player], rig.server.tick), null, "not behind you")
+	await _stop()

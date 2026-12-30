@@ -12,6 +12,9 @@ var look := Basis.IDENTITY
 var mode := Player.Mode.UP
 var crouching := false
 
+var is_armed := false
+var _own_coat := Color.WHITE
+var _coat := Color.WHITE
 var _model := Node3D.new()  # Falls over, while the puppet itself stays put
 var _figure: Person
 var _pace := 0.0
@@ -27,7 +30,7 @@ var _fall := 0.0
 
 ## Packs what others can see of a player into one byte.
 static func pack(player: Player) -> int:
-	return (1 if player.is_crouching else 0) | player.mode << 1 | player.strike << 3 | (32 if player.is_carrying else 0)
+	return (1 if player.is_crouching else 0) | player.mode << 1 | (Player.Strike.LIGHT if player.strike == Player.Strike.SHOOT else player.strike) << 3 | (32 if player.is_carrying else 0) | (64 if player.is_armed else 0)
 
 
 static func create(player_slot: int, player_name: String) -> Puppet:
@@ -36,7 +39,9 @@ static func create(player_slot: int, player_name: String) -> Puppet:
 	puppet.name = "Puppet%d" % player_slot
 	puppet.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	puppet.add_child(puppet._model)
-	puppet._figure = Person.new(player_slot, Color.from_hsv(fmod(player_slot * 0.382, 1.0), 0.5, 0.42))
+	puppet._own_coat = Color.from_hsv(fmod(player_slot * 0.382, 1.0), 0.5, 0.42)
+	puppet._coat = puppet._own_coat
+	puppet._figure = Person.new(player_slot, puppet._own_coat)
 	puppet._model.add_child(puppet._figure)
 	puppet._name = Label3D.new()
 	puppet._name.text = player_name
@@ -57,7 +62,10 @@ func show_at(tick: float, delta: float) -> void:
 	var bits := path.flag_at(tick)
 	crouching = bits & 1 != 0
 	mode = (bits >> 1 & 3) as Player.Mode
-	_show_strike(bits >> 3 & 3, delta)
+	is_armed = bits & 64 != 0
+	var struck := bits >> 3 & 3
+	_show_strike(Player.Strike.SHOOT if is_armed and struck == Player.Strike.LIGHT else struck, delta)
+	_weapon.is_rifle = is_armed
 	_weapon.visible = mode == Player.Mode.UP and bits & 32 == 0
 	_height = move_toward(_height, CROUCH_HEIGHT if crouching else STAND_HEIGHT, 5.0 * delta)
 	_figure.basis = Basis(Vector3.UP, look_yaw())
@@ -87,6 +95,10 @@ func _pose(delta: float, carrying: bool) -> void:
 	if carrying:
 		_figure.reach("R", Vector3(0.2, -0.6, -0.75), Vector3(-0.15, 0.1, -1.0), 1.0)
 		_figure.reach("L", Vector3(-0.2, -0.6, -0.75), Vector3(0.15, 0.1, -1.0), 1.0)
+	elif mode == Player.Mode.UP and is_armed:
+		var up := sin(look.get_euler().x)
+		_figure.reach("R", Vector3(0.35, -0.75, -0.3), Vector3(-0.25, 0.35 + up, -0.9), 1.0)
+		_figure.reach("L", Vector3(0.1, -0.45, -0.9), Vector3(0.35, 0.3 + up, -1.0), 1.0)
 	elif mode == Player.Mode.UP:
 		var lift := sin(clampf(_swing, 0.0, 1.0) * PI) if _strike != Player.Strike.NONE else 0.0
 		_figure.reach("R", Vector3(0.3, -0.9, -0.15).lerp(Vector3(0.2, 0.35, -0.9), lift), Vector3(0.0, -0.3, -1.0).lerp(Vector3(-0.2, 0.5, -0.8), lift), 0.9)
@@ -108,14 +120,30 @@ func _show_strike(kind: int, delta: float) -> void:
 		_strike = kind
 		_strike_time = 0.0
 	_strike_time += delta
-	_swing = _strike_time / (1.0 if kind == Player.Strike.HEAVY else 0.55)
+	_swing = _strike_time / (1.3 if kind == Player.Strike.SHOOT else 1.0 if kind == Player.Strike.HEAVY else 0.55)
 
 
 ## Puts the crowbar in the right hand, once the arm is where it should be.
 func _hold_weapon() -> void:
 	_weapon.pose(_strike, _swing)
-	_weapon.basis = Basis(Vector3.UP, look_yaw()) * _weapon.basis
+	_weapon.basis = (look if is_armed else Basis(Vector3.UP, look_yaw())) * _weapon.basis
 	_weapon.position = _model.global_transform.affine_inverse() * _figure.palm() - _weapon.basis.y * 0.04
+
+
+## Everyone can see who wears a warm coat. Null is their own thin one.
+func show_coat(worn: Item) -> void:
+	var wanted := worn.color if worn != null else _own_coat
+	if wanted != _coat:
+		_coat = wanted
+		_figure.set_coat(wanted)
+
+
+## Where something worn on the head or back is right now.
+func worn_place(slot_name: String) -> Transform3D:
+	var turn := _model.global_basis * Basis(Vector3.UP, look_yaw())
+	if slot_name == "head":
+		return Transform3D(turn, _figure.bone_place("Head") + turn * Vector3(0, 0.1, -0.03))
+	return Transform3D(turn * Basis(Vector3.BACK, 1.0), _figure.bone_place("Spine2") + turn * Vector3(0, 0.02, 0.2))
 
 
 func eye_position() -> Vector3:

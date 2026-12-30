@@ -76,6 +76,12 @@ func someone_died() -> void:
 		rules.change_morale("death")
 
 
+## A shot brings more of them tonight.
+func heard_shot(noise: int) -> void:
+	if is_running:
+		rules.make_noise(noise)
+
+
 ## Someone finished a job. Returns what to tell them.
 func finish_job(job: String, member: GameServer.Member) -> String:
 	var body := member.body
@@ -279,6 +285,7 @@ func _update_warmth(member: GameServer.Member, delta: float) -> void:
 	if (server.tick + member.slot) % 20 == 0:
 		var up := body.global_position + Vector3.UP * 1.9
 		member.has_roof = not Combat.is_clear(body.get_world_3d(), up, up + Vector3.UP * 9.0)
+	loss *= body.warmth_factor()
 	if member.has_roof:
 		loss *= float(_warmth["under_a_roof_factor"])
 	member.warmth = maxf(member.warmth - loss * delta, 0.0)

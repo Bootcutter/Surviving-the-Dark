@@ -44,7 +44,7 @@ func add_supplies(kinds: PackedStringArray, simulated: bool) -> void:
 		item.net_id = items.size()
 		items.append(item)
 		root.add_child(item)
-		item.pick_up(false)
+		item.pick_up(Item.Place.HIDDEN)
 
 
 ## The search spot next to someone, if it was not searched yet.

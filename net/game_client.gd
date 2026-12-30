@@ -126,13 +126,31 @@ func _process(delta: float) -> void:
 	if match_state["running"]:
 		_daylight.show_time(match_state["phase"], 1.0 - phase_left / float(match_state["length"]), match_state["power"], delta)
 	_weapon.visible = body.mode == Player.Mode.UP and not body.is_carrying
+	_weapon.is_rifle = body.is_armed
 	_weapon.pose(body.strike, body.strike_progress() + fraction / 45.0)
+	var coats: Dictionary[int, Item] = {}
 	for i in level.items.size():
 		var item := level.items[i]
-		if item.place == Item.Place.WORLD and not _item_paths[i].is_empty():
+		if item.place == Item.Place.WORN:
+			_show_worn(item, _item_holders[i], coats)
+		elif item.place == Item.Place.WORLD and not _item_paths[i].is_empty():
 			item.global_transform = _item_paths[i].sample(view_tick)
 		elif item.place == Item.Place.HELD:
 			_show_held(item, _item_holders[i])
+	for other: int in puppets:
+		puppets[other].show_coat(coats.get(other))
+
+
+func _show_worn(item: Item, holder: int, coats: Dictionary[int, Item]) -> void:
+	item.visible = false  # Nobody sees their own, and a coat colours the clothes
+	if not puppets.has(holder):
+		return
+	var puppet := puppets[holder]
+	if item.wear == "body":
+		coats[holder] = item
+	elif puppet.visible and not (item.wear == "shoulder" and puppet.is_armed):
+		item.visible = true
+		item.global_transform = puppet.worn_place(item.wear)
 
 
 func use_camera() -> void:
@@ -359,7 +377,7 @@ func _read_item(buffer: StreamPeerBuffer) -> void:
 		_item_paths[id].add(tick, where)
 		level.items[id].put_down(where)
 	else:
-		level.items[id].pick_up(place == Item.Place.HELD)
+		level.items[id].pick_up(place as Item.Place)
 
 
 func _read_inventory(buffer: StreamPeerBuffer) -> void:
@@ -377,6 +395,14 @@ func _read_inventory(buffer: StreamPeerBuffer) -> void:
 		if id < level.items.size():
 			level.items[id].spoiled = is_spoiled
 			body.pockets.append(level.items[id])
+	body.worn.clear()
+	for i in buffer.get_u8():
+		var id := buffer.get_u16()
+		if id < level.items.size():
+			body.worn[level.items[id].wear] = level.items[id]
+	var rounds := buffer.get_u8()
+	if body.worn.has("shoulder"):
+		body.worn["shoulder"].rounds = rounds
 
 
 func _read_snapshot(buffer: StreamPeerBuffer) -> void:

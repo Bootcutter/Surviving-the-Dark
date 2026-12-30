@@ -2,7 +2,7 @@ class_name Wire
 extends RefCounted
 ## Message types and shared limits. The first byte of every message is its type.
 
-const VERSION := 8
+const VERSION := 9
 const DEFAULT_PORT := 24842
 const MAX_PLAYERS := 10
 const MAX_NAME := 20
@@ -19,7 +19,7 @@ enum {
 }
 
 ## Where a player wants to move something they have.
-enum Move { GROUND, CRATE }
+enum Move { GROUND, CRATE, HANDS, WEAR }
 
 
 static func start(type: int) -> StreamPeerBuffer:

@@ -132,7 +132,7 @@ Players can walk, sprint, crouch, carry, search, repair, fight, talk and revive.
 
 **Worn gear.** Three more slots hold a warm coat, a helmet and a weapon on a sling. Everyone can see what is worn. (Added by the owner, 2026-12-30.)
 
-**Combat.** Melee has a light attack, a heavy attack and a shove. Attackers are slow alone and dangerous in groups. Gunshots attract more of them.
+**Combat.** Melee has a light attack, a heavy attack and a shove. Attackers are slow alone and dangerous in groups. Gunshots attract more of them, at once and that night.
 
 ### Resources and base
 

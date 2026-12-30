@@ -5,6 +5,7 @@ extends Control
 
 var client: GameClient
 var _slots: Array[Slot] = []
+var _worn: Dictionary[String, Slot] = {}
 var _crate: Target
 var _crate_text: Label
 var _notice: Label
@@ -21,34 +22,69 @@ static func box_style(fill: Color, edge: Color) -> StyleBoxFlat:
 	return style
 
 
+## Its picture, or null. A spoiled tin has its own, seen only by who holds it.
+static func picture_of(item: Item) -> Texture2D:
+	if item == null or item.icon.is_empty():
+		return null
+	return load("res://art/midjourney/items/%s.jpg" % ("spoiled_tin" if item.spoiled else item.icon))
+
+
 ## Shows one thing, which can be dragged.
 class Slot extends PanelContainer:
+	signal dropped(item: Item)
+
 	var item: Item = null
+	var accepts: Callable  ## Which things may be dropped here
 	var empty_text := ""
 	var _label := Label.new()
+	var _picture := TextureRect.new()
 
 	func _init(text: String) -> void:
 		empty_text = text
-		custom_minimum_size = Vector2(150, 84)
+		custom_minimum_size = Vector2(150, 118)
 		add_theme_stylebox_override("panel", InventoryScreen.box_style(Color(0.13, 0.14, 0.16), Color(0.35, 0.36, 0.38)))
 		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_label.size_flags_vertical = Control.SIZE_FILL
+		_label.add_theme_constant_override("outline_size", 6)
+		_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_label.add_theme_font_size_override("font_size", 14)
 		_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_picture)
 		add_child(_label)
 
 	func show_item(new_item: Item) -> void:
 		item = new_item
 		_label.text = empty_text if item == null else item.label
+		_picture.texture = InventoryScreen.picture_of(item)
 		if item != null and item.spoiled:
 			_label.text += "\nsmells off"
 		_label.self_modulate = Color(0.75, 0.85, 0.35) if item != null and item.spoiled else Color.WHITE
 		_label.modulate.a = 0.4 if item == null else 1.0
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if item == null else Control.CURSOR_DRAG
 
+	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+		return data is Item and accepts.is_valid() and accepts.call(data)
+
+	func _drop_data(_at: Vector2, data: Variant) -> void:
+		dropped.emit(data)
+
 	func _get_drag_data(_at: Vector2) -> Variant:
 		if item == null:
 			return null
+		var picture := InventoryScreen.picture_of(item)
+		if picture != null:
+			var card := TextureRect.new()
+			card.texture = picture
+			card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			card.size = Vector2(84, 84)
+			card.modulate.a = 0.85
+			set_drag_preview(card)
+			return item
 		var shown := Label.new()
 		shown.text = item.label
 		shown.add_theme_font_size_override("font_size", 20)
@@ -94,6 +130,21 @@ func _ready() -> void:
 	mine.add_child(_text("POCKETS  only you know", 15))
 	_add_slots(mine, int(client.body.tuning["pocket_slots"]), "Empty", 2)
 
+	_slots[0].accepts = func(item: Item) -> bool: return item in client.body.gear()
+	_slots[0].dropped.connect(func(item: Item) -> void: client.move_item(item, Wire.Move.HANDS))
+	mine.add_child(_text("WORN  everyone can see it", 15))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	mine.add_child(row)
+	var names := {"body": "Coat", "head": "Helmet", "shoulder": "Sling"}
+	for place in Player.WEAR_SLOTS:
+		var slot := Slot.new(names[place])
+		slot.custom_minimum_size.x = 97
+		slot.accepts = func(item: Item) -> bool: return item == client.body.carried and item.wear == place
+		slot.dropped.connect(func(item: Item) -> void: client.move_item(item, Wire.Move.WEAR))
+		_worn[place] = slot
+		row.add_child(slot)
+
 	var out := VBoxContainer.new()
 	out.add_theme_constant_override("separation", 14)
 	columns.add_child(out)
@@ -118,6 +169,8 @@ func _process(_delta: float) -> void:
 	_slots[0].show_item(body.carried)
 	for i in range(1, _slots.size()):
 		_slots[i].show_item(body.pockets[i - 1] if i <= body.pockets.size() else null)
+	for place in _worn:
+		_worn[place].show_item(body.worn.get(place))
 	_crate.visible = client.job == "JobCrate"
 	var state := client.match_state
 	if _crate.visible:

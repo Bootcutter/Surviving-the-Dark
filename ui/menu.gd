@@ -38,6 +38,7 @@ func _on_join() -> void:
 		return
 	_save()
 	_message.text = "Joining..."
+	%Background.texture = load("res://art/midjourney/screens/lobby.jpg")
 	%Host.disabled = true
 	%Join.disabled = true
 	game.join(_address.text, _name.text)

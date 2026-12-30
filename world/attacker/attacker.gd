@@ -143,8 +143,8 @@ func hurt(damage: float, push: Vector3, stagger: float, by: Node3D) -> void:
 
 
 ## A noise makes idle attackers come and look.
-func hear(place: Vector3) -> void:
-	if state == State.WANDER and global_position.distance_to(place) < float(spec["hearing"]):
+func hear(place: Vector3, reach := 0.0) -> void:
+	if state == State.WANDER and global_position.distance_to(place) < maxf(reach, spec["hearing"]):
 		_go_to(place)
 		_drawn = true
 		_raiding = false

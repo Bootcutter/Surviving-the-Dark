@@ -76,6 +76,11 @@ func travel(pace: float, delta: float) -> void:
 		play("run", clampf(pace / 2.88, 0.8, 1.7), delta)
 
 
+func set_coat(color: Color) -> void:
+	for paint in _paints:
+		paint.set_shader_parameter("coat", color)
+
+
 func flash(strength: float) -> void:
 	for paint in _paints:
 		paint.set_shader_parameter("flash", strength)
@@ -97,6 +102,10 @@ func aim(bone_name: String, next_name: String, direction: Vector3, weight: float
 	var turned := Basis(Quaternion(points, wanted)) * now.basis.orthonormalized()
 	var parent := bones.get_bone_global_pose(bones.get_bone_parent(bone)).basis.orthonormalized()
 	bones.set_bone_pose_rotation(bone, (parent.inverse() * turned).get_rotation_quaternion())
+
+
+func bone_place(bone_name: String) -> Vector3:
+	return bones.global_transform * bones.get_bone_global_pose(_numbers[bone_name]).origin
 
 
 func palm() -> Vector3:

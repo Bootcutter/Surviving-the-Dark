@@ -7,6 +7,7 @@ const MOUSE_SENSITIVITY_KEY := "mouse_sensitivity"
 var yaw := 0.0
 var pitch := 0.0
 var _sensitivity := 0.002
+var _rifle := false  # Whether they want the rifle in their hands
 var _wait_for_release := false  # The click that grabs the mouse is not a strike
 
 
@@ -38,6 +39,9 @@ func next_commands() -> PlayerCommands:
 	commands.yaw = yaw
 	commands.pitch = pitch
 	commands.crouch = Input.is_action_pressed("crouch")
+	if Input.is_action_just_pressed("switch_weapon") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_rifle = not _rifle
+	commands.rifle = _rifle
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return commands
 	commands.move = Input.get_vector("move_left", "move_right", "move_back", "move_forward")

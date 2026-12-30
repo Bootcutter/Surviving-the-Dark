@@ -1,6 +1,6 @@
 # Art
 
-Everything here may be used, changed and shared freely, also in this public repository.
+Everything here except `midjourney` may be used, changed and shared freely, also in this public repository.
 
 ## From free libraries
 
@@ -11,6 +11,10 @@ Everything here may be used, changed and shared freely, also in this public repo
 | `textures`: snow, asphalt, wood, concrete, plaster, stone | [Snow010A](https://ambientcg.com/a/Snow010A), [Asphalt025C](https://ambientcg.com/a/Asphalt025C), [Planks037A](https://ambientcg.com/a/Planks037A), [Concrete034](https://ambientcg.com/a/Concrete034), [PaintedPlaster017](https://ambientcg.com/a/PaintedPlaster017), [Bricks076C](https://ambientcg.com/a/Bricks076C) | CC0 1.0, ambientCG | Smaller, evened out; snow blown over the asphalt |
 
 To change them, download the originals again and run the script in `tools/` as its header says. Add a row here for every new source, and check that its licence allows sharing the files.
+
+## Made by the owner with Midjourney
+
+`midjourney` holds the inventory pictures, the start screen and the picture shown while joining. The owner generated them, so ask before using them elsewhere. These are small copies; the originals, the 10 portraits, the book and the card back are not in the repository until the game uses them. `tools/resize_midjourney.ps1` makes the copies and turns the red cross on the first aid tin green, because the red cross is a protected symbol.
 
 ## Our own
 

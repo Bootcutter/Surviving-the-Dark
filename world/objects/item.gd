@@ -2,9 +2,9 @@
 class_name Item
 extends RigidBody3D
 ## Something a player can take. Small items go in a hidden pocket; a large one
-## is held in both hands where everyone can see it.
+## is held in both hands, and gear is worn, where everyone can see it.
 
-enum Place { WORLD, HELD, HIDDEN }
+enum Place { WORLD, HELD, HIDDEN, WORN }
 
 @export var label := "Item"
 @export var large := false
@@ -13,6 +13,12 @@ enum Place { WORLD, HELD, HIDDEN }
 @export var look := ""  ## A model from look.gd, or empty to pick one by size
 @export var gives := ""  ## The kind of supply this counts as in the stockroom
 @export var amount := 1
+
+var icon := ""  ## Its picture in art/midjourney/items, if it has one
+var wear := ""  ## The slot it is worn in: body, head or shoulder
+var warmth_factor := 1.0  ## How much slower the cold bites
+var damage_factor := 1.0  ## How much of a hit gets through
+var rounds := 0  ## Only the host and the owner know
 
 ## Secret: clients are only told this about things they have themselves.
 var spoiled := false
@@ -33,6 +39,11 @@ static func create(spec: Dictionary) -> Item:
 	item.size = Vector3(spec["size"][0], spec["size"][1], spec["size"][2])
 	item.color = Color(spec["color"][0], spec["color"][1], spec["color"][2])
 	item.look = spec["look"]
+	item.icon = spec.get("icon", "")
+	item.wear = spec.get("wear", "")
+	item.warmth_factor = spec.get("warmth_factor", 1.0)
+	item.damage_factor = spec.get("damage_factor", 1.0)
+	item.rounds = int(spec.get("rounds", 0))
 	return item
 
 
@@ -48,17 +59,17 @@ func _ready() -> void:
 
 
 func prompt(_player: Player) -> String:
-	return ("Carry %s" if large else "Take %s") % label
+	return ("Take %s" if not wear.is_empty() else "Carry %s" if large else "Take %s") % label
 
 
 func interact(player: Player) -> void:
 	player.take(self)
 
 
-func pick_up(shown: bool) -> void:
-	place = Place.HELD if shown else Place.HIDDEN
+func pick_up(new_place: Place) -> void:
+	place = new_place
 	freeze = true
-	visible = shown
+	visible = place != Place.HIDDEN
 	_set_solid(false)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 

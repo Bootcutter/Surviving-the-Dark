@@ -115,6 +115,10 @@ func _process(delta: float) -> void:
 	]
 	if player.carried != null:
 		_pockets.text += "\nCarrying %s" % player.carried.label
+	if player.worn.has("shoulder"):
+		_pockets.text = "%s  %d rounds   [Q] %s\n" % [
+			player.worn["shoulder"].label.capitalize(), player.worn["shoulder"].rounds, "put away" if player.is_armed else "take in hand"
+		] + _pockets.text
 	_stamina.max_value = player.tuning["stamina_max"]
 	_stamina.value = player.stamina
 	_stamina.visible = player.stamina < _stamina.max_value

@@ -9,9 +9,10 @@ signal inventory_changed
 signal noticed(text: String)
 
 enum Mode { UP, DOWN, DEAD }
-enum Strike { NONE, LIGHT, HEAVY, SHOVE }
+enum Strike { NONE, LIGHT, HEAVY, SHOVE, SHOOT }
 
-const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove"}
+const STRIKE_NAMES := {Strike.LIGHT: "light", Strike.HEAVY: "heavy", Strike.SHOVE: "shove", Strike.SHOOT: "shoot"}
+const WEAR_SLOTS: Array[String] = ["body", "head", "shoulder"]
 const LYING_EYE_HEIGHT := 0.4
 const LAYER_WORLD := 1
 const LAYER_BODY := 2
@@ -37,6 +38,9 @@ var is_crouching := false
 var is_carrying := false
 var carried: Item = null
 var pockets: Array[Item] = []
+var worn: Dictionary[String, Item] = {}  ## By slot
+var has_rifle := false
+var is_armed := false  ## The rifle is in their hands instead of on their back
 
 var _height := 0.0
 var _recovery_wait := 0.0
@@ -61,6 +65,8 @@ func simulate(commands: PlayerCommands, delta: float) -> void:
 	yaw = commands.yaw
 	pitch = clampf(commands.pitch, -MAX_PITCH, MAX_PITCH)
 	_update_crouch(commands, delta)
+	if strike == Strike.NONE:
+		is_armed = commands.rifle and has_rifle and not is_carrying and mode == Mode.UP
 	_update_strike(commands)
 	_move(commands, delta)
 
@@ -81,6 +87,8 @@ func act(commands: PlayerCommands) -> void:
 func hurt(damage: float, _push: Vector3, _stagger: float, _by: Node3D) -> void:
 	if mode != Mode.UP:
 		return
+	if worn.has("head"):
+		damage *= worn["head"].damage_factor
 	health = maxf(health - damage, 0.0)
 	if health > 0.0:
 		return
@@ -112,6 +120,8 @@ func save_state() -> PlayerState:
 	state.crouching = is_crouching
 	state.grounded = _grounded
 	state.carrying = is_carrying
+	state.has_rifle = has_rifle
+	state.armed = is_armed
 	state.mode = mode
 	state.strike = strike
 	state.strike_ticks = strike_ticks
@@ -128,6 +138,8 @@ func load_state(state: PlayerState) -> void:
 	is_crouching = state.crouching
 	_grounded = state.grounded
 	is_carrying = state.carrying
+	has_rifle = state.has_rifle
+	is_armed = state.armed
 	mode = state.mode as Mode
 	strike = state.strike as Strike
 	strike_ticks = state.strike_ticks
@@ -148,6 +160,10 @@ func pockets_full() -> bool:
 
 ## Returns true if the item was taken.
 func take(item: Item) -> bool:
+	if not item.wear.is_empty() and not worn.has(item.wear):
+		_wear(item)
+		inventory_changed.emit()
+		return true
 	if item.large:
 		if carried != null:
 			noticed.emit("Your hands are full")
@@ -159,13 +175,63 @@ func take(item: Item) -> bool:
 			noticed.emit("Your pockets are full")
 			return false
 		pockets.append(item)
-	item.pick_up(item.large)
+	item.pick_up(Item.Place.HELD if item.large else Item.Place.HIDDEN)
 	item_changed.emit(item)
 	inventory_changed.emit()
 	return true
 
 
-## Everything the player has with them, what is in their hands first.
+func _wear(item: Item) -> void:
+	worn[item.wear] = item
+	has_rifle = worn.has("shoulder")
+	item.pick_up(Item.Place.WORN)
+	item_changed.emit(item)
+
+
+func _hold(item: Item) -> void:
+	carried = item
+	is_carrying = true
+	item.pick_up(Item.Place.HELD)
+	item_changed.emit(item)
+
+
+## Puts on what is in the player's hands, and takes off what was there before.
+func put_on() -> void:
+	var item := carried
+	if item == null or item.wear.is_empty():
+		return
+	var before: Item = worn.get(item.wear)
+	_let_go(item)
+	_wear(item)
+	if before != null:
+		_hold(before)
+	inventory_changed.emit()
+
+
+## Takes off something worn, to give it away or put it on a shelf.
+func take_off(item: Item) -> void:
+	if carried != null:
+		noticed.emit("Your hands are full")
+		return
+	_let_go(item)
+	_hold(item)
+	inventory_changed.emit()
+
+
+func gear() -> Array[Item]:
+	var result: Array[Item] = []
+	for slot in WEAR_SLOTS:
+		if worn.has(slot):
+			result.append(worn[slot])
+	return result
+
+
+func warmth_factor() -> float:
+	return worn["body"].warmth_factor if worn.has("body") else 1.0
+
+
+## Everything the player has with them except what they wear, what is in their
+## hands first.
 func belongings() -> Array[Item]:
 	var result: Array[Item] = []
 	if carried != null:
@@ -210,9 +276,9 @@ func find_supply(kinds: Array) -> Item:
 
 ## Only the host calls this. The item is gone for good.
 func use_up(item: Item) -> void:
-	var was_shown := item == carried
+	var was_shown := item.place != Item.Place.HIDDEN
 	_let_go(item)
-	item.pick_up(false)
+	item.pick_up(Item.Place.HIDDEN)
 	if was_shown:
 		item_changed.emit(item)
 	inventory_changed.emit()
@@ -221,6 +287,7 @@ func use_up(item: Item) -> void:
 ## Leaves everything where the player stands, for when they leave the match.
 func drop_everything() -> void:
 	var items := belongings()
+	items.append_array(gear())
 	for i in items.size():
 		_release(items[i], global_position + Vector3.UP * (0.4 + 0.35 * i))
 
@@ -248,6 +315,9 @@ func _let_go(item: Item) -> void:
 	if item == carried:
 		carried = null
 		is_carrying = false
+	elif worn.get(item.wear) == item:
+		worn.erase(item.wear)
+		has_rifle = worn.has("shoulder")
 	else:
 		pockets.erase(item)
 
@@ -299,6 +369,8 @@ func _update_strike(commands: PlayerCommands) -> void:
 	var wanted := Strike.NONE
 	if commands.shove:
 		wanted = Strike.SHOVE
+	elif is_armed:
+		wanted = Strike.SHOOT if commands.light else Strike.NONE
 	elif commands.heavy:
 		wanted = Strike.HEAVY
 	elif commands.light:

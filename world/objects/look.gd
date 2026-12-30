@@ -540,5 +540,37 @@ func _crowbar(size: Vector3, _color: Color, _variant: int) -> void:
 	_fit("crowbar_01", Vector3.ZERO, size)
 
 
+## Folded, as it lies in town.
+func _coat(size: Vector3, color: Color, _variant: int) -> void:
+	_box("cloth", color, Vector3(0, -size.y * 0.2, 0), Vector3(size.x, size.y * 0.6, size.z))
+	_box("cloth", color * 0.8, Vector3(0, size.y * 0.25, 0), Vector3(size.x * 0.86, size.y * 0.4, size.z * 0.8))
+	_box("cloth", color * 1.5, Vector3(0, size.y * 0.42, -size.z * 0.3), Vector3(size.x * 0.6, size.y * 0.16, size.z * 0.25))
+
+
+## Faces -z, with a cage in front of the face.
+func _helmet(size: Vector3, color: Color, _variant: int) -> void:
+	var dome := SphereMesh.new()
+	dome.radius = 0.5
+	dome.height = 1.0
+	dome.radial_segments = 16
+	dome.rings = 8
+	_add("metal", color, dome, Transform3D(Basis.from_scale(Vector3(size.x, size.y * 0.95, size.z * 0.92)), Vector3(0, size.y * 0.1, size.z * 0.04)))
+	for i in 4:
+		_box("metal", STEEL, Vector3(0, -size.y * (0.05 + i * 0.14), -size.z * 0.5), Vector3(size.x * 0.75, 0.008, 0.008))
+	for x: float in [-0.36, -0.12, 0.12, 0.36]:
+		_box("metal", STEEL, Vector3(x * size.x, -size.y * 0.24, -size.z * 0.5), Vector3(0.008, size.y * 0.5, 0.008))
+
+
+## Lies along x, with the muzzle at +x.
+func _rifle(size: Vector3, color: Color, _variant: int) -> void:
+	var lying := Basis(Vector3.BACK, PI / 2.0)
+	_tube("metal", DARK, Vector3(size.x * 0.2, size.z * 0.12, 0), 0.013, size.x * 0.6, lying)
+	_box("metal", DARK, Vector3(-size.x * 0.12, size.z * 0.1, 0), Vector3(size.x * 0.2, 0.045, 0.04))
+	_box("wood", color, Vector3(size.x * 0.05, size.z * 0.0, 0), Vector3(size.x * 0.5, 0.04, 0.045))
+	_box("wood", color, Vector3(-size.x * 0.34, -size.z * 0.12, 0), Vector3(size.x * 0.32, 0.085, 0.045), Basis(Vector3.BACK, 0.12))
+	_box("metal", STEEL, Vector3(-size.x * 0.14, size.z * 0.12, 0.045), Vector3(0.015, 0.015, 0.07))
+	_box("cloth", color * 0.7, Vector3(0, -size.z * 0.42, 0), Vector3(size.x * 0.75, 0.012, 0.03), Basis(Vector3.BACK, 0.05))
+
+
 func _hanging_lamp(size: Vector3, _color: Color, _variant: int) -> void:
 	_fit("hanging_industrial_lamp", Vector3.ZERO, size)
