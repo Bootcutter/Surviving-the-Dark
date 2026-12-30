@@ -7,6 +7,7 @@ class SearchSpot:
 	var place := ""  # Such as Market
 	var at := Vector3.ZERO
 	var searched := false
+	var room := ""  # The room that can be locked around it
 
 
 var root: Node3D
@@ -40,6 +41,10 @@ func _init(map: String) -> void:
 		places[spot.place] = places[spot.place].expand(at) if places.has(spot.place) else Rect2(at, Vector2.ZERO)
 	for place in places:
 		places[place] = places[place].grow(3.0)
+	for spot in searches:
+		for door in doors:
+			if not door.room.is_empty() and door.room_area.has_point(Vector2(spot.at.x, spot.at.z)):
+				spot.room = door.room
 
 
 ## Adds supplies to the map. Nobody sees them until they are found. Host and

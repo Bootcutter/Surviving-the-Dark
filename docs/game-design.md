@@ -173,6 +173,14 @@ The owner thinks cold should matter more (2026-12-30); see Proposed in the backl
 
 **Numbers:** `data/loot.json`, `data/items.json`. **Files:** `rules/loot.gd`. **Tested:** the first version by the owner, who asked for bigger differences.
 
+## Locked rooms
+
+**Rule:** two of three rooms in town are locked, others in each match. Bolt cutters open one in 3 seconds, silently. Without them you strike the door until it breaks, which takes about half a minute, and every blow is heard 40 m away. 70% of the best finds in a place, such as guns, medicine and crates, lie behind its lock, but there is no more in town than before.
+
+**Why:** the owner wanted locked doors with a quiet way and a loud way. The loud way needs someone on guard, so it is a reason to go together.
+
+**Numbers:** `data/locks.json`. **Files:** `world/objects/door.gd`, `net/game_server.gd`, `rules/loot.gd`. **Tested:** automatic only.
+
 ## Carrying, shelves and gear
 
 **Rule:** 4 pockets for small things, both hands for one large thing, and three places for gear: coat (cold bites 60% slower), helmet (35% less damage) and a slung rifle. Pockets are secret; hands and gear can be seen. The stockroom has one shelf for each kind of supply, and only what lies there counts as stock.

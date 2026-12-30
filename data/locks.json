@@ -1,0 +1,9 @@
+{
+  "rooms_locked": 2,
+  "lock_health": 700,
+  "cut_seconds": 3.0,
+  "blow_heard_from": 40.0,
+  "best_finds_behind": 0.7,
+  "best_finds": ["rifle", "pistol", "food_crate", "parts_crate", "medicine", "helmet"],
+  "never_behind": ["bolt_cutters"]
+}

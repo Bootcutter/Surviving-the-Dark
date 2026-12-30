@@ -54,7 +54,7 @@ static func create(new_number: int, person: int) -> Npc:
 	npc.who = person
 	npc.health = data()["health"]
 	npc.collision_layer = 0
-	npc.collision_mask = Player.LAYER_WORLD | Boards.LAYER_SOLID
+	npc.collision_mask = Player.LAYER_WORLD  # Their way never leads through boards or shelves
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.18  # Slim, so that they do not catch on corners
 	shape.height = 1.65
@@ -116,7 +116,10 @@ func tick(now: int, delta: float, attackers: Array, others: Array, havens: Array
 	if not wish.is_zero_approx():
 		pose = Pose.STAND
 		_slow = _slow + delta if get_real_velocity().length() < 0.2 else 0.0
-		if _slow > 2.0:
+		if _slow > 0.6 and _path_at < _path.size() - 1:
+			_path_at += 1  # Caught on a corner, so aim past it
+			_slow = 0.0
+		elif _slow > 2.0:
 			_path_at = _path.size()  # Something is in the way, so think again
 	wish += _apart
 	velocity.x = wish.x

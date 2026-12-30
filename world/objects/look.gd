@@ -572,6 +572,13 @@ func _rifle(size: Vector3, color: Color, _variant: int) -> void:
 	_box("cloth", color * 0.7, Vector3(0, -size.z * 0.42, 0), Vector3(size.x * 0.75, 0.012, 0.03), Basis(Vector3.BACK, 0.05))
 
 
+## Lies along x, with the jaws at +x.
+func _bolt_cutters(size: Vector3, color: Color, _variant: int) -> void:
+	for side: float in [-1.0, 1.0]:
+		_box("metal", color, Vector3(-size.x * 0.15, 0, side * size.z * 0.28), Vector3(size.x * 0.7, size.y * 0.6, 0.025), Basis(Vector3.UP, side * 0.1))
+		_box("metal", STEEL, Vector3(size.x * 0.36, 0, side * size.z * 0.14), Vector3(size.x * 0.26, size.y * 0.8, 0.035), Basis(Vector3.UP, side * 0.25))
+
+
 ## Lies along x, with the muzzle at +x.
 func _pistol(size: Vector3, color: Color, _variant: int) -> void:
 	_box("metal", color, Vector3(0, size.y * 0.3, 0), Vector3(size.x, size.y * 0.3, size.z * 0.8))

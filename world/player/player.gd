@@ -353,6 +353,13 @@ func find_target() -> Node:
 	return hit["collider"]
 
 
+func find_tool(use: String) -> Item:
+	for item in belongings():
+		if item.tool == use:
+			return item
+	return null
+
+
 func _let_go(item: Item) -> void:
 	if item == carried:
 		carried = null

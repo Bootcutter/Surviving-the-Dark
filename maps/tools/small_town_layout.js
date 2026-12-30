@@ -94,6 +94,11 @@ function door(axis, fixed, middle, group = 'Base') {
   const at = axis === 'x' ? [middle - 0.7, 0, fixed] : [fixed, 0, middle - 0.7];
   nodes.push(`[node name="Door${counts.Door}" type="AnimatableBody3D" parent="${group}"]\nposition = ${vector(at)}\n${axis === 'x' ? 'rotation = Vector3(0, 1.570796, 0)\n' : ''}script = ExtResource("door")\nsize = Vector3(0.08, 2.15, 1.34)\n`);
 }
+// A door to a room that can be locked, and the ground it covers: [x, z, width, depth].
+function lockable(axis, fixed, middle, room, area) {
+  door(axis, fixed, middle, 'Places');
+  nodes[nodes.length - 1] += `room = "${room}"\nroom_area = Rect2(${area.join(', ')})\n`;
+}
 // An outer door that attackers cannot open or break.
 function sturdyDoor(axis, fixed, middle) {
   door(axis, fixed, middle);
@@ -253,7 +258,7 @@ const grey = [0.8, 0.82, 0.84];
   p.floor(150, 24, 13.7, 9.7);
   p.wall('x', 25.5, 143.15, 156.85, [[146, 1.4]]); // Shop / back rooms
   p.wall('z', 151, 25.5, 28.85, [[27.2, 1.4]]); // Office / store
-  p.door('x', 25.5, 146);
+  for (const [z, x] of [[25.5, 146], [29, 154]]) lockable('x', z, x, 'PetrolBack', [143, 25.5, 14, 3.5]);
   for (const x of [152.5, 155]) p.thing('LowShelf', x, 22.6, 0.5, 1.2, 3.2, wood);
   p.thing('Till', 145.5, 22.4, 0.8, 1, 3, steel); p.thing('Fridge', 148.5, 25, 2, 2, 0.6, grey);
   p.thing('OfficeDesk', 144.2, 28.2, 1.6, 0.8, 0.8, wood); p.thing('Files', 148.5, 28.5, 1.4, 1.9, 0.5, steel);
@@ -276,7 +281,8 @@ const grey = [0.8, 0.82, 0.84];
   p.wall('z', -92, -126, -113.15, [[-118, 1.4]]); p.wall('z', -82, -126, -113.15, []);
   p.wall('z', -76, -126, -113.15, [[-116, 1.4]]);
   for (const x of [-101, -88, -74]) p.door('x', -130, x);
-  p.door('x', -126, -87); p.door('x', -126, -79);
+  p.door('x', -126, -87);
+  for (const [axis, at, middle] of [['x', -126, -79], ['z', -76, -116]]) lockable(axis, at, middle, 'SchoolNurse', [-82, -126, 6, 13]);
   for (const left of [-104.5, -91.5]) for (let i = 0; i < 3; i++) for (const z of [-139.5, -137, -134.5]) p.thing('Desk', left + i * 3, z, 1.2, 0.75, 0.6, wood);
   p.thing('Cupboard', -107.4, -136.5, 0.7, 2, 2, wood); p.thing('TeacherDesk', -98, -141.8, 1.8, 0.8, 0.8, wood);
   p.thing('Cupboard', -88.5, -142.4, 2.4, 2, 0.7, wood); p.thing('TeacherDesk', -93.5, -133, 1.8, 0.8, 0.8, wood);
@@ -300,7 +306,7 @@ const grey = [0.8, 0.82, 0.84];
   p.floor(-140, -52, 35.7, 25.7);
   p.wall('x', -58, -157.85, -122.15, [[-150, 1.4], [-134, 1.4]]); // Cold store and loading room / hall
   p.wall('z', -141, -64.85, -58, []); // Cold store / loading room
-  p.door('x', -58, -150); p.door('x', -58, -134);
+  lockable('x', -58, -150, 'MarketCold', [-158, -65, 17, 7]); p.door('x', -58, -134);
   for (const x of [-153, -148.5, -144, -136, -131.5, -127]) for (const z of [-52.4, -46.4]) p.thing('TallShelf', x, z, 0.7, 2, 4.6, wood);
   for (const x of [-146, -134]) p.thing('Checkout', x, -41.5, 1, 1, 2, steel);
   p.thing('ColdRack', -154, -64.3, 5, 2.2, 0.7, grey); p.thing('ColdRack', -145, -64.3, 4, 2.2, 0.7, grey); p.thing('ColdRack', -157.4, -60.5, 0.7, 2.2, 2, grey);

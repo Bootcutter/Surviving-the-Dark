@@ -115,6 +115,8 @@ func _process(delta: float) -> void:
 		text = client.look_target.prompt(player)
 		if not text.is_empty() and text[0] not in "[(":
 			text = "[E] " + text
+		if client.look_target is Door and client.look_target.is_locked and client.help_progress > 0:
+			text = "Cutting  %d%%" % client.help_progress
 	if text.is_empty() and not client.job.is_empty():
 		var needs := Jobs.needs(client.job, client.match_state) if client.match_state["running"] else []
 		text = Jobs.prompt(client.job, client.match_state, player.find_supply(needs) != null)

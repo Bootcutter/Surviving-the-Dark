@@ -21,6 +21,7 @@ var wear := ""  ## The slot it is worn in: body, head or shoulder
 var warmth_factor := 1.0  ## How much slower the cold bites
 var damage_factor := 1.0  ## How much of a hit gets through
 var gun := ""  ## rifle or pistol, if it can be fired
+var tool := ""  ## What it can be used for, such as cutters
 var fits := ""  ## The gun these rounds are for
 var is_issued := false  ## Someone had it from the start. Only the host knows
 var rounds := 0  ## Only the host and the owner know
@@ -51,6 +52,7 @@ static func create(spec: Dictionary) -> Item:
 	item.warmth_factor = spec.get("warmth_factor", 1.0)
 	item.damage_factor = spec.get("damage_factor", 1.0)
 	item.gun = spec.get("gun", "")
+	item.tool = spec.get("tool", "")
 	item.fits = spec.get("fits", "")
 	item.rounds = int(spec.get("rounds", 0))
 	return item

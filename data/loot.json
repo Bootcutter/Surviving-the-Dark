@@ -4,7 +4,7 @@
   "most_per_spot": 3,
   "spoiled_share": 0.2,
   "places": {
-    "Petrol": {"fuel_can": 4, "fuel_bottle": 4, "parts": 6, "parts_crate": 2, "tin": 2, "weapon": 2, "coat": 1, "rifle": 1, "cartridges": 2, "pistol_rounds": 1},
+    "Petrol": {"fuel_can": 4, "fuel_bottle": 4, "parts": 6, "parts_crate": 2, "tin": 2, "weapon": 2, "coat": 1, "rifle": 1, "cartridges": 2, "pistol_rounds": 1, "bolt_cutters": 1},
     "School": {"tin": 4, "medicine": 8, "parts": 1, "coat": 1, "helmet": 2},
     "Market": {"tin": 15, "food_crate": 4, "parts": 1, "coat": 1, "pistol": 1, "pistol_rounds": 1}
   }

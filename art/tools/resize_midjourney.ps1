@@ -5,7 +5,7 @@
 param([Parameter(Mandatory)] [string] $Source)
 Add-Type -AssemblyName System.Drawing
 # Pictures of things that are not in the game yet. Take a name out when it is built.
-$later = 'book', 'baseball_bat', 'guitar', 'batteries', 'padlock', 'knitted_cap', 'bolt_cutters', 'binoculars', 'alarm_clock', 'diary_page', 'torch', 'backpack'
+$later = 'book', 'baseball_bat', 'guitar', 'batteries', 'padlock', 'knitted_cap', 'binoculars', 'alarm_clock', 'diary_page', 'torch', 'backpack'
 $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $quality = New-Object Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long] 88)

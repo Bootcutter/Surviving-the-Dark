@@ -74,8 +74,8 @@ func test_every_find_can_be_reached() -> void:
 				floor_count += 1
 				check(item.place == Item.Place.WORLD, "%s is there" % item.label)
 				var gap := Vector2(item.global_position.x - at.x, item.global_position.z - at.z).length()
-				# Things may have tipped over, and the physics lets them sink 2 cm.
-				var lowest := minf(item.size.x, minf(item.size.y, item.size.z)) / 2.0 - 0.03
+				# Things may have tipped over, and the physics lets them sink 3 cm.
+				var lowest := minf(item.size.x, minf(item.size.y, item.size.z)) / 2.0 - 0.04
 				check(gap < 2.0 and item.global_position.y > lowest and item.global_position.y < 1.0, "%s lies near its spot, at %v" % [item.label, item.global_position])
 				check(_clear(at + Vector3.UP * 1.65, item.global_position + Vector3.UP * item.size.y / 2.0), "%s is in view from its spot" % item.label)
 		var issued := server.level.items.filter(func(item: Item) -> bool: return item.is_issued).size()

@@ -333,6 +333,7 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 			var target := buffer.get_float()
 			if id < level.doors.size():
 				level.doors[id].swing_to(target, buffer.get_u8() == 1)
+				level.doors[id].is_locked = buffer.get_u8() == 1
 		Wire.BOARDS:
 			var id := buffer.get_u8()
 			if id < level.boards.size():

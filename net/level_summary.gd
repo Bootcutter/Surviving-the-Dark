@@ -13,7 +13,7 @@ static func make(level: Level, players: Dictionary) -> Dictionary:
 			where = _list(item.global_position)
 		result["item %d" % item.net_id] = where
 	for door in level.doors:
-		result["door %d" % door.net_id] = [door.rotation.y]
+		result["door %d" % door.net_id] = [door.rotation.y, 1.0 if door.is_locked else 0.0]
 	for boards in level.boards:
 		result["boards %d" % boards.net_id] = boards.planks
 	for i in level.searches.size():

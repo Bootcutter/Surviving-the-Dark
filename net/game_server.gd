@@ -68,6 +68,7 @@ var _blockers: Array[Node] = []
 var _supplies := PackedStringArray()
 var _finds: Array = []  # Secret: the items at each search spot
 var _loot: Dictionary = {}
+var _locks: Dictionary = MatchRules.load_data("locks")
 var _issue: Dictionary[String, int] = {}  # What a character starts with, until they have it
 var _used_characters: Array = []  # Those who died in this match
 var _luck := RandomNumberGenerator.new()
@@ -153,9 +154,18 @@ func _land_strike(member: Member, view_tick: int) -> void:
 		return
 	spec = spec.duplicate()
 	spec["damage"] = float(spec["damage"]) * member.body.factor("melee_damage")
-	member.hits += Combat.strike(member.body, spec, attackers, others, seen)
+	var hit := Combat.strike(member.body, spec, attackers, others, seen)
+	member.hits += hit
+	var door := member.body.find_target() as Door
+	var is_loud := hit == 0 and door != null and door.is_locked and float(spec["damage"]) > 0.0
+	if is_loud:
+		member.hits += 1
+		if door.hurt_lock(float(spec["damage"])):
+			_unlock_room(door.room)
+			_send_notice("The lock is broken", member)
 	for attacker in attackers:
-		attacker.hear(member.body.global_position, float(attacker.spec["hearing"]) * member.body.factor("noise"))
+		var reach := float(_locks["blow_heard_from"]) if is_loud else float(attacker.spec["hearing"])
+		attacker.hear(member.body.global_position, reach * member.body.factor("noise"))
 
 
 ## Fires the gun in their hands, or loads it when it is empty.
@@ -280,7 +290,15 @@ func place_supplies(scaling: Scaling, stock: Dictionary, people := 0) -> void:
 	var spots := {}
 	for spot in level.searches:
 		spots[spot.place] = spots.get(spot.place, 0) + 1
-	var piles := Loot.deal(_loot, specs, spots, scaling, supply_seed if supply_seed != 0 else randi(), {"Market": {"tin": people * int(Npc.data()["town_tins_each"])}})
+	_lock_rooms()
+	var behind := {}
+	var numbers := {}
+	for spot in level.searches:
+		var number: int = numbers.get(spot.place, 0)
+		numbers[spot.place] = number + 1
+		if level.doors.any(func(door: Door) -> bool: return door.is_locked and door.room == spot.room):
+			behind.get_or_add(spot.place, []).append(number)
+	var piles := Loot.deal(_loot, specs, spots, scaling, supply_seed if supply_seed != 0 else randi(), {"Market": {"tin": people * int(Npc.data()["town_tins_each"])}}, behind, _locks)
 	var all: Array = []  # [kind, spot], shuffled so that the order gives nothing away
 	_finds.clear()
 	for i in level.searches.size():
@@ -319,6 +337,30 @@ func place_supplies(scaling: Scaling, stock: Dictionary, people := 0) -> void:
 			_on_item_changed(item)
 
 
+## Some of the rooms in town are locked, others in each match.
+func _lock_rooms() -> void:
+	var rooms: Array[String] = []
+	for door in level.doors:
+		if not door.room.is_empty() and door.room not in rooms:
+			rooms.append(door.room)
+	var luck := RandomNumberGenerator.new()
+	luck.seed = supply_seed * 17 + 3 if supply_seed != 0 else randi()
+	while rooms.size() > int(_locks["rooms_locked"]):
+		rooms.remove_at(luck.randi_range(0, rooms.size() - 1))
+	for door in level.doors:
+		if door.room in rooms:
+			door.is_locked = true
+			door.lock_health = _locks["lock_health"]
+			door.swing_to(0.0, true)
+
+
+## Once inside, the other doors open from within.
+func _unlock_room(room: String) -> void:
+	for door in level.doors:
+		if door.room == room and door.is_locked:
+			door.unlock()
+
+
 ## Gives someone what their character starts with, once in a match.
 func _hand_out(member: Member) -> void:
 	if _issue.has(member.character) and member.body.mode == Player.Mode.UP and not member.body.pockets_full():
@@ -344,6 +386,14 @@ func _work(member: Member, delta: float) -> void:
 		member.done = 0.0
 	if task.is_empty():
 		return
+	if task.begins_with("lock"):
+		member.done += delta / float(_locks["cut_seconds"])
+		if member.done >= 1.0:
+			member.task = ""
+			member.done = 0.0
+			_unlock_room(level.doors[int(task.trim_prefix("lock"))].room)
+			_send_notice("The lock is cut", member)
+		return
 	var is_job: bool = Jobs.data()["jobs"].has(task)
 	var seconds := float(Jobs.spec(task)["seconds"] if is_job else _loot["search_seconds"])
 	member.done += delta / (seconds * member.body.factor(Jobs.spec(task).get("time_trait", "") if is_job else "search_time"))
@@ -362,7 +412,12 @@ func _work(member: Member, delta: float) -> void:
 ## A job, the number of a search spot, or "".
 func _find_task(member: Member) -> String:
 	var body := member.body
-	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or member.helping != null or body.find_target() != null:
+	if tick - member.used_at > USE_GRACE or body.mode != Player.Mode.UP or member.helping != null:
+		return ""
+	var target := body.find_target()
+	if target is Door and target.is_locked and body.find_tool("cutters") != null:
+		return "lock%d" % target.net_id
+	if target != null:
 		return ""
 	var job := Jobs.at(level.find_job(body.global_position), game.state, body.traits)
 	if not job.is_empty():
@@ -829,6 +884,7 @@ func _door_message(door: Door, at_once: bool) -> PackedByteArray:
 	buffer.put_u8(door.net_id)
 	buffer.put_float(door.target)
 	buffer.put_u8(1 if at_once else 0)
+	buffer.put_u8(1 if door.is_locked else 0)
 	return buffer.data_array
 
 
