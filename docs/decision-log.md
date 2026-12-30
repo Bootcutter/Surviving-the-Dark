@@ -53,6 +53,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Characters, events, crises, missions and the starting screen with options and hosting go into the friend's game first; more is decided after that (2026-12-30) | MG-01 to MG-05 in the [backlog](backlog.md). The friend's roles become our characters |
 | The merge happens on a branch of its own, also on the friend's GitHub (2026-12-30) | `merge-surviving-the-dark` |
 | The merged game uses the owner's Midjourney pictures, but not our textures (2026-12-30) | Portraits, menu and item pictures. The friend's models and textures stay |
+| Our town and base become an extra map in the friend's game, made with the friend's models and textures (2026-12-30) | Asked for by the owner, so that our missions have places for boarding up, dropping off and cooking. The friend's maps stay as they are. Chosen by Claude and open to change: the name Bus Depot, that only cooked meals feed people there, 6 s a can, and racks anyone may take from |
 
 ## Open
 
