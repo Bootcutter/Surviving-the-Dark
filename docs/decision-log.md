@@ -23,6 +23,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | The look is dark, serious survival, not cartoonish or humorous (2026-12-29) | Said after seeing WP-37. Dusk, fog, snow, worn surfaces, normal body proportions. Replaces "stylised, low detail" as the direction for WP-24 |
 | The attackers are zombies (2026-12-29) | Made from the same realistic people as the survivors. Replaces the "Infected" placeholder |
 | The base has boarded openings that zombies can break through, and a few sturdy doors that only players can open and nothing can break (2026-12-29) | WP-39. Zombies should not camp the sturdy doors, so players keep a couple of ways out to town. Changes the plan's 6 equal entrances: now 6 boarded openings and 3 sturdy doors |
+| Rough win rate targets for all missions (2026-12-30) | Replace the 50–60% in the plan for co-op matches. No betrayer: easy 70%, hard 40%. With a betrayer, easy: 50% loyal win, 30% betrayer win, 20% full loss. Hard: 30%, 30% and 40%. The owner notes that matches with a betrayer are hard to measure |
 
 | The first playable match is a good base to start evaluating (2026-12-30) | WP-08, WP-09 and WP-39 went into `main` |
 | Supplies must be clearer: shelves instead of the floor, a board with the daily crisis by the crate, and dragging from the inventory into the crate (2026-12-30) | WP-40. Comes before roles (WP-10) |
