@@ -40,6 +40,9 @@ class Slot extends PanelContainer:
 	func show_item(new_item: Item) -> void:
 		item = new_item
 		_label.text = empty_text if item == null else item.label
+		if item != null and item.spoiled:
+			_label.text += "\nsmells off"
+		_label.self_modulate = Color(0.75, 0.85, 0.35) if item != null and item.spoiled else Color.WHITE
 		_label.modulate.a = 0.4 if item == null else 1.0
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if item == null else Control.CURSOR_DRAG
 

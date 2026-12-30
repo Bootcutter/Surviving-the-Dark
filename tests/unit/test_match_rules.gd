@@ -259,3 +259,44 @@ func test_nights_bring_more_of_the_dangerous_kinds() -> void:
 		check(now[0] > before[0] and now[1] >= before[1] and now[1] > 0, "more each night")
 		check(kinds.count("walker") > total / 2, "most are walkers")
 		before = now
+
+
+func test_spoiled_meals() -> void:
+	var rules := _match()
+	var sick: Array[int] = []
+	rules.fell_sick.connect(func(people: int) -> void: sick.append(people))
+	rules.serve(2, 2)
+	var before := rules.history.size()
+	rules._eat()
+	check_equal(sick, [2] as Array[int], "two fall sick")
+	var causes := {}
+	for entry in rules.history.slice(before):
+		causes[entry["cause"]] = entry["times"]
+	check_equal(causes, {"spoiled_food": 2, "unfed": 2}, "and a spoiled meal feeds nobody")
+	rules.serve(4)
+	before = rules.history.size()
+	rules._eat()
+	check_equal(rules.history.size(), before, "the next night is fine")
+
+
+func test_spoiled_food_in_the_crate() -> void:
+	for kind: String in ["food", "fuel"]:
+		var rules := _match()
+		var sick: Array[int] = []
+		rules.fell_sick.connect(func(people: int) -> void: sick.append(people))
+		rules.crisis_needs = {kind: 2} as Dictionary[String, int]
+		rules.put_in_crate(kind)
+		rules.put_in_crate(kind)
+		rules.put_in_crate("food", true)
+		var morale := rules.morale
+		rules._resolve_crisis()
+		check_equal(rules.morale, morale - 12, "it ruins the crate and lowers morale")
+		check_equal(sick.size(), 1 if kind == "food" else 0, "people only eat what was meant as food")
+
+
+func test_the_count_keeps_spoiled_food_apart() -> void:
+	var stock := Stock.new()
+	stock.set_amounts({"food": 3, "spoiled": 2})
+	stock.count()
+	check_equal([stock.counted["food"], stock.counted_spoiled], [3, 2], "five things, three of them food")
+	check(not stock.has_all({"food": 4}), "spoiled food does not reach a goal")

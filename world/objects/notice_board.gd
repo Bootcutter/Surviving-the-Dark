@@ -45,6 +45,8 @@ static func lines_for(what: String, state: Dictionary) -> Array[String]:
 		var stock: Array[String] = ["COUNTED AT DAWN"]
 		for kind: String in state["counted"]:
 			stock.append("%s   %d" % [kind.capitalize(), int(state["counted"][kind])])
+		if int(state.get("counted_spoiled", 0)) > 0:
+			stock.append("Spoiled food   %d" % int(state["counted_spoiled"]))
 		return stock
 	if state["phase"] == "night":
 		return ["TODAY'S CRISIS", "The crate is closed until dawn"]

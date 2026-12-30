@@ -28,6 +28,7 @@ const REASONS := {
 const CAUSES := {
 	"unfed": "people went hungry", "crisis_failed": "crises were not solved",
 	"crisis_solved": "crises were solved", "death": "people died",
+	"spoiled_food": "spoiled food was served",
 }
 
 var inventory: InventoryScreen

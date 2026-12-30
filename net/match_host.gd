@@ -34,6 +34,7 @@ func start(random_seed: int) -> void:
 	server.place_supplies(rules.scaling, rules.start_stock())
 	rules.phase_started.connect(_on_phase_started)
 	rules.crisis_resolved.connect(_on_crisis_resolved)
+	rules.fell_sick.connect(_on_fell_sick)
 	rules.morale_changed.connect(func(_value: int, _cause: String) -> void: tell_all())
 	rules.ended.connect(func(_won: bool, _reason: String) -> void: tell_all())
 	rules.stock.set_amounts(server.level.supplies_in_stockroom())
@@ -92,9 +93,9 @@ func finish_job(job: String, member: GameServer.Member) -> String:
 			var meals := 0
 			while item != null:
 				meals += item.amount
+				rules.serve(0 if item.spoiled else item.amount, item.amount if item.spoiled else 0)
 				body.use_up(item)
 				item = body.find_supply(["food"])
-			rules.serve(meals)
 			told = "Cooked %d meals" % meals
 		"JobRefuel":
 			rules.refuel(item.amount)
@@ -111,14 +112,14 @@ func finish_job(job: String, member: GameServer.Member) -> String:
 ## The crate takes anything, also what is no use to it.
 func put_in_crate(item: Item, body: Player) -> void:
 	for i in item.amount:
-		rules.put_in_crate(item.gives)
+		rules.put_in_crate(item.gives, item.spoiled)
 	_crated += item.amount
 	body.use_up(item)
 	tell_all()
 
 
 ## Everything that everyone may know. Never put the true stock in here, or what
-## is in the crate: only how much.
+## is in the crate: only how much. Nor that some of the meals are spoiled.
 func tell_all() -> void:
 	if rules == null:
 		return
@@ -127,7 +128,7 @@ func tell_all() -> void:
 		"day": rules.day, "days": rules.days(), "phase": MatchRules.PHASE_NAMES[rules.phase],
 		"left": rules.phase_left / speed, "length": rules.phase_length() / speed,
 		"morale": rules.morale, "power": rules.is_powered(), "power_days": rules.power_days, "heat": rules.is_heated(),
-		"meals": rules.meals, "mouths": rules.mouths, "counted": rules.stock.counted,
+		"meals": rules.meals + rules.spoiled_meals, "mouths": rules.mouths, "counted": rules.stock.counted, "counted_spoiled": rules.stock.counted_spoiled,
 		"goal": rules.goal["title"], "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
 		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated,
 	}
@@ -156,6 +157,17 @@ func _on_crisis_resolved(_id: String, solved: bool, bad_items: int) -> void:
 	if bad_items > 0:
 		text += ". Something harmful was in the crate"
 	server.tell_everyone(text)
+
+
+## Whoever is unlucky. Nobody dies of it, but they start the day weak.
+func _on_fell_sick(people: int) -> void:
+	var up: Array = server.members.values().filter(func(member: GameServer.Member) -> bool: return member.body.mode == Player.Mode.UP)
+	var loss := float(_effects["bad_meal"]["health"])
+	server.tell_everyone("Spoiled food made %d of us sick" % people)
+	for i in mini(people, up.size()):
+		var member: GameServer.Member = up.pop_at(_random.randi_range(0, up.size() - 1))
+		member.body.health = maxf(member.body.health - loss, 1.0)
+		server.tell("You ate spoiled food and feel sick", member)
 
 
 func _apply_effects() -> void:

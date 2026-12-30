@@ -349,3 +349,36 @@ func test_a_shelf_can_hold_enough_for_ten() -> void:
 		item.free()
 	rack.free()
 	await wait_ticks(1)
+
+
+func test_only_the_holder_can_tell_that_food_is_spoiled() -> void:
+	await _start(2)
+	rig.server.start_match()
+	_clear_attackers()
+	await wait_ticks(20)
+	var foods := rig.server.level.items.filter(func(item: Item) -> bool: return item.gives == "food")
+	var share := foods.filter(func(item: Item) -> bool: return item.spoiled).size() / float(foods.size())
+	check(share > 0.02 and share < 0.45, "some of the food is spoiled, %f" % share)
+	var tin := _give(0, "food")
+	tin.spoiled = true
+	_member(0).body.inventory_changed.emit()
+	await wait_ticks(20)
+	check(rig.clients[0].level.items[tin.net_id].spoiled, "the holder can tell")
+	rig.messages.clear()
+	_member(0).body.drop(tin)
+	await wait_ticks(20)
+	for client in rig.clients:
+		check(client.level.items.all(func(item: Item) -> bool: return not item.spoiled), "nobody can tell from outside")
+	_member(0).body.take(tin)
+	await _work(0, "JobCook", 20.0)
+	check_equal(int(rig.clients[1].match_state["meals"]), 1, "it looks like any meal")
+	for entry: Array in rig.messages:
+		if entry[1][0] == Wire.MATCH:
+			check_equal(int(JSON.parse_string(Wire.open(entry[1]).get_utf8_string())["counted_spoiled"]), 0, "no hint in what everyone is told")
+	game.rules.crisis_needs.clear()
+	_member(0).body.health = 100.0
+	_member(1).body.health = 100.0
+	for i in 4:
+		game.rules.advance(game.rules.phase_left)
+	check_equal(_member(0).body.health + _member(1).body.health, 170.0, "one of them is sick at dawn")
+	await _stop()

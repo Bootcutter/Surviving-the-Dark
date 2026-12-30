@@ -14,6 +14,9 @@ enum Place { WORLD, HELD, HIDDEN }
 @export var gives := ""  ## The kind of supply this counts as in the stockroom
 @export var amount := 1
 
+## Secret: clients are only told this about things they have themselves.
+var spoiled := false
+
 
 ## False on clients, where the host decides where items are.
 var simulated := true

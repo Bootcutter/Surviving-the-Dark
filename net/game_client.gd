@@ -363,12 +363,19 @@ func _read_item(buffer: StreamPeerBuffer) -> void:
 
 
 func _read_inventory(buffer: StreamPeerBuffer) -> void:
+	for item in body.belongings():
+		item.spoiled = false  # Nobody can tell once it is out of their hands
 	var carried := buffer.get_u16()
+	var is_spoiled := buffer.get_u8() == 1
 	body.carried = level.items[carried] if carried < level.items.size() else null
+	if body.carried != null:
+		body.carried.spoiled = is_spoiled
 	body.pockets.clear()
 	for i in buffer.get_u8():
 		var id := buffer.get_u16()
+		is_spoiled = buffer.get_u8() == 1
 		if id < level.items.size():
+			level.items[id].spoiled = is_spoiled
 			body.pockets.append(level.items[id])
 
 

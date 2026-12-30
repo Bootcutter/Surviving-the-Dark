@@ -230,6 +230,8 @@ func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
 		for i: int in stock[kind]:
 			all.append([small, -1])
 	all.shuffle()
+	var luck := RandomNumberGenerator.new()
+	luck.seed = supply_seed * 31 + 7 if supply_seed != 0 else randi()
 	var first := level.items.size()
 	for entry: Array in all:
 		_supplies.append(entry[0])
@@ -242,6 +244,7 @@ func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
 		if all[i][1] >= 0:
 			_finds[all[i][1]].append(item.net_id)
 			_unseen[item.net_id] = true
+			item.spoiled = item.gives == "food" and luck.randf() < float(_loot["spoiled_share"])
 		else:
 			_shelve(item)
 			_on_item_changed(item)
@@ -654,6 +657,10 @@ func send_match_state() -> void:
 	_send_to_all(_match_message())
 
 
+func tell(text: String, member: Member) -> void:
+	_send_notice(text, member)
+
+
 func tell_everyone(text: String) -> void:
 	for member: Member in members.values():
 		_send_notice(text, member)
@@ -687,9 +694,11 @@ func _on_boards_changed(boards: Boards) -> void:
 func _send_inventory(member: Member) -> void:
 	var buffer := Wire.start(Wire.INVENTORY)
 	buffer.put_u16(member.body.carried.net_id if member.body.carried != null else Wire.NO_ITEM)
+	buffer.put_u8(1 if member.body.carried != null and member.body.carried.spoiled else 0)
 	buffer.put_u8(member.body.pockets.size())
 	for item in member.body.pockets:
 		buffer.put_u16(item.net_id)
+		buffer.put_u8(1 if item.spoiled else 0)
 	_transport.send(member.peer, buffer.data_array, true)
 
 

@@ -10,6 +10,7 @@ signal crisis_announced(id: String, needs: Dictionary)
 signal crisis_resolved(id: String, solved: bool, bad_items: int)
 signal morale_changed(value: int, cause: String)
 signal ended(won: bool, reason: String)
+signal fell_sick(people: int)
 
 enum Phase { DAWN, DAY, DUSK, NIGHT }
 
@@ -24,6 +25,7 @@ var morale := 0
 var noise := 0
 var mouths := 0  ## Everyone who eats tonight: players and guests
 var meals := 0
+var spoiled_meals := 0  ## Secret until they are eaten
 var power_days := 0  ## Days the generator still runs, today included
 
 var goal: Dictionary = {}
@@ -168,8 +170,9 @@ func cook(food: int) -> bool:
 
 
 ## Meals made from food that someone carried to the kitchen.
-func serve(number: int) -> void:
+func serve(number: int, spoiled := 0) -> void:
 	meals += number
+	spoiled_meals += spoiled
 
 
 # Heat
@@ -273,6 +276,12 @@ func _eat() -> void:
 	var wanted := mouths * int(_rules["food_per_mouth"])
 	var missing := maxi(wanted - meals, 0)
 	meals = maxi(meals - wanted, 0)
+	# Spoiled meals feed nobody, and whoever gets one falls sick.
+	var sick := mini(spoiled_meals, mouths)
+	spoiled_meals = 0
+	if sick > 0:
+		fell_sick.emit(sick)
+		change_morale("spoiled_food", sick)
 	change_morale("unfed", ceili(missing / float(_rules["food_per_mouth"])))
 
 
@@ -301,6 +310,10 @@ func _resolve_crisis() -> void:
 	if not solved:
 		effects.append(_crises[crisis_id]["if_failed"])
 	crisis_resolved.emit(crisis_id, solved, _bad_items)
+	if _bad_items > 0:
+		if crisis_needs.has("food"):
+			fell_sick.emit(mini(_bad_items, mouths))
+		change_morale("spoiled_food")
 	change_morale("crisis_solved" if solved else "crisis_failed")
 
 

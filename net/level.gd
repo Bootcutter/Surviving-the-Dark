@@ -70,13 +70,15 @@ func find_job(place: Vector3) -> String:
 	return best
 
 
-## What lies in the stockroom right now. Only the host may use this between counts.
+## What lies in the stockroom right now. Spoiled food counts as "spoiled", not
+## as food. Only the host may use this between counts.
 func supplies_in_stockroom() -> Dictionary[String, int]:
 	var result: Dictionary[String, int] = {}
 	for item in items:
 		var spot := Vector2(item.global_position.x, item.global_position.z)
 		if item.place == Item.Place.WORLD and not item.gives.is_empty() and stockroom.has_point(spot):
-			result[item.gives] = result.get(item.gives, 0) + item.amount
+			var kind := "spoiled" if item.spoiled else item.gives
+			result[kind] = result.get(kind, 0) + item.amount
 	return result
 
 
