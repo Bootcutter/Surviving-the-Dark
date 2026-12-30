@@ -24,6 +24,8 @@ The 10 player characters, for WP-10 (skills), WP-11 (secret abilities) and WP-26
 
 The vagabond's secret ability is **One of us** (O): zombies don't attack them. Its limits, and the clue it leaves, are in suggestion 39 of the [review of the rules](https://claude.ai/artifact/18jbBgHzjnCRjqhKnFpBBz), not agreed. It belongs to WP-11.
 
+The owner wants an ability for each character. Suggestion 40 of the [review of the rules](https://claude.ai/artifact/18jbBgHzjnCRjqhKnFpBBz) has the full table, with one for the firefighter, limits on the strongest ones and a building order; the details are not agreed.
+
 ## Notes
 
 - A secret ability works only if that player is the betrayer, a couple of times in a match, and looks like the character's normal work. Only the host and that player may ever know that it exists or was used.
