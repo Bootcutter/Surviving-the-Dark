@@ -22,21 +22,21 @@
     "night": ["JobSleep", "JobSleep", "JobLocker1", "JobLocker7"]
   },
   "people": [
-    {"name":"Oda Brandt","work":"Baker","remark":"I still wake at three. There is nothing to bake.","body":"vest","coat":[0.3,0.24,0.18]},
-    {"name":"Leif Tanner","work":"Railwayman","remark":"The last train was on time. I remember that.","body":"cap","coat":[0.2,0.24,0.28]},
+    {"name":"Oda Brandt","work":"Baker","remark":"I still wake at three. There is nothing to bake.","body":"jacket","coat":[0.3,0.24,0.18]},
+    {"name":"Leif Tanner","work":"Railwayman","remark":"The last train was on time. I remember that.","body":"vest","coat":[0.2,0.24,0.28]},
     {"name":"Mina Korhal","work":"Seamstress","remark":"Give me the coat. No, take it off first.","body":"jacket","coat":[0.32,0.2,0.18]},
-    {"name":"Gustav Rehn","work":"Retired surveyor","remark":"This building leans. It has always leaned. It will be fine.","body":"vest","coat":[0.22,0.24,0.18]},
-    {"name":"Paula Winther","work":"Bus driver","remark":"I had nine passengers. I know where I let off every one.","body":"cap","coat":[0.18,0.2,0.3]},
-    {"name":"Ansgar Boll","work":"Farmer","remark":"I opened the barn doors before I left. That was all I could do.","body":"jacket","coat":[0.3,0.27,0.2]},
-    {"name":"Tilde Marsh","work":"Hairdresser","remark":"People still sit down and tell me things.","body":"vest","coat":[0.33,0.24,0.26]},
+    {"name":"Gustav Rehn","work":"Retired surveyor","remark":"This building leans. It has always leaned. It will be fine.","body":"cap","coat":[0.22,0.24,0.18]},
+    {"name":"Paula Winther","work":"Bus driver","remark":"I had nine passengers. I know where I let off every one.","body":"jacket","coat":[0.18,0.2,0.3]},
+    {"name":"Ansgar Boll","work":"Farmer","remark":"I opened the barn doors before I left. That was all I could do.","body":"vest","coat":[0.3,0.27,0.2]},
+    {"name":"Tilde Marsh","work":"Hairdresser","remark":"People still sit down and tell me things.","body":"jacket","coat":[0.33,0.24,0.26]},
     {"name":"Ivo Lindqvist","work":"Night watchman","remark":"I was never frightened of the dark. I was paid not to be.","body":"cap","coat":[0.14,0.15,0.18]},
     {"name":"Signe Hollis","work":"Postwoman","remark":"I have fourteen letters left. The streets are there. The people are not.","body":"jacket","coat":[0.3,0.24,0.18]},
     {"name":"Rafael Stern","work":"Piano tuner","remark":"Listen. No, now it has stopped.","body":"vest","coat":[0.2,0.24,0.28]},
-    {"name":"Berit Aune","work":"Midwife","remark":"I have seen worse nights. Not many.","body":"cap","coat":[0.32,0.2,0.18]},
-    {"name":"Karl-Otto Fenn","work":"Butcher","remark":"Do not ask me what I would do. You know what I would do.","body":"jacket","coat":[0.22,0.24,0.18]},
-    {"name":"Nadja Ravn","work":"Student","remark":"I had an exam on the day it started. I was so worried about it.","body":"vest","coat":[0.18,0.2,0.3]},
-    {"name":"Hugo Sellin","work":"Caretaker","remark":"I have keys to every house in this town. It feels wrong to have them.","body":"cap","coat":[0.3,0.27,0.2]},
+    {"name":"Berit Aune","work":"Midwife","remark":"I have seen worse nights. Not many.","body":"jacket","coat":[0.32,0.2,0.18]},
+    {"name":"Karl-Otto Fenn","work":"Butcher","remark":"Do not ask me what I would do. You know what I would do.","body":"cap","coat":[0.22,0.24,0.18]},
+    {"name":"Nadja Ravn","work":"Student","remark":"I had an exam on the day it started. I was so worried about it.","body":"jacket","coat":[0.18,0.2,0.3]},
+    {"name":"Hugo Sellin","work":"Caretaker","remark":"I have keys to every house in this town. It feels wrong to have them.","body":"vest","coat":[0.3,0.27,0.2]},
     {"name":"Yrsa Falk","work":"Fisherwoman","remark":"The ice is singing. That means it is getting thicker.","body":"jacket","coat":[0.33,0.24,0.26]},
-    {"name":"Edvin Kroll","work":"Bank clerk","remark":"I counted other people's money for thirty years. Now I count tins.","body":"vest","coat":[0.14,0.15,0.18]}
+    {"name":"Edvin Kroll","work":"Bank clerk","remark":"I counted other people's money for thirty years. Now I count tins.","body":"cap","coat":[0.14,0.15,0.18]}
   ]
 }

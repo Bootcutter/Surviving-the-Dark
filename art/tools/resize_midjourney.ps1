@@ -4,13 +4,15 @@
 # Run from the project folder: pwsh ./art/tools/resize_midjourney.ps1 <folder with the originals>
 param([Parameter(Mandatory)] [string] $Source)
 Add-Type -AssemblyName System.Drawing
+# Pictures of things that are not in the game yet. Take a name out when it is built.
+$later = 'book', 'baseball_bat', 'guitar', 'batteries', 'padlock', 'knitted_cap', 'bolt_cutters', 'binoculars', 'alarm_clock', 'diary_page', 'torch', 'backpack'
 $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $quality = New-Object Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long] 88)
 # Where they are in the small copies: left, top, right, bottom
 $crosses = @{ medicine = 85, 120, 130, 175; nurse = 356, 349, 384, 384; mechanic = 356, 349, 384, 384 }
 foreach ($folder in 'items', 'screens', 'characters', 'cards') {
-    foreach ($file in Get-ChildItem (Join-Path $Source $folder) -Filter *.png | Where-Object BaseName -ne 'book') {
+    foreach ($file in Get-ChildItem (Join-Path $Source $folder) -Filter *.png | Where-Object BaseName -notin $later) {
         $from = [Drawing.Image]::FromFile($file.FullName)
         $width = switch ($folder) { 'items' { 256 } 'screens' { $from.Width } default { 448 } }
         $height = [int] ($from.Height * $width / $from.Width)

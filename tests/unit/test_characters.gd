@@ -40,7 +40,7 @@ func test_every_card_is_complete() -> void:
 	check(Characters.ids().size() >= Wire.MAX_PLAYERS, "enough for a full game")
 	for id: String in Characters.ids():
 		var spec := Characters.spec(id)
-		check(id in ["firefighter", "vagabond"] or ResourceLoader.exists("res://art/midjourney/characters/%s.jpg" % id), "%s has a portrait" % id)  # Those two are not painted yet
+		check(ResourceLoader.exists("res://art/midjourney/characters/%s.jpg" % id), "%s has a portrait" % id)
 		check(not (spec["strength"] + spec["later"]).is_empty(), "%s can do something" % id)
 		check(spec["body"] in Person.KINDS, "%s has a body" % id)
 		check_equal(spec["strength"].is_empty() and spec["weakness"].is_empty(), spec["traits"].is_empty(), "the card of %s says what it does" % id)

@@ -4,7 +4,7 @@
 
 **Depends on:** WP-48. **Milestone:** M2. **Size:** M.
 
-**Out of scope:** the 10 further character ideas, portraits for the two new ones, unlocks.
+**Out of scope:** the 10 further character ideas, unlocks.
 
 **Acceptance criteria:**
 
