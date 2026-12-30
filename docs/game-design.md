@@ -29,7 +29,7 @@ Not a copy of any board game: rules, names, texts and art are our own.
 | Map | `maps/tools/small_town_layout.js` | The layout as numbers. The rules only need named spots, listed below |
 | Tests | `tests/unit/` | Those for `rules/` move with them |
 
-Made with Godot 4.8 stable, GDScript, the built-in physics and ENet networking. **Not known yet about the other project:** its Godot version, GDScript or C#, whether it has multiplayer, and who decides what happens in it (see "Who decides" below). That last one matters most.
+Made with Godot 4.8 stable, GDScript, the built-in physics and ENet networking. **The other project** also uses Godot 4.8 and GDScript. It has multiplayer for up to 8 players, with Godot's own remote calls (RPCs) over ENet, where we send our own messages and support 10. Its host decides everything except movement, which each player's computer reports; ours decides movement too (see "Who decides" below). Both projects have classes named `MatchRules`, `Game` and `Player`, so those must be renamed in one of them before the code can meet.
 
 **Named spots the rules need in a map:** `JobBell`, `JobCook`, `JobRefuel`, `JobTreat`, `JobCrate`, `JobRadio`, search spots for each place in town (`SearchMarket0` and so on), spots where zombies wait (`Lurk…`), boarded openings with a spot just inside, a stockroom area, and a base area that can be heated.
 
