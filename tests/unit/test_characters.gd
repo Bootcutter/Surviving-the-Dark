@@ -163,7 +163,7 @@ func test_the_cook() -> void:
 	_be(0, "cook")
 	await _begin()
 	await wait_ticks(5)
-	check_equal(game.rules.mouths, 3, "the cook eats for two")
+	check_equal(game.rules.mouths, 3 + game.rules.people_alive, "the cook eats for two")
 	var made := 0
 	for i in 40:
 		game._extra_meals = 0

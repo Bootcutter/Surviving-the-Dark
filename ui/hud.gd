@@ -22,13 +22,14 @@ const HINTS := {
 	"dusk": "Get back inside and fill the crate", "night": "They are coming. Hold the openings",
 }
 const REASONS := {
+	"flock": "Too many of the people who trusted you are dead.",
 	"goal": "You did what you set out to do.", "time": "The last night passed, but the goal was not met.",
 	"collapse": "Nobody believed in this place any more.", "nobody_left": "Nobody was left alive.",
 }
 const CAUSES := {
 	"unfed": "people went hungry", "crisis_failed": "crises were not solved",
 	"crisis_solved": "crises were solved", "death": "people died",
-	"spoiled_food": "spoiled food was served", "gathering": "people were gathered",
+	"npc_death": "people who lived here died", "spoiled_food": "spoiled food was served", "gathering": "people were gathered",
 }
 
 const RESULTS := {
@@ -272,6 +273,8 @@ func _secrets_told(state: Dictionary) -> String:
 
 
 func _progress(state: Dictionary) -> String:
+	if state["goal_type"] == "flock":
+		return "%d of them alive, and %d must be after the last night" % [int(state["people"]), int(state["people_needed"])]
 	if state["goal_type"] == "stockpile":
 		return "have %s on the shelves at dawn, after night %d or later" % [NoticeBoard.amounts(state["goal_needs"]), int(state["earliest_night"])]
 	var parts: Array[String] = []

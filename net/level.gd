@@ -16,6 +16,7 @@ var boards: Array[Boards] = []
 var racks: Array[Rack] = []
 var notice_boards: Array[NoticeBoard] = []
 var searches: Array[SearchSpot] = []
+var marks: Dictionary[String, Vector3] = {}  ## Every named spot in the base
 var jobs: Dictionary[String, Vector3] = {}
 var lurk_spots: Array[Vector3] = []
 var hideouts: Dictionary[String, Vector3] = {}
@@ -90,6 +91,8 @@ func supplies_in_stockroom() -> Dictionary[String, int]:
 
 
 func _collect(node: Node) -> void:
+	if node is Marker3D and node.name.begins_with("Job"):
+		marks[str(node.name)] = node.position
 	if node is Item:
 		node.net_id = items.size()
 		items.append(node)

@@ -146,7 +146,7 @@ func test_people_can_walk_to_every_hiding_place() -> void:
 	var map := rig.server.level.root.get_world_3d().navigation_map
 	for name in rig.server.level.hideouts:
 		var at := rig.server.level.hideouts[name]
-		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0.05, 16), at, true)
+		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0.05, 16), at, true, 3)
 		check(path.size() > 1 and path[-1].distance_to(at) < 1.0, "%s can be reached" % name)
 		check(Secrets.data()["hideouts"].has(name), "%s has a description" % name)
 	await _stop()

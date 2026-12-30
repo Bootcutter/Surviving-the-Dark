@@ -56,6 +56,7 @@ func _give(number: int, kind: String, large := false) -> Item:
 
 func test_the_bell_starts_the_match() -> void:
 	await _start(2)
+	game.set_mission("radio_mast")
 	check(not rig.clients[1].match_state["running"], "nothing runs before the bell")
 	check(rig.server.level.supplies_in_stockroom().is_empty(), "nor is there any stock")
 	await _work(0, "JobBell", 2.0)
@@ -64,8 +65,8 @@ func test_the_bell_starts_the_match() -> void:
 		check(client.match_state["running"], "everyone knows")
 		check_equal(client.match_state["phase"], "dawn", "it is dawn")
 		check_equal(client.level.items.size(), rig.server.level.items.size(), "the same supplies exist")
-	check_equal(rig.server.level.supplies_in_stockroom(), {"food": 3, "fuel": 2, "medicine": 1, "parts": 2} as Dictionary[String, int], "stock for two")
-	check_equal(int(rig.clients[0].match_state["counted"]["food"]), 3, "and counted")
+	check_equal(rig.server.level.supplies_in_stockroom(), {"food": 7, "fuel": 2, "medicine": 1, "parts": 2} as Dictionary[String, int], "stock for two, and food for the two who live here")
+	check_equal(int(rig.clients[0].match_state["counted"]["food"]), 7, "and counted")
 	rig.add_client(ScriptedInput.new())
 	await wait_ticks(60)
 	check(rig.clients[2].match_state["running"], "a late joiner knows")
@@ -190,6 +191,7 @@ func _skip_to(phase: MatchRules.Phase) -> void:
 func test_a_night_brings_every_attacker_in_waves() -> void:
 	for players: int in {4: 15, 7: 27, 10: 38}:
 		await _start(players)
+		game.set_mission("radio_mast")  # The flock could be lost before the night is over
 		rig.server.start_match()
 		await _skip_to(MatchRules.Phase.DUSK)
 		game.rules._crate.assign(game.rules.crisis_needs)
@@ -383,7 +385,10 @@ func test_only_the_holder_can_tell_that_food_is_spoiled() -> void:
 	_member(1).body.health = 100.0
 	for i in 4:
 		game.rules.advance(game.rules.phase_left)
-	check_equal(_member(0).body.health + _member(1).body.health, 170.0, "one of them is sick at dawn")
+	var total := _member(0).body.health + _member(1).body.health
+	for npc in game.people.npcs:
+		total += npc.health
+	check_equal(total, 170.0 + 60.0 * game.people.npcs.size(), "one of those who eat is sick at dawn")
 	await _stop()
 
 

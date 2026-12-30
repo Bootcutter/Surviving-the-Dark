@@ -6,7 +6,7 @@ const TO_NIGHT := 570.0
 
 
 func _match(players := 4, goal := "stockpile", random_seed := 1) -> MatchRules:
-	var rules := MatchRules.new(players, goal, random_seed)
+	var rules := MatchRules.new(players, goal, random_seed, 0)
 	rules.start()
 	return rules
 
@@ -31,7 +31,7 @@ func _good_days(rules: MatchRules, count: int) -> void:
 
 
 func test_a_day_has_four_phases() -> void:
-	var rules := MatchRules.new(4, "stockpile", 1)
+	var rules := MatchRules.new(4, "stockpile", 1, 0)
 	var seen: Array = []
 	rules.phase_started.connect(func(phase: int, day: int) -> void: seen.append([phase, day]))
 	rules.start()
@@ -114,7 +114,7 @@ func test_a_bad_item_ruins_a_good_one() -> void:
 
 func test_crises_do_not_repeat() -> void:
 	for random_seed in 10:
-		var rules := MatchRules.new(4, "stockpile", random_seed)
+		var rules := MatchRules.new(4, "stockpile", random_seed, 0)
 		var seen := {}
 		rules.crisis_announced.connect(func(id: String, _needs: Dictionary) -> void: seen[id] = true)
 		rules.start()
@@ -248,7 +248,7 @@ func test_every_crisis_and_goal_is_usable() -> void:
 			check(kind in Stock.KINDS, "%s needs %s" % [id, kind])
 	for id: String in MatchRules.load_data("group_goals"):
 		check("{" not in MatchRules.describe_goal(id, 7)["to_win"], "every number of %s is filled in" % id)
-		check(MatchRules.new(4, id, 1).goal["type"] in ["deliver", "stockpile", "shelter"], id)
+		check(MatchRules.new(4, id, 1).goal["type"] in ["deliver", "stockpile", "shelter", "flock"], id)
 
 
 func test_nights_bring_more_of_the_dangerous_kinds() -> void:

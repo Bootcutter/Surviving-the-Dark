@@ -2,6 +2,7 @@
   "radio_mast": {
     "title": "A Voice in the Static",
     "type": "deliver",
+    "people": 2,
     "needs": {
       "parts": 12
     },
@@ -13,6 +14,7 @@
   "stockpile": {
     "title": "The Long Count",
     "type": "stockpile",
+    "people": 2,
     "needs": {
       "food": 14,
       "fuel": 8
@@ -22,6 +24,17 @@
     "won": "The sums are done again, and this time they work.",
     "lost": "The door with the sums on it was burnt for heat.",
     "to_win": "Have {food} food and {fuel} fuel on the shelves at dawn, after night {earliest_night} or later."
+  },
+  "flock": {
+    "title": "The Flock",
+    "type": "flock",
+    "people": 8,
+    "fewest_people": 4,
+    "must_live_share": 0.75,
+    "story": "They came along the railway in the night, holding on to a rope so that nobody would get lost. There were more of them when they set out. Now they sit along our walls and do not ask for anything, and that is worse than if they did.",
+    "won": "The rope is still hanging by the door. Nobody has asked for it back.",
+    "lost": "In the morning the hall was quiet, and there was plenty of room.",
+    "to_win": "At least {must_live} of the {people} people here must still be alive after night {days}."
   },
   "shelter": {
     "title": "Room for Five",

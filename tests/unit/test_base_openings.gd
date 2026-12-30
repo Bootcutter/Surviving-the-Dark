@@ -3,7 +3,7 @@ extends "res://tests/support/town_case.gd"
 
 
 func _path(from: Vector3, to: Vector3) -> PackedVector3Array:
-	return NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, from, to, true)
+	return NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, from, to, true, 3)
 
 
 func _sturdy() -> Array[Door]:

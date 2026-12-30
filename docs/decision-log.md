@@ -46,6 +46,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | This version is a prototype. Its design will probably move to a friend's Godot project, which is further along on engine, textures and animation (2026-12-30) | [game-design.md](game-design.md) records every mechanic, how it is built and why. Art, animation and engine work waits |
 | Pistols are an item. The police officer starts with one and a few shots, instead of extra weapon damage (2026-12-30) | WP-50. The owner worded the change to the officer as "maybe" |
 | More characters: a tough firefighter and a vagabond who resists the cold (2026-12-30) | WP-50. Their weaknesses are not decided |
+| New items to find: backpack, bolt cutters, binoculars, alarm clock, guitar, padlock, diary page, torch, batteries, baseball bat, knitted cap, ammunition. Locked doors that can be broken, slowly and loudly. Some insides are dark by day (2026-12-30) | WP-51 to WP-54 |
 | The host chooses how characters are given out: open pick, 1 of 3 cards, or fully random (2026-12-30) | WP-50 |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 

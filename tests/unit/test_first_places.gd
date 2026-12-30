@@ -62,6 +62,6 @@ func test_every_spot_is_free_and_can_be_reached() -> void:
 	var spots := _marks("Search") + _marks("Lurk") + _marks("Shelter")
 	for spot in spots:
 		check(_is_free(spot + Vector3.UP * 0.5), "%v is not inside something" % spot)
-		var path := NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, gate, spot, true)
+		var path := NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, gate, spot, true, 3)
 		check(not path.is_empty() and path[-1].distance_to(spot) < 0.7, "%v can be reached" % spot)
 	await _close()

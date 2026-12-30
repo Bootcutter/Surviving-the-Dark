@@ -40,7 +40,7 @@ func _marks(prefix: String) -> Array[Vector3]:
 
 
 func _route(from: Vector3, to: Vector3) -> float:
-	var path := NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, from, to, true)
+	var path := NavigationServer3D.map_get_path(world.find_world_3d().navigation_map, from, to, true, 3)
 	if path.is_empty() or path[-1].distance_to(to) > 1.5:
 		return INF
 	var length := 0.0

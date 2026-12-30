@@ -275,12 +275,12 @@ func start_match() -> void:
 
 
 ## Hides supplies at the search spots, and puts the first ones in the stockroom.
-func place_supplies(scaling: Scaling, stock: Dictionary) -> void:
+func place_supplies(scaling: Scaling, stock: Dictionary, people := 0) -> void:
 	var specs := MatchRules.load_data("items")
 	var spots := {}
 	for spot in level.searches:
 		spots[spot.place] = spots.get(spot.place, 0) + 1
-	var piles := Loot.deal(_loot, specs, spots, scaling, supply_seed if supply_seed != 0 else randi())
+	var piles := Loot.deal(_loot, specs, spots, scaling, supply_seed if supply_seed != 0 else randi(), {"Market": {"tin": people * int(Npc.data()["town_tins_each"])}})
 	var all: Array = []  # [kind, spot], shuffled so that the order gives nothing away
 	_finds.clear()
 	for i in level.searches.size():
@@ -430,9 +430,10 @@ func _return_player(member: Member) -> void:
 
 
 func _run_attackers(delta: float) -> void:
-	var bodies: Array[Player] = []
+	var bodies: Array = []
 	for member: Member in members.values():
 		bodies.append(member.body)
+	bodies.append_array(game.people.living())
 	var living := 0
 	for attacker in attackers:
 		attacker.tick(tick, delta, bodies, attackers)
@@ -517,6 +518,7 @@ func _link_boards(boards: Boards) -> void:
 	for i in lanes:
 		var x := ((i + 0.5) / lanes - 0.5) * (boards.size.x - 0.6)
 		var link := _add_link(boards, Vector3(x, 0.05, -LINK_REACH), Vector3(x, 0.05, LINK_REACH))
+		link.navigation_layers = 2  # Only zombies go through
 		link.enter_cost = 0.0 if boards.is_broken else BOARDS_DETOUR
 		boards.changed.connect(func() -> void: link.enter_cost = 0.0 if boards.is_broken else BOARDS_DETOUR)
 
@@ -525,6 +527,7 @@ func _link_boards(boards: Boards) -> void:
 func _link_door(door: Door) -> void:
 	var middle := door.size.z / 2.0
 	var link := _add_link(door, Vector3(-LINK_REACH, 0.05, middle), Vector3(LINK_REACH, 0.05, middle))
+	link.navigation_layers = 2
 	link.enabled = door.is_open
 	door.swung.connect(func() -> void: link.enabled = door.is_open)
 
@@ -777,6 +780,7 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 	for i in level.searches.size():
 		if level.searches[i].searched:
 			_transport.send(peer, _searched_message(i), true)
+	_transport.send(peer, _npcs_message(), true)
 	_deal_cards(member)
 	game.describe_mission()
 	if game.is_running:
@@ -870,6 +874,24 @@ func _searched_message(spot: int) -> PackedByteArray:
 	return buffer.data_array
 
 
+## Who lives in the base. Only what anyone can see: never what they are like.
+func _npcs_message() -> PackedByteArray:
+	var buffer := Wire.start(Wire.NPCS)
+	buffer.put_u8(game.people.npcs.size())
+	for npc in game.people.npcs:
+		buffer.put_u8(npc.number)
+		buffer.put_u8(npc.who)
+	return buffer.data_array
+
+
+func send_npcs() -> void:
+	_send_to_all(_npcs_message())
+
+
+func item_changed(item: Item) -> void:
+	_on_item_changed(item)
+
+
 func _on_item_changed(item: Item) -> void:
 	_item_moved[item.net_id] = tick
 	_item_places[item.net_id] = item.global_transform
@@ -949,6 +971,12 @@ func _send_snapshots() -> void:
 			Wire.put_rough(buffer, attacker.global_position)
 			buffer.put_8(roundi(wrapf(attacker.yaw, -PI, PI) / PI * 127.0))
 			buffer.put_u8(attacker.state | attacker.hurt_count << 3 | attacker.kind << 5)
+		buffer.put_u8(game.people.npcs.size())
+		for npc in game.people.npcs:
+			buffer.put_u8(npc.number)
+			Wire.put_rough(buffer, npc.global_position)
+			buffer.put_8(roundi(wrapf(npc.yaw, -PI, PI) / PI * 127.0))
+			buffer.put_u8(npc.pose | npc.hurt_count << 2)
 		_transport.send(member.peer, buffer.data_array, false)
 
 

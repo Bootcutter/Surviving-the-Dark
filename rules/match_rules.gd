@@ -32,6 +32,8 @@ var goal: Dictionary = {}
 var goal_id := ""
 var goal_needs: Dictionary[String, int] = {}
 var delivered: Dictionary[String, int] = {}
+var people_alive := 0  ## Who lived in the base from the start, players not counted
+var people_needed := 0  ## How many of them the mission must keep alive
 var strangers_sheltered := 0
 var strangers_alive := 0
 
@@ -59,19 +61,21 @@ static func load_data(file: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
 
 
-func _init(players: int, new_goal: String, random_seed: int) -> void:
+func _init(players: int, new_goal: String, random_seed: int, people := -1) -> void:
 	_rules = load_data("match")
 	_crises = load_data("crises")
 	_random.seed = random_seed
 	_players_now = players
-	mouths = players
+	people_alive = people if people >= 0 else people_at_start(new_goal, players)
+	mouths = players + people_alive
 	power_days = int(_rules["start_power_days"])
 	scaling = Scaling.new(_rules, players)
-	stock = Stock.new(scaling.amounts(_rules["start_stock"]))
+	stock = Stock.new(start_stock())
 	morale = int(_rules["morale"]["start"])
 	goal_id = new_goal
 	goal = load_data("group_goals")[new_goal]
 	goal_needs = scaling.amounts(goal.get("needs", {}))
+	people_needed = _must_live(goal, people_alive)
 
 
 ## Call once, after connecting to the signals.
@@ -89,7 +93,9 @@ func advance(seconds: float) -> void:
 
 
 func start_stock() -> Dictionary[String, int]:
-	return scaling.amounts(_rules["start_stock"])
+	var result := scaling.amounts(_rules["start_stock"])
+	result["food"] += people_alive * int(load_data("npcs")["start_food_each"])
+	return result
 
 
 func days() -> int:
@@ -133,8 +139,32 @@ static func describe_goal(id: String, players: int) -> Dictionary:
 	for key: String in spec:
 		if spec[key] is float:
 			numbers[key] = int(spec[key])
+	var people := people_at_start(id, players)
+	numbers["people"] = people
+	numbers["must_live"] = _must_live(spec, people)
 	numbers.merge(Scaling.new(rules, players).amounts(spec.get("needs", {})))
 	return {"title": spec["title"], "story": spec["story"], "to_win": spec["to_win"].format(numbers)}
+
+
+## How many live in the base when a mission begins. Small groups get fewer.
+static func people_at_start(id: String, players: int) -> int:
+	var spec: Dictionary = load_data("group_goals")[id]
+	var most := int(spec.get("people", 0))
+	if not spec.has("fewest_people"):
+		return most
+	return clampi(Scaling.new(load_data("match"), players).amount(most), int(spec["fewest_people"]), most)
+
+
+static func _must_live(spec: Dictionary, people: int) -> int:
+	return ceili(people * float(spec.get("must_live_share", 0.0)))
+
+
+func lose_person() -> void:
+	people_alive -= 1
+	mouths -= 1
+	change_morale("npc_death")
+	if not is_over and people_alive < people_needed:
+		_end(false, "flock")
 
 
 ## Nobody is left alive, so nobody can come back at dawn.
@@ -367,6 +397,8 @@ func _is_goal_met() -> bool:
 			return _nights_to_hold == 0
 		"stockpile":
 			return day >= int(goal.get("earliest_night", 1)) and stock.has_all(goal_needs)
+		"flock":
+			return day >= int(_rules["days"]) and people_alive >= people_needed
 		"shelter":
 			return (
 				day >= int(_rules["days"])

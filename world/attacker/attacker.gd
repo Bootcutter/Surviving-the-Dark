@@ -24,7 +24,7 @@ var spec: Dictionary = {}
 var is_raider := false  ## Came for the base tonight; the others wait in the town
 var boards: Array[Boards] = []  ## Everything in the map it may have to break
 
-var _target: Player = null
+var _target: CharacterBody3D = null  # A player, or someone who lives in the base
 var _prey: Boards = null  # What it is tearing down
 var _drawn := false  # Walking somewhere on purpose, not just about
 var _raiding := false
@@ -194,9 +194,9 @@ func _think(players: Array, others: Array) -> void:
 			_apart += (gap / distance if distance > 0.01 else Vector3.RIGHT.rotated(Vector3.UP, id)) * (0.75 - distance) * 2.0
 	_apart = _apart.limit_length(1.2)
 
-	var best: Player = null
+	var best: CharacterBody3D = null
 	var best_distance: float = spec["sight"]
-	for player: Player in players:
+	for player: CharacterBody3D in players:
 		if player.mode != Player.Mode.UP:
 			continue
 		var distance := global_position.distance_to(player.global_position)
@@ -205,6 +205,8 @@ func _think(players: Array, others: Array) -> void:
 		if distance < best_distance and _notices(player):
 			best = player
 			best_distance = distance
+	if _target != null and not is_instance_valid(_target):
+		_target = null
 	if best != null:
 		_target = best
 		_unseen = 0.0
@@ -225,7 +227,7 @@ func _think(players: Array, others: Array) -> void:
 		_go_to(global_position + Vector3(_random.randf_range(-5, 5), 0.0, _random.randf_range(-5, 5)))
 
 
-func _notices(player: Player) -> bool:
+func _notices(player: CharacterBody3D) -> bool:
 	var distance := global_position.distance_to(player.global_position)
 	if distance > float(spec["notice_without_sight"]) and state == State.WANDER:
 		if not Combat.in_front(global_position, yaw, player.global_position, 100.0):
@@ -244,7 +246,7 @@ func _can_reach_target(extra: float) -> bool:
 
 func _go_to(place: Vector3) -> void:
 	_goal = place
-	_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, place, true)
+	_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, place, true, 3)
 	_path_at = 1
 
 

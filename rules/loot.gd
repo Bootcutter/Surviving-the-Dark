@@ -5,8 +5,9 @@ extends RefCounted
 
 
 ## Takes the number of search spots of each place. Returns, for each place, a
-## list with the kinds of item at each spot. Amounts in the data are for 4 players.
-static func deal(rules: Dictionary, items: Dictionary, spots: Dictionary, scaling: Scaling, random_seed: int) -> Dictionary:
+## list with the kinds of item at each spot. Amounts in the data are for 4
+## players; extra is added to a place as it is.
+static func deal(rules: Dictionary, items: Dictionary, spots: Dictionary, scaling: Scaling, random_seed: int, extra := {}) -> Dictionary:
 	var random := RandomNumberGenerator.new()
 	random.seed = random_seed
 	var most := int(rules["most_per_spot"])
@@ -19,6 +20,9 @@ static func deal(rules: Dictionary, items: Dictionary, spots: Dictionary, scalin
 		var kinds: Array[String] = []
 		for kind: String in rules["places"].get(place, {}):
 			for i in scaling.amount(rules["places"][place][kind]):
+				kinds.append(kind)
+		for kind: String in extra.get(place, {}):
+			for i: int in extra[place][kind]:
 				kinds.append(kind)
 		# Large things first, because a spot holds only one of them.
 		kinds.sort_custom(func(a: String, b: String) -> bool: return items[a]["large"] and not items[b]["large"])

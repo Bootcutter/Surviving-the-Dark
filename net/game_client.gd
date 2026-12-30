@@ -31,6 +31,7 @@ var hand_number := 0  ## Goes up each time there are new cards
 var hint := ""  ## Something that only this player knows
 var secret: Dictionary = {}  ## This player's own secret goal
 var attackers: Dictionary[int, AttackerPuppet] = {}
+var npcs: Dictionary[int, NpcPuppet] = {}
 var look_target: Node = null
 var helpable := ""  ## Name of a downed player close enough to help
 var health := 100
@@ -129,6 +130,14 @@ func _process(delta: float) -> void:
 			attackers.erase(id)
 		else:
 			attackers[id].show_at(view_tick, delta)
+	var looked_at := _find_looked_at()
+	for id: int in npcs.keys():
+		npcs[id].is_looked_at = id == looked_at
+		if not npcs[id].path.is_empty() and _newest_snapshot - npcs[id].last_seen > 30:
+			npcs[id].queue_free()
+			npcs.erase(id)
+		else:
+			npcs[id].show_at(view_tick, delta)
 	if match_state["running"]:
 		_daylight.show_time(match_state["phase"], 1.0 - phase_left / float(match_state["length"]), match_state["power"], delta)
 	_weapon.visible = body.mode == Player.Mode.UP and not body.is_carrying
@@ -145,6 +154,19 @@ func _process(delta: float) -> void:
 			_show_held(item, _item_holders[i])
 	for other: int in puppets:
 		puppets[other].show_coat(coats.get(other))
+
+
+## The person nearest to the middle of the view, or -1.
+func _find_looked_at() -> int:
+	var best := -1
+	var widest := 0.35  # Radians
+	for id: int in npcs:
+		var gap := npcs[id].global_position + Vector3.UP * 1.3 - _camera.global_position
+		var angle := (-_camera.global_basis.z).angle_to(gap)
+		if angle < widest:
+			widest = angle
+			best = id
+	return best
 
 
 func _show_worn(item: Item, holder: int, coats: Dictionary[int, Item]) -> void:
@@ -337,6 +359,13 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 			_read_character(buffer)
 		Wire.HINT:
 			hint = buffer.get_utf8_string()
+		Wire.NPCS:
+			for i in buffer.get_u8():
+				var id := buffer.get_u8()
+				var who := buffer.get_u8()
+				if not npcs.has(id):
+					npcs[id] = NpcPuppet.new(who)
+					add_child(npcs[id])
 		Wire.SECRET:
 			_read_secret(buffer)
 		Wire.SNAPSHOT:
@@ -512,6 +541,14 @@ func _read_snapshot(buffer: StreamPeerBuffer) -> void:
 			add_child(attackers[id])
 		attackers[id].last_seen = tick
 		attackers[id].path.add(tick, Transform3D(turn, place), bits)
+	for i in buffer.get_u8():
+		var id := buffer.get_u8()
+		var place := Wire.get_rough(buffer)
+		var turn := Basis(Vector3.UP, buffer.get_8() / 127.0 * PI)
+		var bits := buffer.get_u8()
+		if npcs.has(id):
+			npcs[id].last_seen = tick
+			npcs[id].path.add(tick, Transform3D(turn, place), bits)
 
 
 func _end(reason: String) -> void:

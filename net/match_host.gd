@@ -10,6 +10,7 @@ var is_running: bool:
 	get:
 		return rules != null and not rules.is_over
 var secrets: SecretKeeper
+var people := NpcKeeper.new(self)  ## Who lives in the base
 var mission := ""  ## The group goal, chosen by the host or drawn
 var state: Dictionary = {"running": false, "over": false}  ## What everyone may know
 
@@ -48,7 +49,7 @@ func describe_mission() -> void:
 func start(random_seed: int) -> void:
 	_random.seed = random_seed
 	rules = MatchRules.new(server.members.size(), mission, random_seed)
-	server.place_supplies(rules.scaling, rules.start_stock())
+	server.place_supplies(rules.scaling, rules.start_stock(), rules.people_alive)
 	rules.phase_started.connect(_on_phase_started)
 	rules.crisis_resolved.connect(_on_crisis_resolved)
 	rules.fell_sick.connect(_on_fell_sick)
@@ -59,6 +60,7 @@ func start(random_seed: int) -> void:
 		member.warmth = _warmth["full"]
 		member.body.health = member.body.combat["player"]["health"]
 	secrets.deal(random_seed)
+	people.start(rules.people_alive, random_seed)
 	rules.start()
 	tell_all()
 
@@ -68,7 +70,7 @@ func tick(delta: float) -> void:
 		return
 	delta *= speed
 	rules.stock.set_amounts(server.level.supplies_in_stockroom())
-	rules.mouths = server.members.size() + rules.strangers_alive
+	rules.mouths = server.members.size() + rules.strangers_alive + rules.people_alive
 	for member: GameServer.Member in server.members.values():
 		rules.mouths += int(member.body.traits.get("extra_mouths", 0))
 	rules.set_players(server.members.size())
@@ -81,6 +83,9 @@ func tick(delta: float) -> void:
 		func(member: GameServer.Member) -> bool: return member.body.mode == Player.Mode.DEAD
 	):
 		rules.wipe_out()
+		return
+	people.tick(delta / speed)
+	if not is_running:
 		return
 	secrets.tick(delta)
 	_send_attackers(delta)
@@ -95,6 +100,11 @@ func seconds_to_dawn() -> float:
 func someone_died() -> void:
 	if is_running:
 		rules.change_morale("death")
+
+
+func npc_died(npc: Npc) -> void:
+	server.tell_everyone("%s is dead" % npc.title())
+	rules.lose_person()
 
 
 ## A shot brings more of them tonight.
@@ -160,7 +170,7 @@ func tell_all() -> void:
 		"left": rules.phase_left / speed, "length": rules.phase_length() / speed,
 		"morale": rules.morale, "power": rules.is_powered(), "power_days": rules.power_days, "heat": rules.is_heated(),
 		"meals": rules.meals + rules.spoiled_meals, "mouths": rules.mouths, "counted": rules.stock.counted, "counted_spoiled": rules.stock.counted_spoiled,
-		"betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(rules.goal_id, rules.scaling.players), "goal": rules.goal["title"], "earliest_night": rules.goal.get("earliest_night", 1), "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
+		"betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(rules.goal_id, rules.scaling.players), "goal": rules.goal["title"], "earliest_night": rules.goal.get("earliest_night", 1), "people": rules.people_alive, "people_needed": rules.people_needed, "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
 		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated, "gathered": _gathered,
 	}
 	if rules.is_over:
@@ -180,6 +190,7 @@ func _on_phase_started(phase: MatchRules.Phase, _day: int) -> void:
 			_incoming.clear()
 			_waves.clear()
 			server.return_the_dead()
+			people.bury()
 			_fill_town()
 		MatchRules.Phase.DUSK:
 			_warn_by_radio(true)
@@ -198,12 +209,17 @@ func _on_crisis_resolved(_id: String, solved: bool, bad_items: int) -> void:
 
 
 ## Whoever is unlucky. Nobody dies of it, but they start the day weak.
-func _on_fell_sick(people: int) -> void:
+func _on_fell_sick(count: int) -> void:
 	var up: Array = server.members.values().filter(func(member: GameServer.Member) -> bool: return member.body.mode == Player.Mode.UP)
+	up += Array(people.living(), TYPE_NIL, &"", null)
 	var loss := float(_effects["bad_meal"]["health"])
-	server.tell_everyone("Spoiled food made %d of us sick" % people)
-	for i in mini(people, up.size()):
-		var member: GameServer.Member = up.pop_at(_random.randi_range(0, up.size() - 1))
+	server.tell_everyone("Spoiled food made %d of us sick" % count)
+	for i in mini(count, up.size()):
+		var one: Variant = up.pop_at(_random.randi_range(0, up.size() - 1))
+		if one is Npc:
+			one.health = maxf(one.health - loss, 1.0)
+			continue
+		var member: GameServer.Member = one
 		member.body.health = maxf(member.body.health - loss, 1.0)
 		server.tell("You ate spoiled food and feel sick", member)
 
@@ -214,6 +230,8 @@ func _apply_effects() -> void:
 		for member: GameServer.Member in server.members.values():
 			if member.body.mode == Player.Mode.UP:
 				member.body.health = maxf(member.body.health - loss, 1.0)
+		for npc in people.living():
+			npc.health = maxf(npc.health - loss, 1.0)
 
 
 # Attackers
@@ -327,19 +345,24 @@ func _update_warmth(member: GameServer.Member, delta: float) -> void:
 
 ## Heals whoever is hurt most beside the sick bay's spot.
 func _treat(by: Player) -> String:
-	var worst: Player = null
+	var worst: CharacterBody3D = null
+	var full: float = by.combat["player"]["health"]
+	var npc_full := float(Npc.data()["health"])
+	for npc in people.living():
+		var is_close := npc.global_position.distance_to(by.global_position) < float(Jobs.data()["treat_reach"])
+		if is_close and npc.health < npc_full and (worst == null or npc.health < worst.health):
+			worst = npc
 	for member: GameServer.Member in server.members.values():
 		var body := member.body
 		var is_close := body.global_position.distance_to(by.global_position) < float(Jobs.data()["treat_reach"])
-		if is_close and body.mode == Player.Mode.UP and (worst == null or body.health < worst.health):
+		if is_close and body.mode == Player.Mode.UP and body.health < full and (worst == null or body.health < worst.health):
 			worst = body
-	var full: float = by.combat["player"]["health"]
-	if worst == null or worst.health >= full:
+	if worst == null:
 		return "Nobody here is hurt"
 	var item := by.find_supply(["medicine"])
 	if item == null:
 		return ""
-	worst.health = full
+	worst.health = npc_full if worst is Npc else full
 	if _random.randf() < float(by.traits.get("saves_medicine_chance", 0.0)):
 		return "The wounds are treated, and there is medicine left"
 	by.use_up(item)

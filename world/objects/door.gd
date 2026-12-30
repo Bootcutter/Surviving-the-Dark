@@ -42,10 +42,35 @@ func prompt(_player: Player) -> String:
 func interact(player: Player) -> void:
 	if is_open:
 		swing_to(0.0)
-		return
+	else:
+		open_from(player.global_position)
+
+
+## Swings it away from someone standing here.
+func open_from(place: Vector3) -> void:
 	var normal := Basis(Vector3.UP, _closed_yaw) * Vector3.RIGHT
-	var side := signf(normal.dot(player.global_position - global_position))
+	var side := signf(normal.dot(place - global_position))
 	swing_to((-side if side != 0.0 else 1.0) * deg_to_rad(open_degrees))
+
+
+## The middle of the doorway, on the ground.
+func middle() -> Vector3:
+	return global_position + Basis(Vector3.UP, _closed_yaw) * Vector3(0.0, 0.0, size.z / 2.0)
+
+
+func is_swinging() -> bool:
+	return _angle != target
+
+
+## True if walking straight from one place to the other passes the doorway.
+func is_between(from: Vector3, to: Vector3) -> bool:
+	var turn := Basis(Vector3.UP, _closed_yaw).inverse()
+	var a := turn * (from - global_position)
+	var b := turn * (to - global_position)
+	if a.x * b.x > 0.0:
+		return false
+	var z := lerpf(a.z, b.z, a.x / (a.x - b.x)) if a.x != b.x else a.z
+	return z > -0.3 and z < size.z + 0.3
 
 
 func swing_to(angle: float, at_once := false) -> void:

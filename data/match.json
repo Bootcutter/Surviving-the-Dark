@@ -18,6 +18,7 @@
     "changes": {
       "unfed": -5,
       "death": -8,
+      "npc_death": -8,
       "spoiled_food": -2,
       "gathering": 1,
       "crisis_failed": -10,

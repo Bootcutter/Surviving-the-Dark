@@ -85,8 +85,9 @@ Made with Godot 4.8 stable, GDScript, the built-in physics and ENet networking. 
 | --- | --- |
 | A Voice in the Static | Bring 12 parts to the radio, then hold one whole night |
 | The Long Count | Have 14 food and 8 fuel on the shelves at dawn, after night 3 or later |
+| The Flock | At least 6 of the 8 people who live here are alive after night 5. A small group starts with 4. The match is lost as soon as too many are dead |
 
-Three more that need NPCs and one with signal fires are written but not built.
+Two more that need NPCs and one with signal fires are written but not built.
 
 **Why:** the owner wanted a chosen or random mission with a story (2026-12-30). The Long Count used to need 20 food and 10 fuel with no earliest night: it could be won after one good day, and hardly at all at the end.
 
@@ -118,7 +119,7 @@ You keep your goal if you die and come back. Everything is told at the end. A pr
 
 ## Morale
 
-**Rule:** starts at 65, ends the match at 0. Hungry person −5, death −8, failed crisis −10, solved crisis +5, sick from spoiled food −2 each, and the priest's gathering +1 for each listener. The end screen lists what changed it most.
+**Rule:** starts at 65, ends the match at 0. Hungry person −5, death of a player −8, death of someone who lives here −8, failed crisis −10, solved crisis +5, sick from spoiled food −2 each, and the priest's gathering +1 for each listener. The end screen lists what changed it most.
 
 **Why:** it ties the group's mood to what people do, and gives a betrayer a slow way to win.
 
@@ -211,6 +212,19 @@ For 4 players, 10 + 5 × day come each night, in 3 waves, at 1 to 4 of the 6 ope
 **Why:** the owner's design. The sturdy doors keep a way out that zombies do not camp.
 
 **Numbers:** `data/base.json`. **Files:** `world/objects/boards.gd`, `world/objects/door.gd`. **Tested:** owner: "a pretty good base".
+
+## People in the base
+
+**Rule:** the mission decides how many NPCs live in the base from the start: 2, or up to 8 in The Flock. Each eats 1 food a night, and brings 2 food at the start and 3 more tins in the town. They walk between the kitchen, the hall, the beds and the workshop, and huddle by the beds at night. They never leave the base.
+
+- **Helpers:** half of them do one job a day if it is needed: cook 2 meals at dusk, refuel a dead generator, or mend an opening below 60%. Nobody is told who helps, so you have to notice.
+- **Danger:** they run from any zombie they see within 9 m. They have 60 health, a player has 100. Someone badly hurt goes to the sick bay and waits for a player with medicine.
+- **Food:** they cannot tell spoiled food from good, so a helper may cook it. They can fall sick like anyone else.
+- **Players cannot hurt them** for now. What open betrayal leads to [is not decided](ending-the-game.md).
+
+**Why:** the owner wanted people in the base from the start, more or fewer depending on the mission. Hidden helpers give a reason to watch people, and later to trust or blame them. The food is matched to the extra mouths, so that they add work and danger more than hunger.
+
+**Numbers, names and texts:** `data/npcs.json`, and `people` in `data/group_goals.json`. **Files:** `world/npc/npc.gd` (walking and fear), `net/npc_keeper.gd` (what they do all day), `world/npc/npc_puppet.gd` (looks). **Tested:** automatic only.
 
 ## Characters
 
