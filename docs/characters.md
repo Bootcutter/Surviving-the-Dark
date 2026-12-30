@@ -15,12 +15,14 @@ The 10 player characters, for WP-10 (skills), WP-11 (secret abilities) and WP-26
 | Mechanic | Boards up and repairs faster, with fewer parts | Noisy: zombies hear from further away | Loose nails: repaired boards break quickly | Bent nails, seen close up |
 | Electrician | Hears the next day's crisis on the radio the evening before | Freezes faster | Blackout: the power fails later that night | A cut wire at the generator |
 
-**Changed in WP-50:** the police officer starts with a pistol and 6 shots instead of extra damage (O). New, without a secret ability so far:
+**Changed in WP-50:** the police officer starts with a pistol and 6 shots instead of extra damage (O). New; the firefighter has no secret ability so far:
 
 | Character | Strength | Weakness |
 | --- | --- | --- |
 | Firefighter | Tough (O): a quarter less damage | A little slower |
 | Vagabond | Resists the cold (O): it bites half as fast | NPCs trust them more slowly. Not built, since it needs trust |
+
+The vagabond's secret ability is **One of us** (O): zombies don't attack them. Its limits, and the clue it leaves, are in suggestion 39 of the [review of the rules](https://claude.ai/artifact/18jbBgHzjnCRjqhKnFpBBz), not agreed. It belongs to WP-11.
 
 ## Notes
 
