@@ -15,6 +15,8 @@ The 10 player characters, for WP-10 (skills), WP-11 (secret abilities) and WP-26
 | Mechanic | Boards up and repairs faster, with fewer parts | Noisy: zombies hear from further away | Loose nails: repaired boards break quickly | Bent nails, seen close up |
 | Electrician | Hears the next day's crisis on the radio the evening before | Freezes faster | Blackout: the power fails later that night | A cut wire at the generator |
 
+**Planned (WP-50):** the police officer starts with a pistol and a few shots instead of extra damage (O). New: firefighter, tough (O); vagabond, resists the cold (O).
+
 ## Notes
 
 - A secret ability works only if that player is the betrayer, a couple of times in a match, and looks like the character's normal work. Only the host and that player may ever know that it exists or was used.

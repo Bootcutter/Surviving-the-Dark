@@ -18,6 +18,8 @@ var notice_boards: Array[NoticeBoard] = []
 var searches: Array[SearchSpot] = []
 var jobs: Dictionary[String, Vector3] = {}
 var lurk_spots: Array[Vector3] = []
+var hideouts: Dictionary[String, Vector3] = {}
+var places: Dictionary[String, Rect2] = {}  ## The ground each place in town covers
 var stockroom := Rect2()  ## On the ground, x and z
 var base_area := Rect2()
 var spawns: Array[Vector3] = []
@@ -32,6 +34,11 @@ func _init(map: String) -> void:
 	base_area = root.get_meta("base", Rect2())
 	stockroom = root.get_meta("stockroom", Rect2())
 	_collect(root)
+	for spot in searches:
+		var at := Vector2(spot.at.x, spot.at.z)
+		places[spot.place] = places[spot.place].expand(at) if places.has(spot.place) else Rect2(at, Vector2.ZERO)
+	for place in places:
+		places[place] = places[place].grow(3.0)
 
 
 ## Adds supplies to the map. Nobody sees them until they are found. Host and
@@ -107,6 +114,8 @@ func _collect(node: Node) -> void:
 		spot.place = node.name.trim_prefix("Search").rstrip("0123456789")
 		spot.at = node.position
 		searches.append(spot)
+	elif node is Marker3D and node.name.begins_with("Hideout"):
+		hideouts[str(node.name)] = node.position
 	elif node is Marker3D and node.name.begins_with("Lurk"):
 		lurk_spots.append(node.position)
 	elif node is Marker3D and Jobs.data()["jobs"].has(str(node.name)):

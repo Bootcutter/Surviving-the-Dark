@@ -43,6 +43,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | The group's mission is chosen or drawn at the start, and its story and winning rules are shown in the base (2026-12-30) | WP-49 |
 | Matches start with a few NPCs, and how many depends on the mission (2026-12-30) | A first version of WP-13, after WP-49 and WP-10 |
 | Characters have names and backstories, and items have descriptions (2026-12-30) | Written separately, then added to `data/` |
+| This version is a prototype. Its design will probably move to a friend's Godot project, which is further along on engine, textures and animation (2026-12-30) | [game-design.md](game-design.md) records every mechanic, how it is built and why. Art, animation and engine work waits |
+| Pistols are an item. The police officer starts with one and a few shots, instead of extra weapon damage (2026-12-30) | WP-50. The owner worded the change to the officer as "maybe" |
+| More characters: a tough firefighter and a vagabond who resists the cold (2026-12-30) | WP-50. Their weaknesses are not decided |
 | Betrayers can weaken boards (2026-12-30) | Already in the plan as loosening a barricade; WP-11 now says how it works |
 
 ## Open

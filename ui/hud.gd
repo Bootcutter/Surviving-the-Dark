@@ -31,13 +31,20 @@ const CAUSES := {
 	"spoiled_food": "spoiled food was served", "gathering": "people were gathered",
 }
 
+const RESULTS := {
+	"loyal": {"win": "YOU WON: the group made it, and so did your secret.", "partial": "HALF A WIN: the group made it, but not your secret.", "loss": "YOU LOST with everyone else."},
+	"betrayer": {"win": "YOU WON: they fell, and you got what you wanted.", "loss": "YOU LOST: your betrayal came to nothing."},
+}
+
 var inventory: InventoryScreen
 var cards: CharacterScreen
+var note: SecretNote
 var _hand_seen := 0
 var _match: Label
 var _tasks: Label
 var _banner: Label
 var _cold: ProgressBar
+var _end_shade := ColorRect.new()
 var _phase_seen := ""
 var _banner_left := 0.0
 var _health_seen := 100
@@ -46,6 +53,11 @@ var _hit_glow := 0.0
 
 
 func _ready() -> void:
+	_end_shade.color = Color(0.02, 0.025, 0.03, 0.88)
+	_end_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_end_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_end_shade.visible = false
+	add_child(_end_shade)
 	_match = _add_label(Vector2(0.5, 0.0), Vector2(-300, 16), 22)
 	_tasks = _add_label(Vector2(0.0, 0.0), Vector2(24, 150), 15)
 	_tasks.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -63,6 +75,9 @@ func _ready() -> void:
 	cards.client = client
 	cards.leave_pressed.connect(func() -> void: leave_pressed.emit())
 	add_child(cards)
+	note = SecretNote.new()
+	note.client = client
+	add_child(note)
 	_leave.pressed.connect(func() -> void: leave_pressed.emit())
 	if hosting:
 		var addresses: Array[String] = []
@@ -137,9 +152,11 @@ func _process(delta: float) -> void:
 	var is_covered := inventory.visible or cards.visible
 	if client.source is LocalInput:
 		client.source.menu_open = is_covered
+	note.is_held = inventory.visible and inventory.is_note_held
+	note.update(delta, is_covered)
 	_leave.visible = not is_covered and is_free
 	# The keys are shown until the match starts, and again while the mouse is free.
-	$Controls.visible = not is_covered and (is_free or not client.match_state["running"])
+	$Controls.visible = not is_covered and not client.match_state["over"] and (is_free or not client.match_state["running"])
 	_tasks.offset_top = 150.0 if $Controls.visible else 60.0
 	for part: CanvasItem in [_tasks, _banner, _prompt, _pockets, _crosshair]:
 		part.modulate.a = 0.0 if is_covered else 1.0
@@ -215,13 +232,39 @@ func _show_match(delta: float) -> void:
 
 func _show_end(state: Dictionary) -> void:
 	_match.text = ""
-	_tasks.text = ""
+	if not _end_shade.visible:
+		# What everyone wanted on the left, how it went on the right.
+		_end_shade.visible = true
+		_tasks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_tasks.offset_right = _tasks.offset_left + 500.0
+		_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_banner.add_theme_font_size_override("font_size", 24)
+		_banner.offset_left = 0.0
+		_banner.offset_right = 560.0
+	_tasks.text = _secrets_told(state)
 	_banner.visible = true
 	var lines: Array[String] = ["YOU MADE IT" if state["won"] else "THE COLONY FELL", REASONS.get(state["reason"], ""), state.get("ending", ""), ""]
+	for own: Dictionary in state.get("secrets", []):
+		if int(own["slot"]) == client.slot:
+			lines.append("%s\n" % RESULTS[own["side"]][own["result"]])
 	for cause: Array in state.get("causes", []).slice(0, 4):
 		lines.append("%+d morale: %s" % [int(cause[1]), CAUSES.get(cause[0], cause[0])])
 	lines.append("\nPress Esc and leave to play again")
 	_banner.text = "\n".join(lines)
+
+
+## Who had which secret, once it is over.
+func _secrets_told(state: Dictionary) -> String:
+	var lines: Array[String] = ["WHAT EVERYONE WANTED"]
+	var is_short: bool = state.get("secrets", []).size() > 5  # Or they do not fit
+	for one: Dictionary in state.get("secrets", []):
+		var slot := int(one["slot"])
+		var who: String = client.characters.get(slot, "")
+		lines.append("%s%s%s\n%s\n%s %s" % [
+			client.names.get(slot, "Someone who left"), ", " + str(Characters.spec(who)["title"]).to_lower() if not who.is_empty() else "",
+			"   BETRAYER" if one["side"] == "betrayer" else "", one["title"], "" if is_short else one["task"], "Done." if one["done"] else "Not done."
+		])
+	return "\n\n".join(lines)
 
 
 func _progress(state: Dictionary) -> String:

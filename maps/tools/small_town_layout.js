@@ -335,6 +335,8 @@ keep(-160, 32, 12, 24, 4);
 box('Landmarks', 'Chimney', [8, 18, 137], [4, 36, 4], [0.52, 0.3, 0.26]);
 box('Landmarks', 'Brickworks', [22, 4, 137], [22, 8, 16], [0.56, 0.36, 0.3]);
 keep(17, 137, 34, 18, 4);
+// Where a betrayer may leave things for others to fetch (WP-10).
+mark('HideoutSilos', [-167.5, 0.1, 32.5]); mark('HideoutBrickworks', [22, 0.1, 147.5]); mark('HideoutMast', [163, 0.1, -43]); mark('HideoutTower', [0, 0.1, -128]);
 sign('RADIO MAST', [160, 6, -40]); 
 
 // Houses fill the lots between streets. Each side of town has its own colour.

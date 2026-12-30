@@ -9,6 +9,8 @@ var _worn: Dictionary[String, Slot] = {}
 var _crate: Target
 var _crate_text: Label
 var _notice: Label
+var is_note_held := false
+var _folded: PanelContainer  # The secret note
 var _about: Label  # What the thing under the mouse is like
 
 
@@ -37,6 +39,7 @@ class Slot extends PanelContainer:
 	var item: Item = null
 	var accepts: Callable  ## Which things may be dropped here
 	var empty_text := ""
+	var is_under_mouse := false
 	var _label := Label.new()
 	var _picture := TextureRect.new()
 
@@ -44,6 +47,8 @@ class Slot extends PanelContainer:
 		empty_text = text
 		custom_minimum_size = Vector2(150, 118)
 		add_theme_stylebox_override("panel", InventoryScreen.box_style(Color(0.13, 0.14, 0.16), Color(0.35, 0.36, 0.38)))
+		mouse_entered.connect(func() -> void: is_under_mouse = true)
+		mouse_exited.connect(func() -> void: is_under_mouse = false)
 		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_label.size_flags_vertical = Control.SIZE_FILL
@@ -154,6 +159,16 @@ func _ready() -> void:
 	_crate.add_child(_crate_text)
 	var ground := _add_target(out, Vector2(360, 90), Wire.Move.GROUND)
 	ground.add_child(_text("Drag here to put it on the ground", 17))
+	_folded = PanelContainer.new()
+	_folded.add_theme_stylebox_override("panel", box_style(Color(0.78, 0.74, 0.64), Color(0.55, 0.5, 0.4)))
+	_folded.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var folded_text := _text("A folded note. Hold the mouse here to read your secret", 15)
+	folded_text.add_theme_color_override("font_color", Color(0.13, 0.11, 0.09))
+	_folded.add_child(folded_text)
+	_folded.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			is_note_held = event.pressed)
+	out.add_child(_folded)
 	_about = _text("", 16)
 	_about.custom_minimum_size = Vector2(360, 96)
 	out.add_child(_about)
@@ -177,6 +192,7 @@ func _process(_delta: float) -> void:
 		_slots[i].show_item(body.pockets[i - 1] if i <= body.pockets.size() else null)
 	for place in _worn:
 		_worn[place].show_item(body.worn.get(place))
+	_folded.visible = not client.secret.is_empty()
 	_crate.visible = client.job == "JobCrate"
 	var state := client.match_state
 	if _crate.visible:
@@ -186,7 +202,7 @@ func _process(_delta: float) -> void:
 	_notice.text = client.notice
 	_about.text = ""
 	for slot: Slot in _slots + _worn.values():
-		if slot.item != null and slot.get_global_rect().has_point(get_global_mouse_position()):
+		if slot.item != null and slot.is_under_mouse:
 			_about.text = slot.item.spoiled_text if slot.item.spoiled and not slot.item.spoiled_text.is_empty() else slot.item.text
 
 
@@ -203,6 +219,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	is_note_held = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

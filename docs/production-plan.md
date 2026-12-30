@@ -360,7 +360,7 @@ Each package goes to one agent at a time and can start once its dependencies are
 8. Hand anything that depends on feel, looks or sound to a person to judge.
 9. Finish with a short handover: what changed, how to test it, and known gaps.
 
-**Definition of done:** acceptance criteria met, all tests pass, content validates, the feature works online, documentation updated and the change reviewed by someone other than its author.
+**Definition of done:** acceptance criteria met, all tests pass, content validates, the feature works online, documentation updated, including `docs/game-design.md` when the game plays differently, and the change reviewed by someone other than its author.
 
 ### Brief template
 

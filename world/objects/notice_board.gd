@@ -4,7 +4,7 @@ extends Node3D
 ## A board on the wall with what everyone may know about the match. Its front
 ## faces +z. Only the picture; the host never needs it.
 
-const LETTERS := {"crisis": 52, "stock": 52, "mission": 46, "rules": 38}
+const LETTERS := {"crisis": 52, "stock": 52, "mission": 46, "rules": 34}
 
 @export_enum("crisis", "stock", "mission", "rules") var shows := "crisis"
 @export var size := Vector2(2.2, 1.35)
@@ -46,6 +46,7 @@ static func lines_for(what: String, state: Dictionary) -> Array[String]:
 		var lines: Array[String] = [house["title"]]
 		for line: String in house["lines"]:
 			lines.append(line.format(MatchRules.load_data("match")).replace(".0 ", " "))
+		lines.append(house["betrayers"].get(state.get("betrayers", ""), ""))
 		return lines
 	if what == "mission":
 		var mission: Dictionary = state.get("mission", {})

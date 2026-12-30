@@ -1,6 +1,7 @@
 extends Control
 ## Start screen: host a match or join a friend's.
 
+const BETRAYERS := {"possible": "Betrayer: maybe, from 3 players", "always": "Betrayer: always", "none": "Betrayer: none"}
 const SETTINGS := "user://menu.cfg"
 
 var game: Game
@@ -27,6 +28,9 @@ func _ready() -> void:
 		%Mission.add_item("Mission: " + str(goals[id]["title"]))
 		if id == game.mission:
 			%Mission.selected = %Mission.item_count - 1
+	for mode: String in BETRAYERS:
+		%Betrayers.add_item(BETRAYERS[mode])
+	%Betrayers.selected = BETRAYERS.keys().find(game.betrayers)
 	%Host.pressed.connect(_on_host)
 	%Join.pressed.connect(_on_join)
 	%Quit.pressed.connect(get_tree().quit)
@@ -36,6 +40,7 @@ func _on_host() -> void:
 	_save()
 	game.map = Game.MAPS.keys()[%Map.selected]
 	game.mission = "" if %Mission.selected == 0 else MatchRules.ready_goals()[%Mission.selected - 1]
+	game.betrayers = BETRAYERS.keys()[%Betrayers.selected]
 	game.host(_name.text)
 
 

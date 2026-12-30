@@ -6,5 +6,10 @@
     "Fill the crisis crate before dark.",
     "If morale reaches 0, or nobody is left standing, it is over.",
     "Everyone here wants something. Not everyone will say what."
-  ]
+  ],
+  "betrayers": {
+    "possible": "One of us may want this to fail.",
+    "always": "Someone here wants this to fail.",
+    "none": "All of us want this to work."
+  }
 }

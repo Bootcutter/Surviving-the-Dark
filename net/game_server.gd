@@ -41,6 +41,7 @@ class Member:
 	var character := ""
 	var hand: Array = []  # The characters they may choose from
 	var pick_left := 0.0  # Seconds until they get a random one
+	var secret: Dictionary = {}  # Their secret goal; see SecretKeeper. Never send it to others
 
 
 var map := "res://maps/test_room.tscn"
@@ -688,6 +689,13 @@ func _character_message(member: Member) -> PackedByteArray:
 	return buffer.data_array
 
 
+## Someone's own secret goal, as text. Only ever to them.
+func send_secret(member: Member, text: String) -> void:
+	var buffer := Wire.start(Wire.SECRET)
+	buffer.put_utf8_string(text)
+	_transport.send(member.peer, buffer.data_array, true)
+
+
 ## Something only this player knows, shown until it is replaced.
 func send_hint(member: Member, text: String) -> void:
 	var buffer := Wire.start(Wire.HINT)
@@ -750,6 +758,8 @@ func _add_member(peer: int, slot: int, player_name: String) -> void:
 			_transport.send(peer, _searched_message(i), true)
 	_deal_cards(member)
 	game.describe_mission()
+	if game.is_running:
+		game.secrets.deal_late(member)
 
 
 func _on_peer_left(peer: int) -> void:

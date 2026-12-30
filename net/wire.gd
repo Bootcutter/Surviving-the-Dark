@@ -2,7 +2,7 @@ class_name Wire
 extends RefCounted
 ## Message types and shared limits. The first byte of every message is its type.
 
-const VERSION := 11
+const VERSION := 12
 const DEFAULT_PORT := 24842
 const MAX_PLAYERS := 10
 const MAX_NAME := 20
@@ -17,7 +17,7 @@ const COMMANDS_PER_MESSAGE := 12  ## Repeats recent ticks, so losing a few is ha
 
 enum {
 	HELLO, COMMANDS, MOVE, CHOOSE,  # Client to host
-	WELCOME, REFUSED, PLAYER_JOINED, PLAYER_LEFT, ITEM, DOOR, BOARDS, SEARCHED, SUPPLIES, MATCH, INVENTORY, NOTICE, CARDS, CHARACTER, HINT,  # Host to client
+	WELCOME, REFUSED, PLAYER_JOINED, PLAYER_LEFT, ITEM, DOOR, BOARDS, SEARCHED, SUPPLIES, MATCH, INVENTORY, NOTICE, CARDS, CHARACTER, HINT, SECRET,  # Host to client
 	SNAPSHOT,
 }
 

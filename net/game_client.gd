@@ -29,6 +29,7 @@ var characters: Dictionary[int, String] = {}  ## By slot; "" while they choose
 var hand: Array = []  ## The characters this player may choose from
 var hand_number := 0  ## Goes up each time there are new cards
 var hint := ""  ## Something that only this player knows
+var secret: Dictionary = {}  ## This player's own secret goal
 var attackers: Dictionary[int, AttackerPuppet] = {}
 var look_target: Node = null
 var helpable := ""  ## Name of a downed player close enough to help
@@ -62,6 +63,7 @@ var _item_holders: Array[int] = []
 var _notice_ticks := 0
 var _search_reach := 0.0
 var _daylight: Daylight
+var _hideout: Label3D  # Marks the hiding place, for this player only
 var _offset := Vector3.ZERO  # Hides corrections by fading them out
 var _eye_before := Vector3.ZERO
 var _eye_now := Vector3.ZERO
@@ -335,6 +337,8 @@ func _on_received(_peer: int, bytes: PackedByteArray) -> void:
 			_read_character(buffer)
 		Wire.HINT:
 			hint = buffer.get_utf8_string()
+		Wire.SECRET:
+			_read_secret(buffer)
 		Wire.SNAPSHOT:
 			_read_snapshot(buffer)
 
@@ -382,6 +386,22 @@ func _read_character(buffer: StreamPeerBuffer) -> void:
 			hand.clear()
 	elif puppets.has(other):
 		puppets[other].dress(id)
+
+
+func _read_secret(buffer: StreamPeerBuffer) -> void:
+	var note: Variant = JSON.parse_string(buffer.get_utf8_string())
+	if not note is Dictionary:
+		return
+	secret = note
+	if secret.has("at") and _hideout == null:
+		_hideout = Label3D.new()
+		_hideout.text = "YOUR HIDING PLACE\nLeave supplies on the ground here"
+		_hideout.font_size = 40
+		_hideout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_hideout.modulate = Color(1.0, 0.78, 0.35)
+		_hideout.visibility_range_end = 45.0
+		_hideout.position = Vector3(secret["at"][0], 1.6, secret["at"][2])
+		add_child(_hideout)
 
 
 func _track_new_items() -> void:

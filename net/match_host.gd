@@ -9,6 +9,7 @@ var speed := 1.0  ## For trying out a match quickly
 var is_running: bool:
 	get:
 		return rules != null and not rules.is_over
+var secrets: SecretKeeper
 var mission := ""  ## The group goal, chosen by the host or drawn
 var state: Dictionary = {"running": false, "over": false}  ## What everyone may know
 
@@ -27,6 +28,7 @@ var _random := RandomNumberGenerator.new()
 
 func _init(owner: GameServer) -> void:
 	server = owner
+	secrets = SecretKeeper.new(owner)
 
 
 ## Before the bell, everyone can read what it will be about. "" draws one.
@@ -39,7 +41,7 @@ func set_mission(id: String) -> void:
 ## The numbers depend on how many are here.
 func describe_mission() -> void:
 	if rules == null and not mission.is_empty():
-		state = {"running": false, "over": false, "mission": MatchRules.describe_goal(mission, maxi(server.members.size(), 1))}
+		state = {"running": false, "over": false, "betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(mission, maxi(server.members.size(), 1))}
 		server.send_match_state()
 
 
@@ -56,6 +58,7 @@ func start(random_seed: int) -> void:
 	for member: GameServer.Member in server.members.values():
 		member.warmth = _warmth["full"]
 		member.body.health = member.body.combat["player"]["health"]
+	secrets.deal(random_seed)
 	rules.start()
 	tell_all()
 
@@ -79,6 +82,7 @@ func tick(delta: float) -> void:
 	):
 		rules.wipe_out()
 		return
+	secrets.tick(delta)
 	_send_attackers(delta)
 	if server.tick % 300 == 0:
 		tell_all()
@@ -156,11 +160,12 @@ func tell_all() -> void:
 		"left": rules.phase_left / speed, "length": rules.phase_length() / speed,
 		"morale": rules.morale, "power": rules.is_powered(), "power_days": rules.power_days, "heat": rules.is_heated(),
 		"meals": rules.meals + rules.spoiled_meals, "mouths": rules.mouths, "counted": rules.stock.counted, "counted_spoiled": rules.stock.counted_spoiled,
-		"mission": MatchRules.describe_goal(rules.goal_id, rules.scaling.players), "goal": rules.goal["title"], "earliest_night": rules.goal.get("earliest_night", 1), "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
+		"betrayers": secrets.betrayer_mode, "mission": MatchRules.describe_goal(rules.goal_id, rules.scaling.players), "goal": rules.goal["title"], "earliest_night": rules.goal.get("earliest_night", 1), "goal_type": rules.goal["type"], "goal_needs": rules.goal_needs, "delivered": rules.delivered,
 		"crisis": rules.crisis_title(), "crisis_text": rules.crisis_text(), "crisis_needs": rules.crisis_needs, "crated": _crated, "gathered": _gathered,
 	}
 	if rules.is_over:
 		state["causes"] = rules.main_causes()
+		state["secrets"] = secrets.reveal(rules.is_won, rules.day)
 		state["ending"] = rules.goal["won" if rules.is_won else "lost"]
 	server.send_match_state()
 

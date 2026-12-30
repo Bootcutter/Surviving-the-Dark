@@ -3582,6 +3582,18 @@ size = Vector3(22, 8, 16)
 color = Color(0.56, 0.36, 0.3, 1)
 look = "brick"
 
+[node name="HideoutSilos" type="Marker3D" parent="Marks"]
+position = Vector3(-167.5, 0.1, 32.5)
+
+[node name="HideoutBrickworks" type="Marker3D" parent="Marks"]
+position = Vector3(22, 0.1, 147.5)
+
+[node name="HideoutMast" type="Marker3D" parent="Marks"]
+position = Vector3(163, 0.1, -43)
+
+[node name="HideoutTower" type="Marker3D" parent="Marks"]
+position = Vector3(0, 0.1, -128)
+
 [node name="Sign15" type="Label3D" parent="Signs"]
 position = Vector3(160, 6, -40)
 pixel_size = 0.012
