@@ -60,7 +60,12 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Merged game: one system for events, ours, that also covers what the friend's game did outside it. Infection, sickness and skill books stay (2026-12-31) | MG-12 |
 | Merged game: nobody sleeps through the night. Evening, night and morning are for planning and talking at the base (2026-12-31) | MG-13 |
 | No waves at night; the zombies are more active in their place (2026-12-31) | MG-13, in the merged game. The owner was "not sure about the waves". Our own game still has 3 waves a night |
-| Merged game: upgrades may stay if balanced for a short game. Beds are no hard limit: someone without a bed costs morale. The kitchen could cook faster (2026-12-31) | MG-14, with proposed numbers. Not built |
+| Merged game: upgrades may stay if balanced for a short game. Beds are no hard limit: someone without a bed costs morale. The kitchen could cook faster (2026-12-31) | MG-14. Beds are built with proposed numbers, the kitchen is not |
+| Merged game: a day is like a turn in a board game. The first dawn starts the mission, every dawn a crisis, and the crisis is settled about 30 seconds into dusk (2026-12-31) | MG-15. The lengths of day and dusk are Claude's suggestion |
+| Merged game: votes are not automatic. Anyone can start one by day or at dusk, and it takes effect when dusk ends (2026-12-31) | MG-15 |
+| Merged game: letting a stranger in is an event, handled when it happens, not a vote (2026-12-31) | MG-15 |
+| Merged game: NPCs never go outside the base. They help inside and do not gather (2026-12-31) | MG-15 |
+| Merged game: the core gameplay loop comes first, mission specifics later (2026-12-31) | MG-17 is on hold |
 
 ## Open
 
