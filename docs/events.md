@@ -1,6 +1,6 @@
 # In-game events
 
-Preliminary list, 2026-12-30. Nothing here is built yet. It is the design input for WP-15 (event system) and leans on WP-13 (NPCs). All numbers are starting guesses and will live in `data/`.
+Preliminary list, 2026-12-30. Nothing here is built yet in this game; the merged game has a first set, see MG-04 and MG-12 in the [backlog](backlog.md). It is the design input for WP-15 (event system) and leans on WP-13 (NPCs). All numbers are starting guesses and will live in `data/`.
 
 **Decided by the owner (2026-12-29):** events play out in the 3D world as much as possible, taking cues from the board game that inspired this one. They are different from the daily crises. The owner strongly likes chained events, where one event needs an earlier one and brings back the same people (2026-12-30).
 

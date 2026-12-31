@@ -157,7 +157,7 @@ The five resources are food, fuel, medicine, parts and weapons. They are physica
 
 Building uses fixed spots only. Free-form construction would add a large amount of work without helping the suspicion.
 
-**Night attack.** Attackers = 10 + 5 × day number + noise made that day, for 4 players, scaled by player count. Most are walkers. Runners are faster than a walking player but frail; brutes are slow, hard to stop and quick to tear down boards. Both become more common each day. (Raised by the owner, 2026-12-30.) They come in waves at 2 of the base’s 6 boarded openings for small groups and up to 4 for large ones, so players must split up.
+**Night attack.** Attackers = 10 + 5 × day number + noise made that day, for 4 players, scaled by player count. Most are walkers. Runners are faster than a walking player but frail; brutes are slow, hard to stop and quick to tear down boards. Both become more common each day. (Raised by the owner, 2026-12-30.) They come in waves at 2 of the base’s 6 boarded openings for small groups and up to 4 for large ones, so players must split up. (The owner, 2026-12-31: not sure about waves, make the zombies more active in their place. See the decision log.)
 
 ### Town locations
 

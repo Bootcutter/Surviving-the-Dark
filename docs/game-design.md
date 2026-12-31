@@ -43,10 +43,12 @@ The first systems were moved on 2026-12-30 (MG-01 to MG-05 in the [backlog](back
 | Morale | Replaces the friend's camp strength. Starts at 65. Unfed −5 each, an NPC's death −8, a player's fever −8, crisis −10 or +5, ruined items −2, priest +1 for each listener, finished camp plan +5, stranger let in +4 | Missions and crises need something to cost and to give | `scripts/game.gd`, `data/balance.json` |
 | Missions | The same three, plus Hold Out. Fuel for The Long Count lies on the ground inside the fence, or on the fuel rack on Bus Depot. The radio stands in the cabin. Matches shorter than 5 days need less | The host can choose 3 to 10 days there | `rules/missions.gd`, `scripts/mission.gd` |
 | Crises | The same six. A failed fence crisis opens the gate, and a cold night means that the cabin gives no warmth | These are the friend's own consequences | `rules/crises.gd`, `data/crises.json` |
-| Events | 6 of the [list](events.md), about 2 a day. A pure picker chooses by day, history and who is alone; the acting out uses the friend's NPCs | First version. Nobody but those nearby notices, and nothing is answered in a popup for the whole group | `rules/event_rules.gd`, `scripts/happenings.gd`, `data/events.json` |
+| Events | 11, up to 3 a day, and at most one more each evening and night. 6 come from our [list](events.md); strangers at the gate and the four things that people sent away do in the evening were rules of their own in the friend's game. News from home only reaches those at home or near the gate | The owner wants one system for all that happens. Staying home now has a use | `rules/event_rules.gd`, `scripts/happenings.gd`, `data/events.json` |
+| Food | Shared, and only for dinner. The camp votes: extra (half a can more each, +1 morale each), normal (one can each), or rations (half a can each, −1 morale each, −2 the second night in a row). Each meal missing: −5. A tie or no votes is normal. The cook eats two | The owner: food should be kept as a resource, and there were too many systems to balance | `rules/match_rules.gd`, `scripts/needs.gd`, `scripts/dinner_board.gd`, `data/balance.json` |
+| Nights | Nobody can sleep through them. No waves: at most 3 in 10 zombies go for the boards at the same time, few in the evening and more at night, and they leave again after a minute. The others walk faster and find people outside more often | The owner wants the evening, night and morning for planning and talking, with some pressure | `scripts/zombies.gd`, `data/balance.json` |
 | Our town and base | An extra map, Bus Depot, built from the friend's models. The base is one building with 6 boarded openings and 3 steel doors that never break. Boards use the friend's weak places in the fence. New are racks for fuel, medicine, parts and weapons (12 places each, hold E to drop off, anyone may take), and a stove with a serving table (6 s a can, the cook half). On this map only cooked meals feed people at night, and an empty can makes an empty bowl that is noticed at dinner. The generator is scenery | The owner found that the friend's maps have no boarding, drop-off or cooking spots for our missions. Cooking for others is a chance to help, and to cheat | `scripts/depot.gd`, `data/depot.json`, `maps/depot.tscn`, `maps/depot_rooms.tscn` |
 
-All of this was chosen by Claude within the owner's list, and is not agreed in detail. **Tested:** automatic only, with 2 or 3 simulated players. Nobody has played it yet.
+All of this was chosen by Claude within the owner's list, and is not agreed in detail. **Tested:** automatic only, with 2 or 3 simulated players. The owner has started it and looked at characters and maps; nobody has reported a full round.
 
 ## Who decides, and who knows
 
@@ -222,7 +224,7 @@ The owner thinks cold should matter more (2026-12-30); see Proposed in the backl
 | Runner | 40 | 4.6 m/s | Faster than walking (3.5), slower than sprinting (5.6) |
 | Brute | 240 | 1.9 m/s | Quick hits do not stop it. Three times the damage to boards |
 
-For 4 players, 10 + 5 × day come each night, in 3 waves, at 1 to 4 of the 6 openings. There are more runners and brutes each night.
+For 4 players, 10 + 5 × day come each night, in 3 waves, at 1 to 4 of the 6 openings. There are more runners and brutes each night. **Changed by the owner, 2026-12-31:** not sure about waves, rather more active zombies. That is how the merged game works now (see "In the friend's game"); this game still has waves.
 
 **Why:** the first version was too easy, and the owner asked for faster, sturdier and more of them.
 

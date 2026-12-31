@@ -54,6 +54,13 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | The merge happens on a branch of its own, also on the friend's GitHub (2026-12-30) | `merge-surviving-the-dark` |
 | The merged game uses the owner's Midjourney pictures, but not our textures (2026-12-30) | Portraits, menu and item pictures. The friend's models and textures stay |
 | Our town and base become an extra map in the friend's game, made with the friend's models and textures (2026-12-30) | Asked for by the owner, so that our missions have places for boarding up, dropping off and cooking. The friend's maps stay as they are. Chosen by Claude and open to change: the name Bus Depot, that only cooked meals feed people there, 6 s a can, and racks anyone may take from |
+| The merged game is the board game version: short, social deduction, a clear goal. The friend's longer game can be another mode later (2026-12-31) | The test for what belongs in that branch, see the [backlog](backlog.md) |
+| Merged game: food is a resource for the camp and cannot be eaten by day. Too many systems were hard to balance (2026-12-31) | MG-11. No food meter and no health lost to hunger, only morale |
+| Merged game: a vote on extra, normal or rationed food replaces the vote on who eats (2026-12-31) | MG-11. Starting numbers were shown to the owner but not approved one by one |
+| Merged game: one system for events, ours, that also covers what the friend's game did outside it. Infection, sickness and skill books stay (2026-12-31) | MG-12 |
+| Merged game: nobody sleeps through the night. Evening, night and morning are for planning and talking at the base (2026-12-31) | MG-13 |
+| No waves at night; the zombies are more active in their place (2026-12-31) | MG-13, in the merged game. The owner was "not sure about the waves". Our own game still has 3 waves a night |
+| Merged game: upgrades may stay if balanced for a short game. Beds are no hard limit: someone without a bed costs morale. The kitchen could cook faster (2026-12-31) | MG-14, with proposed numbers. Not built |
 
 ## Open
 

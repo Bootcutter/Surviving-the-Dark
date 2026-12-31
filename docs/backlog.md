@@ -20,7 +20,7 @@ Take the first item marked Ready, unless the owner picks another.
 | WP-06 | M2 | [Rules core: stock, day cycle, crises, win logic](briefs/WP-06-rules-core.md) | WP-01 | Done; no screen for it yet, that comes with WP-09 |
 | WP-07 | M2 | Data schemas and content validator. **Changed:** the event schema must allow actions in the world as triggers, such as handing something over, leading someone out or ignoring them for a while, and not only a list of choices | WP-06 | Ready |
 | WP-08 | M2 | [Put the small map together:](briefs/WP-08-supplies.md) item placement, walk times, playable online. **Changed:** for about 4 players; the building work moved to WP-20 to WP-22 | WP-20, WP-21, WP-22 | Done; accepted by the owner as a base to evaluate, 2026-12-30 |
-| WP-09 | M2 | [Base jobs, warmth, food, night waves.](briefs/WP-09-day-and-night.md) **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in | WP-04, WP-06, WP-08, WP-39 | Done; accepted by the owner as a base to evaluate, 2026-12-30. Difficulty is not judged yet |
+| WP-09 | M2 | [Base jobs, warmth, food, night waves.](briefs/WP-09-day-and-night.md) **Changed:** breaking and mending boards moved to WP-39; here mending starts to cost parts, and the night waves replace WP-39's stand-in . **Night waves (2026-12-31):** the owner is not sure about them and wants the zombies more active in their place. Done in the merged game (MG-13), not here | WP-04, WP-06, WP-08, WP-39 | Done; accepted by the owner as a base to evaluate, 2026-12-30. Difficulty is not judged yet |
 | WP-40 | M2 | [Clear supplies in the base.](briefs/WP-40-clear-supplies.md) A marked shelf for each kind of supply instead of the floor, a board by the crate with the crisis of the day, a board with the stock, and an inventory screen where you drag things into the crate | WP-09 | Review: waiting for the owner to try it |
 | WP-41 | M2 | [Spoiled food.](briefs/WP-41-spoiled-food.md) Some food in town is spoiled. It feeds nobody, makes people sick, lowers morale and ruins the crate. Only someone who looks at it in their own inventory can tell | WP-40 | Review: waiting for the owner to try it |
 | WP-42 | M2 | [Worn gear and slung weapons.](briefs/WP-42-worn-gear.md) Slots for a warm coat, a helmet and a weapon on a sling, all visible to others. Coats slow the cold, helmets soften hits, and a rare, loud rifle can be slung or fired | WP-40 | Review: waiting for the owner to try it |
@@ -51,6 +51,8 @@ Take the first item marked Ready, unless the owner picks another.
 
 The owner asked on 2026-12-30 to bring characters, events, crises, missions and the starting screen with options and hosting into the friend's game, and to see from there what else to add or change. The work is in the friend's private repository Winter-night, on the branch `merge-surviving-the-dark`. The friend's `main` is untouched. What was changed, how and why is written there, in `MERGE.md`, and in short in [game-design.md](game-design.md). The friend's art must not be copied into this public repository.
 
+**What belongs in the merged game** (the owner, 2026-12-31): this branch is the board game version, a short game of social deduction with a clear goal. The friend's longer game can become a game mode of its own later. Test for anything that is added or kept: does it pay off within 5 days, does it give people something to argue about, and does it serve the goal?
+
 | ID | Work | Status |
 | --- | --- | --- |
 | MG-01 | Characters instead of the friend's 6 roles: our 12, with portraits, dealt as 1 of 3, open pick or by chance | Review: waiting for the owner to play it |
@@ -63,6 +65,23 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 | MG-08 | Secret abilities of the betrayer for the 6 characters that have no skill of the friend's: teacher, priest, runner, electrician, firefighter, vagabond | Waiting, see WP-11 |
 | MG-09 | What happens when a player dies. For now as in the friend's game: you wake up in the camp with an empty bag | Not decided |
 | MG-10 | Our town and base as an extra map in the friend's map selector, built from the friend's models and textures (the owner, 2026-12-30: "import our map as a third option but make it use his resources"). With the stations our missions need: openings to board up, racks to drop supplies off, a stove for cooking, crisis crate, radio, workbench, lockers and beds. The friend's own maps stay as they are | Built as "Bus Depot"; waiting for the owner to play it |
+| MG-11 | Food is a shared resource: no food meter, no eating by day, one meal each at dinner, 5 morale for each one missing, and the cook eats two. With a vote on extra, normal or rationed food in place of the friend's vote on who eats | Built; waiting for the owner to play it. The amounts for extra food are Claude's |
+| MG-12 | One event system: strangers at the gate and what those sent away do in the evening are events like the others, 11 in all. What happens at home is only told to those at home | Built; waiting for the owner to play it |
+| MG-13 | Nights: nobody can sleep through them. Zombies are more active at night, without waves, a few at a time at the boards | Built; waiting for the owner to play it. Measured with a simulated player only |
+| MG-14 | Upgrades (the friend's camp plans) balanced for a short game. The owner is not against them, "but it has to be balanced versus other things". See the proposed numbers below | Proposed numbers, not approved, not built |
+
+**MG-14, proposed numbers.** All of them are Claude's suggestions, except where it says the owner. Materials are the same ones that the crises, the boards and the missions need, so every upgrade is something to argue about.
+
+| Upgrade | Now, in the friend's version | Proposed | Pays off when |
+| --- | --- | --- | --- |
+| Beds | 4 wood: 2 more strangers may come. A hard limit | Not a limit (the owner). The base starts with 8 beds, the owner's example. Each person without one costs 1 morale a night. 2 wood builds 1 bed. A stranger still gives +4 morale when let in and eats 1 food | The bed is built with 2 or more nights left |
+| Kitchen | 2 wood, 1 part, 1 fuel: one more person eats when food runs out | Cooks faster (the owner's idea): 3 s a can in place of 6, the cook 1.5 s. Costs 1 wood and 1 part. **Open:** only Bus Depot has a stove, so it does nothing on the friend's maps | The cook's time is worth more than a mended board |
+| Infirmary | 2 wood, 2 medicine: wounds treated at home do not reopen, medicine works 15 points better on a bite | Keep, but for 1 wood and 1 medicine | Two or more wounds are treated |
+| Spikes | 5 wood: a zombie at the boards takes 2 damage every 4 s | 3 wood. Fewer zombies stand at the boards at once since MG-13 | Built by day 2 |
+| Alarm wires | 2 parts, 1 wood: tells which side they beat on | 1 part, 1 wood. Worth more in a small group | Any night |
+| All of them | +5 morale each when finished | +2, or building becomes the cheapest way to raise morale | |
+
+Anyone can build all of these, as the owner wants for spikes and alarms. Each could be started by one person and finished by another, as now.
 
 ## World and art
 
@@ -104,8 +123,6 @@ Not approved yet. The proposals from 2026-12-29 are **on hold** at the owner's r
 
 | Proposal | Why | From |
 | --- | --- | --- |
-| Food vote with three choices | The owner's idea for the merged game: the group votes for extra food (morale up), normal food or rationing (morale down), "sounds like a grand idea". Suggested by Claude, not answered yet: hold that vote first, and use the friend's vote on who eats only when there is not enough. Not built. Touches WP-45, half rations | The owner, 2026-12-30 |
-| Hunger costs morale only | Merged game. The owner is hesitant about hunger there and thinks a penalty after a starvation night may be enough. The proposal, worked out by Claude: remove the friend's food meter and its health drain (8 health a minute at 0, no healing at 35 or less), and let each missed dinner cost morale, from the first night. Our own game takes 5 per missed meal. Rationing must stay cheaper than starving. Belongs with the food vote above and WP-45, half rations. **Open:** what eating a can during the day is good for, and what replaces the cook's weakness, "gets hungry faster". It changes the friend's system. Not approved, not built | The owner, 2026-12-31 |
 | Cold as a bigger mechanic | The owner thinks that "maybe cold should be a thing" (2026-12-30). Already built in WP-09: warmth falls outdoors, faster at dusk and night, you freeze at 0, coats help, and the base is not heated without fuel or on a cold night. Suggested on top: days with snowstorms, and cold hands that make searching and boarding slower before any damage. It should also be clearer in play, since the owner may not have noticed it | The owner and Claude, 2026-12-30 |
 | More things to find | Ideas from Claude that the owner has not picked. **Police station:** walkie-talkies (two people talk at any distance), flare (scares zombies for a moment, and everyone sees it). **School:** sledge (two large things at once, but leaves tracks), fire axe (hits hard and tears down boards, takes both hands), wool blanket (keeps one person warm overnight), painkillers (ignore an injury for a while), sleeping pills (rest for a patient, or make someone sleep). **Market:** kitchen knife (weak, silent, easy to hide), thermos (warms once outdoors, can be shared), bottle of spirits (morale, wounds or a fire bottle), coffee (stay on watch without tiring). **A hunter's cabin, if one is added:** bear trap (stops one zombie or player) | Claude, 2026-12-30 |
 | Hoarding is a risk | The owner's idea: events, crises and wounds can use up resources, so waiting until the last night with a stockpile is risky, and taking things early fills your inventory. Replaces an idea of having to hold something for three dawns. Details in suggestion 6 of the [review of the rules](https://claude.ai/artifact/18jbBgHzjnCRjqhKnFpBBz), not agreed | The owner, 2026-12-30 |
