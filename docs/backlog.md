@@ -89,32 +89,50 @@ Anyone can build all of these, as the owner wants for spikes and alarms. Each co
 
 From the owner (2026-12-31): the day is like a full turn in a board game, but does not have to copy Dead of Winter. The first dawn starts the main mission and every dawn starts a crisis. The day is the main loop: gathering, repairing, cooking. Zombies get a bit more active when dusk starts. The owner leans towards settling the crisis 30 seconds into dusk, which leaves time to prepare for the night, and wants the checks of food and beds and the food vote to belong together.
 
-The order below is Claude's suggestion, not approved. A day stays 12 minutes.
+**Votes (the owner, 2026-12-31, later the same day):** nothing is voted on by itself. Anyone can start a vote, such as to exile someone or to change the food, during the day or dusk. The result takes effect at the end of dusk. This replaces the fixed voting times that were proposed before.
 
-| When | What | Votes |
-| --- | --- | --- |
-| Dawn, 0:30 | Mission checked, new crisis, supplies counted, who goes where | None |
-| Day, 7:00 (now 8:00) | Town and base jobs. The bell only calls people home. A warning one minute before dusk | None |
-| Dusk 0:00 to 0:30 | The bell, last deliveries to the crate | None |
-| Dusk 0:30 | The crisis is settled, and everybody hears the result and how many items were ruined | None |
-| Dusk 0:30 to 1:15 | Strangers who waited, and exile if somebody asks for it | Strangers, exile |
-| Dusk 1:15 to 1:45 | Food, with people, meals and beds shown together | Food |
-| Dusk 1:45 to 2:30 (now 1:30 in all) | Cook, board up | None |
-| Night, 2:00 | Dinner, then beds and morale. Hold the boards, talk | None |
+Suggested by Claude, not approved: strangers use the same kind of vote. Everyone sees the count, not who voted for what. One exile vote a day. Without a food vote dinner is normal. A day stays 12 minutes.
 
-This order works well: a ruined crate is known right before the exile vote, and it is clear how many people there are before the food vote.
+| When | What |
+| --- | --- |
+| Dawn, 0:30 | New crisis, supplies counted, who goes where. The first dawn starts the main mission |
+| Day, 7:00 (now 8:00) | Town and base jobs. Votes can be started. A warning one minute before dusk |
+| Dusk, 2:30 (now 1:30) | Zombies get a bit more active. Last deliveries. At 0:30 the crisis is settled and everybody hears the result. Then argue, vote, cook, board up |
+| End of dusk | In this order: exile, strangers, food, dinner, beds, and then the mission's supplies are counted |
+| Night, 2:00 | Hold the boards, talk |
+| End of the night | Morale at 0 ends the match, otherwise the mission is checked |
 
 **What has to change for it, from the code:**
 
-- The crate, dinner and report are settled in one go at nightfall. They have to be split. The crate must then refuse deliveries after 0:30, also from NPCs.
-- If a failed crisis brings morale to 0 at 0:30, the game ends there, before dinner. Suggested: only the end of the night can end it.
-- Strangers are voted on in person at the gate, while the exile vote works from anywhere. Both fit in 45 seconds only if strangers can be voted on from the same board as exile.
-- The evening events come 8 to 45 seconds into dusk. One of them steals food, one brings somebody back to the gate. Suggested: before 0:30, so the counts hold afterwards.
-- On Bus Depot only cooked meals feed people. One cook makes about 7 in the last 45 seconds, without walking. So most cooking has to be done before, and the food vote has to show raw cans too.
-- Bed costs need MG-14, which is not built.
-- A failed fence crisis opens the gate at the next dawn, as now. A great crowd comes the same night, so 0:30 gives two minutes to prepare.
+- Crate, dinner and report are settled in one go at nightfall and have to be split. The crate must refuse deliveries after 0:30, also from NPCs.
+- Morale at 0 ends the match at once by day and at dusk. Only the end of the night should. Then a camp at 0 can still save itself before dawn.
+- The bell opens a 45-second exile vote at once. It becomes a vote that stays open until the end of dusk, next to the ones for food and strangers. Strangers leave when dusk begins, and have to stay until it ends.
+- The evening events come 8 to 45 seconds into dusk, and one steals food. Suggested: before 0:30.
+- On Bus Depot only cooked meals feed people, and one cook makes 7 in 45 seconds. The food vote has to show raw cans too.
+- Beds need MG-14.
 
-What cannot wait is decided by whoever is there, without a vote: somebody met in town, and somebody who knocks at night with zombies behind them. **Open:** whether someone caught red-handed by day can be voted out at once. Suggested: no, the wait is where the lies happen.
+What cannot wait is decided by whoever is there, without a vote: somebody met in town, and somebody who knocks at night with zombies behind them.
+
+**How a match ends now, in the merged game**
+
+| | Now |
+| --- | --- |
+| A Voice in the Static | Won at the end of the night after the last part is in, on any day. The night of the same day is enough |
+| The Long Count | Won at the end of night 3, 4 or 5, after dinner. Empty cans do not count, nor do cooked meals |
+| The Flock | Judged only after night 5 |
+| Hold Out | Won after night 5 |
+| Betrayer | Wins whenever the mission fails or morale reaches 0, on any day, also when exiled. Has no goal of their own |
+| Loyal | Full win with the mission and their goal, half a win with only the mission |
+| Exiled, loyal | The goal becomes 3 cans in their own bag at the end. A full win is still possible if the mission succeeds |
+| Last night | Like any other. There is no sixth dawn. Morale at 0 loses even a finished mission |
+
+**Not settled for the last night:**
+
+- The Long Count and the radio can be won before day 5, so supplies have to be counted at every dusk from the first night that can win, not only on day 5. After dinner, or the camp counts food it is about to eat.
+- Once they are counted, a betrayer has little left to do in the last night. Suggested: each opening that is down at the last dawn costs 5 morale, so that the base must be held.
+- The rule that a betrayer needs day 3 and a goal of their own is from our game. The merged game has neither. The Buyers needs hiding places on every map. Suggested: day 3 first, the goal as a package of its own.
+- Someone exiled on the last evening has 2 minutes, outside, to find 3 cans. Suggested: they keep the goal they had.
+- An exiled betrayer still wins with a failed mission. Suggested: keep it, or an exile on day 1 ends their game.
 
 **MG-16, proposal: fighting at the boards.** Suggested by Claude. In the merged game today a player inside can hit a zombie through standing boards (2.2 m reach, nothing checks for a wall in between), and the zombie cannot hit back. One blow pushes it off, and it forgets the boards for a while. Pistols cannot shoot through. Nobody would guess the first part, and it is free. Our own game was made for fighting through the gaps, in both directions.
 
