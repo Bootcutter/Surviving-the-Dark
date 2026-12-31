@@ -69,6 +69,8 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 | MG-12 | One event system: strangers at the gate and what those sent away do in the evening are events like the others, 11 in all. What happens at home is only told to those at home | Built; waiting for the owner to play it |
 | MG-13 | Nights: nobody can sleep through them. Zombies are more active at night, without waves, a few at a time at the boards | Built; waiting for the owner to play it. Measured with a simulated player only |
 | MG-14 | Upgrades (the friend's camp plans) balanced for a short game. The owner is not against them, "but it has to be balanced versus other things". See the proposed numbers below | Proposed numbers, not approved, not built |
+| MG-15 | Votes belong to the evening (the owner, 2026-12-31: "votes and stuff like that should perhaps be handled not spontaneously but in the evening"). See the proposal below | Proposed, not approved, not built |
+| MG-16 | Defending the base with the boards up (the owner, 2026-12-31: "how are players supposed to fight zombies if the boards are up?"). See the proposal below | Proposed, not approved, not built |
 
 **MG-14, proposed numbers.** All of them are Claude's suggestions, except where it says the owner. Materials are the same ones that the crises, the boards and the missions need, so every upgrade is something to argue about.
 
@@ -82,6 +84,26 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 | All of them | +5 morale each when finished | +2, or building becomes the cheapest way to raise morale | |
 
 Anyone can build all of these, as the owner wants for spikes and alarms. Each could be started by one person and finished by another, as now.
+
+**MG-15, proposal: an evening council.** Suggested by Claude.
+
+| Part of the day | Now | Proposed | Votes |
+| --- | --- | --- | --- |
+| Dawn | 0:30 | 0:30. The crisis, the count of supplies, who goes where | None |
+| Day | 8:00 | 7:00. Town and base jobs. The bell only calls people home | None |
+| Evening | 1:30 | 2:30. Deliver, cook, board up, and decide together | Food, strangers who waited, and one exile vote if somebody rings the bell |
+| Night | 2:00 | 2:00. The report, dinner, holding the boards, talking | None |
+
+A day stays 12 minutes. The food vote opens at dusk in place of any time. The exile vote moves to the evening, so an accusation in town has to be carried home and argued. Strangers at the gate wait until the end of the evening in place of leaving when it begins.
+
+What cannot wait is decided by whoever is there, without a vote: somebody met in town, and somebody who knocks at night with zombies behind them. Whoever opens the door answers for it later. **Open:** whether someone caught red-handed by day can be voted out at once. Suggested: no, the wait is where the lies happen.
+
+**MG-16, proposal: fighting at the boards.** Suggested by Claude. In the merged game today a player inside can hit a zombie through standing boards (2.2 m reach, nothing checks for a wall in between), and the zombie cannot hit back. One blow pushes it off, and it forgets the boards for a while. Pistols cannot shoot through. Nobody would guess the first part, and it is free. Our own game was made for fighting through the gaps, in both directions.
+
+1. Real gaps in the boards: see, hit and shoot through them, but not through walls. Zombies can hit back at anyone who stands close. So defending costs health, and mending needs someone to hold them off.
+2. A zombie that has been hit through the gaps leaves the boards for about 30 seconds, so a defender earns quiet time to talk. A shot does it at once, and the noise brings others.
+
+Going out through a steel door to clear them stays possible, as the bold way.
 
 ## World and art
 
