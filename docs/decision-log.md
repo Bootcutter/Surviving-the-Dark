@@ -63,6 +63,7 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Merged game: upgrades may stay if balanced for a short game. Beds are no hard limit: someone without a bed costs morale. The kitchen could cook faster (2026-12-31) | MG-14. Beds are built with proposed numbers, the kitchen is not |
 | Merged game: a day is like a turn in a board game. The first dawn starts the mission, every dawn a crisis, and the crisis is settled about 30 seconds into dusk (2026-12-31) | MG-15. The lengths of day and dusk are Claude's suggestion |
 | Merged game: votes are not automatic. Anyone can start one by day or at dusk, and it takes effect when dusk ends (2026-12-31) | MG-15 |
+| Merged game: voting happens at a station in the base, not from anywhere, and a board there shows the crisis and the main mission (2026-12-31) | MG-18 |
 | Merged game: letting a stranger in is an event, handled when it happens, not a vote (2026-12-31) | MG-15 |
 | Merged game: NPCs never go outside the base. They help inside and do not gather (2026-12-31) | MG-15 |
 | Merged game: the core gameplay loop comes first, mission specifics later (2026-12-31) | MG-17 is on hold |
