@@ -85,18 +85,36 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 
 Anyone can build all of these, as the owner wants for spikes and alarms. Each could be started by one person and finished by another, as now.
 
-**MG-15, proposal: an evening council.** Suggested by Claude.
+**MG-15, proposal: the day as one full turn.**
 
-| Part of the day | Now | Proposed | Votes |
-| --- | --- | --- | --- |
-| Dawn | 0:30 | 0:30. The crisis, the count of supplies, who goes where | None |
-| Day | 8:00 | 7:00. Town and base jobs. The bell only calls people home | None |
-| Evening | 1:30 | 2:30. Deliver, cook, board up, and decide together | Food, strangers who waited, and one exile vote if somebody rings the bell |
-| Night | 2:00 | 2:00. The report, dinner, holding the boards, talking | None |
+From the owner (2026-12-31): the day is like a full turn in a board game, but does not have to copy Dead of Winter. The first dawn starts the main mission and every dawn starts a crisis. The day is the main loop: gathering, repairing, cooking. Zombies get a bit more active when dusk starts. The owner leans towards settling the crisis 30 seconds into dusk, which leaves time to prepare for the night, and wants the checks of food and beds and the food vote to belong together.
 
-A day stays 12 minutes. The food vote opens at dusk in place of any time. The exile vote moves to the evening, so an accusation in town has to be carried home and argued. Strangers at the gate wait until the end of the evening in place of leaving when it begins.
+The order below is Claude's suggestion, not approved. A day stays 12 minutes.
 
-What cannot wait is decided by whoever is there, without a vote: somebody met in town, and somebody who knocks at night with zombies behind them. Whoever opens the door answers for it later. **Open:** whether someone caught red-handed by day can be voted out at once. Suggested: no, the wait is where the lies happen.
+| When | What | Votes |
+| --- | --- | --- |
+| Dawn, 0:30 | Mission checked, new crisis, supplies counted, who goes where | None |
+| Day, 7:00 (now 8:00) | Town and base jobs. The bell only calls people home. A warning one minute before dusk | None |
+| Dusk 0:00 to 0:30 | The bell, last deliveries to the crate | None |
+| Dusk 0:30 | The crisis is settled, and everybody hears the result and how many items were ruined | None |
+| Dusk 0:30 to 1:15 | Strangers who waited, and exile if somebody asks for it | Strangers, exile |
+| Dusk 1:15 to 1:45 | Food, with people, meals and beds shown together | Food |
+| Dusk 1:45 to 2:30 (now 1:30 in all) | Cook, board up | None |
+| Night, 2:00 | Dinner, then beds and morale. Hold the boards, talk | None |
+
+This order works well: a ruined crate is known right before the exile vote, and it is clear how many people there are before the food vote.
+
+**What has to change for it, from the code:**
+
+- The crate, dinner and report are settled in one go at nightfall. They have to be split. The crate must then refuse deliveries after 0:30, also from NPCs.
+- If a failed crisis brings morale to 0 at 0:30, the game ends there, before dinner. Suggested: only the end of the night can end it.
+- Strangers are voted on in person at the gate, while the exile vote works from anywhere. Both fit in 45 seconds only if strangers can be voted on from the same board as exile.
+- The evening events come 8 to 45 seconds into dusk. One of them steals food, one brings somebody back to the gate. Suggested: before 0:30, so the counts hold afterwards.
+- On Bus Depot only cooked meals feed people. One cook makes about 7 in the last 45 seconds, without walking. So most cooking has to be done before, and the food vote has to show raw cans too.
+- Bed costs need MG-14, which is not built.
+- A failed fence crisis opens the gate at the next dawn, as now. A great crowd comes the same night, so 0:30 gives two minutes to prepare.
+
+What cannot wait is decided by whoever is there, without a vote: somebody met in town, and somebody who knocks at night with zombies behind them. **Open:** whether someone caught red-handed by day can be voted out at once. Suggested: no, the wait is where the lies happen.
 
 **MG-16, proposal: fighting at the boards.** Suggested by Claude. In the merged game today a player inside can hit a zombie through standing boards (2.2 m reach, nothing checks for a wall in between), and the zombie cannot hit back. One blow pushes it off, and it forgets the boards for a while. Pistols cannot shoot through. Nobody would guess the first part, and it is free. Our own game was made for fighting through the gaps, in both directions.
 
