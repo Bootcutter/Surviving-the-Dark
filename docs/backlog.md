@@ -92,7 +92,7 @@ The owner asked on 2026-12-30 to bring characters, events, crises, missions and 
 | Large things | Crates and fuel cans need both hands, and everyone sees them | Everything fits in the bag, unseen |
 | Exile | 30 seconds to leave, and 6 morale | Outside at once, and it costs nothing |
 | Betrayers | One with 3 to 6 players, two with 7 to 10 | Never more than one |
-| Crisis items | All of them lie in town | One is always missing in town, and lies in the locked safe in the base |
+| Crisis items | All of them lie in town | One fewer lies about than the crisis needs. The safe makes up for it: it stands in town (police station on Bus Depot and Northreach, market on Town and Pine Road, boathouse on Frozen Lake), holds 2, and takes a crowbar and noise to open |
 | Strength to fight | Hits and running cost stamina | Neither does |
 
 Different on purpose, because the owner decided it: no night waves, votes at the ballot box, morale at 0 ending the match only after the night, strangers decided at the gate, and NPCs who stay inside.
