@@ -67,6 +67,9 @@ Newest entries override the production plan. Add a date, the decision, and who m
 | Merged game: at most one or two packs exist in a match, a pack adds at most 2 places, and zombies never drop anything a crisis or the mission needs, unless it is a special mission (2026-12-31) | MG-19 |
 | Merged game: it must stay possible for a mission to last longer, such as 10 days (2026-12-31) | MG-20 |
 | Merged game: morale changes by fixed amounts for the whole group, not for each person. A night where somebody starves costs about 20, and deaths and events cost morale too (2027-01-01) | MG-21 |
+| Merged game: the friend's game supplies the engine, and our own design decides the gameplay (2027-01-01) | Direction for all MG packages; differences listed in MG-22 |
+| Merged game: the framework of the basic loop first, then more events, items and missions, then balance (2027-01-01) | MG-23 waits |
+| Merged game: permanent death, as in our own game, in place of waking up in the base (2027-01-01) | MG-09 |
 | Merged game: letting a stranger in is an event, handled when it happens, not a vote (2026-12-31) | MG-15 |
 | Merged game: NPCs never go outside the base. They help inside and do not gather (2026-12-31) | MG-15 |
 | Merged game: the core gameplay loop comes first, mission specifics later (2026-12-31) | MG-17 is on hold |
